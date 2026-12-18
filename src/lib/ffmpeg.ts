@@ -1,6 +1,5 @@
 import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
-import ffmpegWorkerURL from "@ffmpeg/ffmpeg/worker?url";
 
 export type ConversionMode = "fast" | "balanced" | "small";
 export type ConversionStrategy = "transcode";
@@ -141,8 +140,8 @@ const ACCEPTED_VIDEO_EXTENSIONS =
 
 const FFMPEG_CORE_VERSION = "0.12.10";
 const FFMPEG_CDN_BASE = "https://cdn.jsdelivr.net/npm";
-const SINGLE_THREAD_CORE_BASE_URL = `${FFMPEG_CDN_BASE}/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/umd`;
-const MULTI_THREAD_CORE_BASE_URL = `${FFMPEG_CDN_BASE}/@ffmpeg/core-mt@${FFMPEG_CORE_VERSION}/dist/umd`;
+const SINGLE_THREAD_CORE_BASE_URL = `${FFMPEG_CDN_BASE}/@ffmpeg/core@${FFMPEG_CORE_VERSION}/dist/esm`;
+const MULTI_THREAD_CORE_BASE_URL = `${FFMPEG_CDN_BASE}/@ffmpeg/core-mt@${FFMPEG_CORE_VERSION}/dist/esm`;
 
 type FFmpegLoadConfig = NonNullable<Parameters<FFmpeg["load"]>[0]>;
 
@@ -241,7 +240,14 @@ async function getFFmpeg(
 
     loadPromise = getFFmpegCoreConfig(selectedEngine, onLog)
       .then((config) => ffmpegInstance?.load(config))
-      .then(() => {});
+      .then(() => {})
+      .catch((error) => {
+        ffmpegInstance?.terminate();
+        ffmpegInstance = null;
+        loadPromise = null;
+        if (selectedEngine) coreConfigPromises.delete(selectedEngine);
+        throw error;
+      });
   }
 
   await loadPromise;
@@ -273,7 +279,6 @@ async function createSingleThreadCoreConfig(
   onLog?.("Downloading FFmpeg core...");
 
   return {
-    classWorkerURL: ffmpegWorkerURL,
     coreURL: await toBlobURL(
       `${SINGLE_THREAD_CORE_BASE_URL}/ffmpeg-core.js`,
       "text/javascript",
@@ -291,7 +296,6 @@ async function createMultiThreadCoreConfig(
   onLog?.("Downloading multi-threaded FFmpeg core...");
 
   return {
-    classWorkerURL: ffmpegWorkerURL,
     coreURL: await toBlobURL(
       `${MULTI_THREAD_CORE_BASE_URL}/ffmpeg-core.js`,
       "text/javascript",

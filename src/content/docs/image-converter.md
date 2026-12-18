@@ -17,7 +17,7 @@ The Image Converter lets you batch convert images between formats — PNG, JPG, 
 - **Batch processing** — Convert dozens of images at once
 - **14 formats** — PNG, JPG, GIF, BMP, TIFF, ICO, TGA, PSD, PPM, PGM, HDR, PCX, HEIC, HEIF
 - **Quality control** — Adjust output quality for lossy formats (JPG, PSD, HEIC, HEIF)
-- **Size estimation** — See estimated output sizes per file before converting, updated live as you change format, quality, or resize settings
+
 - **Size comparison** — After conversion, see original vs output size with percentage change for each file
 - **Resize** — Optionally resize images during conversion (e.g. `800x600` or `50%`)
 - **Strip metadata** — Remove EXIF and other metadata for privacy
@@ -29,20 +29,18 @@ The converter is powered by [ImageMagick](https://imagemagick.org/), compiled to
 
 ### Processing Pipeline
 
-1. **File drop** — User drops images onto the drop zone. Files are read as `ArrayBuffer` via the File API.
-2. **WASM init** — The ImageMagick WASM module (~5MB) loads lazily on first use (triggered by file add for size estimation, or on first conversion).
-3. **Image info** — On file add, each image is read via ImageMagick to extract dimensions and channel count. This powers the live size estimates.
-4. **Size estimation** — Estimates are computed per file by running a small sample encode in ImageMagick WASM using the current output settings. Small outputs are encoded at full size; larger ones use representative samples and extrapolation. Raw formats (BMP, PPM, PGM, TGA) remain near-exact.
-5. **Conversion** — Each image is decoded by ImageMagick, converted to the target format in memory, and returned as a `Uint8Array`.
-6. **Output** — Converted files are wrapped as Blob URLs for individual download, or packaged into a ZIP using jszip for batch download. Each result shows the original and output size with percentage change.
+1. **Select files** — Adding images starts a browser worker and loads ImageMagick (about 16 MB) to check the available output formats.
+2. **Convert** — The worker reads and converts one image at a time. You can cancel a batch and start again.
+3. **Download** — Save individual results or download a ZIP. Each result shows the original and output sizes.
 
 ### Code Structure
 
 ```
 src/pages/tools/image-converter.astro   → Page with SEO
 src/components/image-converter/
-  ImageConverterTool.tsx                → Main React component (state, UI, estimates)
+  ImageConverterTool.tsx                → Main React component (state and UI)
   ImageConverterTool.module.css         → Quality slider styling
+src/workers/image.worker.ts            → Background conversion
 src/lib/imagemagick.ts                  → WASM singleton, conversion, getImageInfo, estimateOutputSize
 ```
 
@@ -54,7 +52,7 @@ All image processing happens entirely in your browser. Your images are never upl
 
 ## Technical Details
 
-- **WASM module size**: ~5MB (loaded on demand, cached by browser)
+- **WASM module size**: ~16 MB (loaded on demand, cached by browser)
 - **Supported input formats**: PNG, JPG, GIF, BMP, TIFF, ICO, PSD, TGA, HEIC, HEIF, XCF, and more
 - **Supported output formats**: PNG, JPG, GIF, BMP, TIFF, ICO, TGA, PSD, PPM, PGM, HDR, PCX, HEIC, HEIF
 - **Batch downloads**: Powered by jszip for client-side ZIP generation
@@ -74,6 +72,6 @@ By default, metadata is preserved. Enable the **Strip metadata** checkbox to rem
 
 Lossy formats (JPG, HEIC, HEIF) reduce file size by discarding some image data. Lossless formats (PNG, BMP, TIFF) preserve all data exactly. Use the quality slider to control the tradeoff for lossy formats.
 
-### How accurate are the size estimates?
+### When can I see the output size?
 
-The estimator is more accurate than a simple bytes-per-pixel heuristic because it performs a real sample encode with the selected format, resize, quality, and metadata settings. Small outputs can be exact; larger lossy outputs are still estimates because full-image detail, palette behavior, and metadata preservation affect final compression. Treat them as a close preview, not a guarantee.
+Each result shows the actual file size after conversion. To compare settings, convert a single image first, then use the same settings on the rest of your batch.

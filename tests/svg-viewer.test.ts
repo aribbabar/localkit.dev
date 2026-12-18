@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import fs from "fs";
 import path from "path";
 import { hasAnimation, validateSvg } from "../src/lib/svg";
@@ -45,7 +45,7 @@ describe("SVG Viewer Tests", () => {
     it("should return null for valid SVG (mocked DOMParser)", () => {
       // Mock DOMParser
       global.DOMParser = class {
-        parseFromString(str: string, type: string) {
+        parseFromString(str: string, _type: string) {
           return {
             querySelector: (selector: string) => {
               if (selector === "parsererror") {

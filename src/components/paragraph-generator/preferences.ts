@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 export const PARAGRAPH_GENERATOR_PREFERENCES_KEY =
   "localkit:paragraph-generator";
 
@@ -112,9 +113,7 @@ export function sanitizeParagraphGeneratorPreferences(
 }
 
 export function loadParagraphGeneratorPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): ParagraphGeneratorPreferences {
   try {
     const raw = storage?.getItem(PARAGRAPH_GENERATOR_PREFERENCES_KEY);
@@ -127,9 +126,7 @@ export function loadParagraphGeneratorPreferences(
 
 export function saveParagraphGeneratorPreferences(
   preferences: ParagraphGeneratorPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

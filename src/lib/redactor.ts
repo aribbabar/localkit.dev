@@ -166,13 +166,18 @@ async function detectWithTransformers(
   text: string,
   entityTypes: EntityType[],
 ): Promise<DetectedEntity[]> {
-  const { pipeline } = await import("@huggingface/transformers");
+  const { pipeline, env } = await import("@huggingface/transformers");
+  if (typeof window !== "undefined" || typeof self !== "undefined") {
+    // Use the matching factory and hashed binary bundled by Vite.
+    env.allowLocalModels = false;
+    if (env.backends.onnx?.wasm) env.backends.onnx.wasm.wasmPaths = undefined;
+  }
 
   if (!nerPipeline) {
     nerPipeline = await pipeline(
       "token-classification",
       "Xenova/bert-base-NER",
-      { device: "wasm" },
+      { dtype: "q8" },
     );
   }
 
@@ -191,59 +196,37 @@ async function detectWithTransformers(
   let globalOffset = 0;
 
   for (const chunk of chunks) {
-    const results: any[] = await nerPipeline(chunk, {
-      ignore_labels: [],
-    });
-
-    // Group B- and I- tokens into full entities
-    let currentEntity: {
-      type: EntityType;
-      text: string;
-      start: number;
-      end: number;
-    } | null = null;
-
-    for (const token of results) {
-      const label = token.entity as string;
-      const entityLabel = label.replace(/^[BI]-/, "");
-      const mappedType = nerTypeMap[entityLabel];
-
-      if (!mappedType || !entityTypes.includes(mappedType)) {
-        if (currentEntity) {
-          entities.push(currentEntity);
-          currentEntity = null;
-        }
-        continue;
-      }
-
-      if (label.startsWith("B-")) {
-        if (currentEntity) entities.push(currentEntity);
-        currentEntity = {
-          type: mappedType,
-          text: token.word.replace(/^##/, ""),
-          start: globalOffset + token.start,
-          end: globalOffset + token.end,
-        };
-      } else if (label.startsWith("I-") && currentEntity) {
-        const word = token.word.replace(/^##/, "");
-        if (token.start === currentEntity.end) {
-          currentEntity.text += word;
-        } else {
-          currentEntity.text += " " + word;
-        }
-        currentEntity.end = globalOffset + token.end;
+    // Transformers 4 groups WordPiece tokens but doesn't supply character offsets.
+    // Match in source order, preserving original whitespace and absolute offsets.
+    const groups: { entity_group: string; word: string }[] = await nerPipeline(
+      chunk,
+      { aggregation_strategy: "simple", ignore_labels: [] },
+    );
+    let cursor = 0;
+    for (const group of groups) {
+      const word = group.word.trim();
+      if (!word) continue;
+      const escaped = word
+        .split(/\s+/)
+        .map((part) => part.replace(/[.*+?^{}$()|[\]\\]/g, "\\$&"));
+      const match = new RegExp(escaped.join("\\s+"), "iu").exec(
+        chunk.slice(cursor),
+      );
+      if (!match) continue;
+      const start = cursor + match.index;
+      cursor = start + match[0].length;
+      const type = nerTypeMap[group.entity_group];
+      if (type && entityTypes.includes(type)) {
+        entities.push({
+          type,
+          text: match[0],
+          start: globalOffset + start,
+          end: globalOffset + cursor,
+        });
       }
     }
-
-    if (currentEntity) entities.push(currentEntity);
     globalOffset += chunk.length;
   }
-
-  // Clean up subword tokens
-  for (const entity of entities) {
-    entity.text = entity.text.replace(/\s+##/g, "").replace(/##/g, "");
-  }
-
   // Add regex-based entities
   addRegexEntities(text, entityTypes, entities);
 
@@ -315,13 +298,18 @@ function deduplicateEntities(entities: DetectedEntity[]): DetectedEntity[] {
 }
 
 function splitTextIntoChunks(text: string, maxWords: number): string[] {
-  const words = text.split(/\s+/);
-  if (words.length <= maxWords) return [text];
-
   const chunks: string[] = [];
-  for (let i = 0; i < words.length; i += maxWords) {
-    chunks.push(words.slice(i, i + maxWords).join(" "));
+  let start = 0,
+    count = 0;
+  for (const match of text.matchAll(/\S+/g)) {
+    if (count === maxWords) {
+      chunks.push(text.slice(start, match.index));
+      start = match.index;
+      count = 0;
+    }
+    count++;
   }
+  chunks.push(text.slice(start));
   return chunks;
 }
 
@@ -376,17 +364,28 @@ export async function extractTextFromPdf(file: File): Promise<string> {
     new Uint8Array(data),
     "application/pdf",
   ) as MuPDFModule.PDFDocument;
+  try {
+    const pageCount = doc.countPages();
+    const parts: string[] = [];
 
-  const pageCount = doc.countPages();
-  const parts: string[] = [];
+    for (let i = 0; i < pageCount; i++) {
+      const page = doc.loadPage(i);
+      try {
+        const stext = page.toStructuredText("preserve-whitespace");
+        try {
+          parts.push(stext.asText());
+        } finally {
+          stext.destroy();
+        }
+      } finally {
+        page.destroy();
+      }
+    }
 
-  for (let i = 0; i < pageCount; i++) {
-    const page = doc.loadPage(i);
-    const stext = page.toStructuredText("preserve-whitespace");
-    parts.push(stext.asText());
+    return parts.join("\n\n");
+  } finally {
+    doc.destroy();
   }
-
-  return parts.join("\n\n");
 }
 
 // ── PDF redaction via MuPDF annotations ──
@@ -394,7 +393,7 @@ export async function extractTextFromPdf(file: File): Promise<string> {
 export async function redactPdf(
   file: File,
   entities: DetectedEntity[],
-  style: RedactionStyle,
+  _style: RedactionStyle,
   onProgress?: (done: number, total: number) => void,
 ): Promise<ConvertedFile> {
   const mupdf = await getMuPDF();
@@ -403,77 +402,94 @@ export async function redactPdf(
     new Uint8Array(data),
     "application/pdf",
   ) as MuPDFModule.PDFDocument;
+  try {
+    const pageCount = doc.countPages();
 
-  const pageCount = doc.countPages();
+    for (let i = 0; i < pageCount; i++) {
+      const page = doc.loadPage(i) as MuPDFModule.PDFPage;
+      try {
+        const stext = page.toStructuredText("preserve-whitespace");
+        try {
+          for (const entity of entities) {
+            const quads = stext.search(entity.text, "");
+            if (!quads || quads.length === 0) continue;
 
-  for (let i = 0; i < pageCount; i++) {
-    const page = doc.loadPage(i) as MuPDFModule.PDFPage;
-    const stext = page.toStructuredText("preserve-whitespace");
+            for (const quadGroup of quads) {
+              const annot = page.createAnnotation("Redact");
+              try {
+                if (quadGroup.length > 0) {
+                  // Use the bounding rect of all quads
+                  const firstQuad = quadGroup[0];
+                  let minX = Math.min(
+                    firstQuad[0],
+                    firstQuad[2],
+                    firstQuad[4],
+                    firstQuad[6],
+                  );
+                  let minY = Math.min(
+                    firstQuad[1],
+                    firstQuad[3],
+                    firstQuad[5],
+                    firstQuad[7],
+                  );
+                  let maxX = Math.max(
+                    firstQuad[0],
+                    firstQuad[2],
+                    firstQuad[4],
+                    firstQuad[6],
+                  );
+                  let maxY = Math.max(
+                    firstQuad[1],
+                    firstQuad[3],
+                    firstQuad[5],
+                    firstQuad[7],
+                  );
 
-    for (const entity of entities) {
-      const quads = stext.search(entity.text, "");
-      if (!quads || quads.length === 0) continue;
+                  for (const quad of quadGroup.slice(1)) {
+                    minX = Math.min(minX, quad[0], quad[2], quad[4], quad[6]);
+                    minY = Math.min(minY, quad[1], quad[3], quad[5], quad[7]);
+                    maxX = Math.max(maxX, quad[0], quad[2], quad[4], quad[6]);
+                    maxY = Math.max(maxY, quad[1], quad[3], quad[5], quad[7]);
+                  }
 
-      for (const quadGroup of quads) {
-        const annot = page.createAnnotation("Redact");
+                  annot.setRect([minX, minY, maxX, maxY]);
+                }
 
-        if (quadGroup.length > 0) {
-          // Use the bounding rect of all quads
-          const firstQuad = quadGroup[0];
-          let minX = Math.min(
-            firstQuad[0],
-            firstQuad[2],
-            firstQuad[4],
-            firstQuad[6],
-          );
-          let minY = Math.min(
-            firstQuad[1],
-            firstQuad[3],
-            firstQuad[5],
-            firstQuad[7],
-          );
-          let maxX = Math.max(
-            firstQuad[0],
-            firstQuad[2],
-            firstQuad[4],
-            firstQuad[6],
-          );
-          let maxY = Math.max(
-            firstQuad[1],
-            firstQuad[3],
-            firstQuad[5],
-            firstQuad[7],
-          );
-
-          for (const quad of quadGroup.slice(1)) {
-            minX = Math.min(minX, quad[0], quad[2], quad[4], quad[6]);
-            minY = Math.min(minY, quad[1], quad[3], quad[5], quad[7]);
-            maxX = Math.max(maxX, quad[0], quad[2], quad[4], quad[6]);
-            maxY = Math.max(maxY, quad[1], quad[3], quad[5], quad[7]);
+                annot.update();
+              } finally {
+                annot.destroy();
+              }
+            }
           }
 
-          annot.setRect([minX, minY, maxX, maxY]);
+          // PDF redactions always use black boxes (MuPDF limitation)
+          page.applyRedactions(true);
+          onProgress?.(i + 1, pageCount);
+        } finally {
+          stext.destroy();
         }
-
-        annot.update();
+      } finally {
+        page.destroy();
       }
     }
 
-    // PDF redactions always use black boxes (MuPDF limitation)
-    page.applyRedactions(true);
-    onProgress?.(i + 1, pageCount);
+    const outBuf = doc.saveToBuffer("compress");
+    try {
+      const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
+
+      const baseName = file.name.replace(/\.pdf$/i, "");
+
+      return {
+        name: `${baseName}-redacted.pdf`,
+        blob: new Blob([arrayBuffer], { type: "application/pdf" }),
+        buffer: arrayBuffer,
+      };
+    } finally {
+      outBuf.destroy();
+    }
+  } finally {
+    doc.destroy();
   }
-
-  const outBuf = doc.saveToBuffer("compress");
-  const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
-
-  const baseName = file.name.replace(/\.pdf$/i, "");
-
-  return {
-    name: `${baseName}-redacted.pdf`,
-    blob: new Blob([arrayBuffer], { type: "application/pdf" }),
-    buffer: arrayBuffer,
-  };
 }
 
 // ── File text extraction ──

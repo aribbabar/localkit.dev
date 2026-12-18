@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 import {
   DEFAULT_POTRACE_OPTIONS,
   type PotraceOptions,
@@ -69,9 +70,7 @@ export function sanitizeImageToSvgPreferences(
 }
 
 export function loadImageToSvgPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): ImageToSvgPreferences {
   try {
     const raw = storage?.getItem(IMAGE_TO_SVG_PREFERENCES_KEY);
@@ -86,9 +85,7 @@ export function loadImageToSvgPreferences(
 
 export function saveImageToSvgPreferences(
   preferences: ImageToSvgPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

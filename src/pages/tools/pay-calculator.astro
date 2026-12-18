@@ -45,15 +45,9 @@ const jsonLd = {
   <Navbar />
 
   <main class="relative pb-16 pt-24 md:pb-24 md:pt-32">
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class="absolute -top-40 -right-40 h-[420px] w-[420px] rounded-full bg-accent-teal/7 blur-[120px]"
-      >
-      </div>
-      <div
-        class="absolute -bottom-24 -left-40 h-[320px] w-[320px] rounded-full bg-accent-blue/6 blur-[100px]"
-      >
-      </div>
+    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
+      <div class="absolute -top-40 -right-40 h-[420px] w-[420px] rounded-full bg-accent-teal/7 blur-[120px]"></div>
+      <div class="absolute -bottom-24 -left-40 h-[320px] w-[320px] rounded-full bg-accent-blue/6 blur-[100px]"></div>
     </div>
 
     <div class="relative mx-auto max-w-6xl px-6">
@@ -72,14 +66,13 @@ const jsonLd = {
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            ></path>
           </svg>
           Back to tools
         </a>
         <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-teal/20 bg-accent-teal/10"
-          >
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-teal/20 bg-accent-teal/10">
             <svg
               class="h-5 w-5 text-accent-teal"
               fill="none"
@@ -111,9 +104,7 @@ const jsonLd = {
         </div>
       </div>
 
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
         <svg
           class="h-3.5 w-3.5 text-accent-green"
           fill="none"
@@ -127,10 +118,10 @@ const jsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary"
-          >100% client-side — your pay inputs and saved preferences stay in your
-          browser</span
-        >
+        <span class="text-xs text-text-secondary">
+          100% client-side — your pay inputs and saved preferences stay in your
+          browser
+        </span>
       </div>
 
       <PayCalculatorApp client:load />
@@ -139,17 +130,17 @@ const jsonLd = {
         example="How much is $25 an hour per year?"
         tip="Compare two work schedules"
       >
-        <Fragment slot="example"
-          >At $25 per hour for 40 hours a week, gross pay is $1,000 a week. With
+        <Fragment slot="example">
+          At $25 per hour for 40 hours a week, gross pay is $1,000 a week. With
           52 paid weeks and no overtime, that comes to $52,000 a year. Changing
-          the schedule to 50 paid weeks reduces the annual total to $50,000.</Fragment
-        >
-        <Fragment slot="tip"
-          >Enter an annual salary in one scenario and an hourly rate in the
+          the schedule to 50 paid weeks reduces the annual total to $50,000.
+        </Fragment>
+        <Fragment slot="tip">
+          Enter an annual salary in one scenario and an hourly rate in the
           other. Set hours and paid weeks for each job before comparing the
           totals. Add overtime separately if it applies. The figures show gross
-          pay before taxes and deductions.</Fragment
-        >
+          pay before taxes and deductions.
+        </Fragment>
       </ToolGuide>
     </div>
   </main>

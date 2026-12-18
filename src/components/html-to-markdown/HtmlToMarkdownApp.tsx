@@ -1,4 +1,5 @@
-import { useState, useCallback, useRef, useMemo, useEffect } from "react";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useState, useCallback, useRef, useEffect } from "react";
 import {
   convertHtmlToMarkdown,
   DEFAULT_OPTIONS,
@@ -57,7 +58,7 @@ const SAMPLE_HTML = `<h1>Hello, World!</h1>
 /* ------------------------------------------------------------------ */
 
 export default function HtmlToMarkdownApp() {
-  const saved = useMemo(loadOptions, []);
+  const saved = DEFAULT_OPTIONS;
 
   const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
@@ -70,9 +71,13 @@ export default function HtmlToMarkdownApp() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Persist options
+  const preferencesReady = useRestorePreferences(loadOptions, (value) => {
+    setOptions(value);
+  });
   useEffect(() => {
+    if (!preferencesReady) return;
     saveOptions(options);
-  }, [options]);
+  }, [preferencesReady, options]);
 
   /* ── Actions ──────────────────────────────────────────────────── */
 

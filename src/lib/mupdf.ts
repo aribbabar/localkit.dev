@@ -33,12 +33,6 @@ async function getMuPDF(): Promise<typeof MuPDFModule> {
 
 // ── Helpers ──
 
-function changeExtension(filename: string, newExt: string): string {
-  const dot = filename.lastIndexOf(".");
-  const base = dot > 0 ? filename.substring(0, dot) : filename;
-  return `${base}.${newExt}`;
-}
-
 function stripExtension(filename: string): string {
   const dot = filename.lastIndexOf(".");
   return dot > 0 ? filename.substring(0, dot) : filename;
@@ -66,28 +60,45 @@ function openPdfDocument(
 
 // ── PDF info ──
 
+// Tool setup needs only the count. Avoid loading every page to read its bounds.
+export async function getPageCount(file: File) {
+  const doc = openPdfDocument(await getMuPDF(), await file.arrayBuffer());
+  try {
+    return doc.countPages();
+  } finally {
+    doc.destroy();
+  }
+}
+
 export async function getPdfInfo(
   file: File,
 ): Promise<{ pageCount: number; pages: PageInfo[] }> {
   const mupdf = await getMuPDF();
   const data = await fileToArrayBuffer(file);
-  const doc = await openPdfDocument(mupdf, data);
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    const pageCount = doc.countPages();
+    const pages: PageInfo[] = [];
 
-  const pageCount = doc.countPages();
-  const pages: PageInfo[] = [];
+    for (let i = 0; i < pageCount; i++) {
+      const page = doc.loadPage(i);
+      try {
+        const bounds = page.getBounds();
+        pages.push({
+          index: i,
+          width: bounds[2] - bounds[0],
+          height: bounds[3] - bounds[1],
+          label: page.getLabel() || `${i + 1}`,
+        });
+      } finally {
+        page.destroy();
+      }
+    }
 
-  for (let i = 0; i < pageCount; i++) {
-    const page = doc.loadPage(i);
-    const bounds = page.getBounds();
-    pages.push({
-      index: i,
-      width: bounds[2] - bounds[0],
-      height: bounds[3] - bounds[1],
-      label: page.getLabel() || `${i + 1}`,
-    });
+    return { pageCount, pages };
+  } finally {
+    doc.destroy();
   }
-
-  return { pageCount, pages };
 }
 
 // ── PDF to Images ──
@@ -100,45 +111,50 @@ export async function pdfPageToImage(
   quality: number = 85,
 ): Promise<ConvertedFile> {
   const mupdf = await getMuPDF();
-  const doc = await openPdfDocument(mupdf, data);
-  const page = doc.loadPage(pageIndex);
-
-  const scale = dpi / 72;
-  const matrix = [scale, 0, 0, scale, 0, 0] as MuPDFModule.Matrix;
-
-  const useAlpha = format === "png";
-  const pixmap = page.toPixmap(
-    matrix,
-    mupdf.ColorSpace.DeviceRGB,
-    useAlpha,
-    true,
-  );
-
-  let mimeType: string;
-  let ext: string;
-  let rawBytes: Uint8Array;
-
-  if (format === "jpeg") {
-    const result = pixmap.asJPEG(quality, false);
-    rawBytes =
-      result instanceof Uint8Array ? result : (result as any).asUint8Array();
-    mimeType = "image/jpeg";
-    ext = "jpg";
-  } else {
-    const result = pixmap.asPNG();
-    rawBytes =
-      result instanceof Uint8Array ? result : (result as any).asUint8Array();
-    mimeType = "image/png";
-    ext = "png";
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    return renderPage(mupdf, doc, pageIndex, format, dpi, quality);
+  } finally {
+    doc.destroy();
   }
+}
+function renderPage(
+  mupdf: typeof MuPDFModule,
+  doc: MuPDFModule.PDFDocument,
+  pageIndex: number,
+  format: ImageFormat,
+  dpi: number,
+  quality: number,
+) {
+  const page = doc.loadPage(pageIndex);
+  try {
+    const scale = dpi / 72;
+    const matrix = [scale, 0, 0, scale, 0, 0] as MuPDFModule.Matrix;
 
-  const arrayBuffer = rawBytes.slice().buffer as ArrayBuffer;
-
-  return {
-    name: `page-${pageIndex + 1}.${ext}`,
-    blob: new Blob([arrayBuffer], { type: mimeType }),
-    buffer: arrayBuffer,
-  };
+    const useAlpha = format === "png";
+    const pixmap = page.toPixmap(
+      matrix,
+      mupdf.ColorSpace.DeviceRGB,
+      useAlpha,
+      true,
+    );
+    try {
+      const mimeType = format === "jpeg" ? "image/jpeg" : "image/png";
+      const ext = format === "jpeg" ? "jpg" : "png";
+      const rawBytes =
+        format === "jpeg" ? pixmap.asJPEG(quality, false) : pixmap.asPNG();
+      const arrayBuffer = rawBytes.slice().buffer;
+      return {
+        name: `page-${pageIndex + 1}.${ext}`,
+        blob: new Blob([arrayBuffer], { type: mimeType }),
+        buffer: arrayBuffer,
+      };
+    } finally {
+      pixmap.destroy();
+    }
+  } finally {
+    page.destroy();
+  }
 }
 
 export async function pdfToImages(
@@ -151,22 +167,25 @@ export async function pdfToImages(
 ): Promise<ConvertedFile[]> {
   const mupdf = await getMuPDF();
   const data = await fileToArrayBuffer(file);
-  const doc = await openPdfDocument(mupdf, data);
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    const totalPages = doc.countPages();
+    const indices =
+      pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
+    const results: ConvertedFile[] = [];
 
-  const totalPages = doc.countPages();
-  const indices =
-    pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
-  const results: ConvertedFile[] = [];
+    for (let i = 0; i < indices.length; i++) {
+      const result = renderPage(mupdf, doc, indices[i], format, dpi, quality);
+      const baseName = stripExtension(file.name);
+      result.name = `${baseName}-page-${indices[i] + 1}.${format === "jpeg" ? "jpg" : "png"}`;
+      results.push(result);
+      onProgress?.(i + 1, indices.length);
+    }
 
-  for (let i = 0; i < indices.length; i++) {
-    const result = await pdfPageToImage(data, indices[i], format, dpi, quality);
-    const baseName = stripExtension(file.name);
-    result.name = `${baseName}-page-${indices[i] + 1}.${format === "jpeg" ? "jpg" : "png"}`;
-    results.push(result);
-    onProgress?.(i + 1, indices.length);
+    return results;
+  } finally {
+    doc.destroy();
   }
-
-  return results;
 }
 
 // ── PDF to Text / HTML ──
@@ -177,20 +196,31 @@ export async function pdfToText(
 ): Promise<string> {
   const mupdf = await getMuPDF();
   const data = await fileToArrayBuffer(file);
-  const doc = await openPdfDocument(mupdf, data);
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    const totalPages = doc.countPages();
+    const indices =
+      pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
+    const parts: string[] = [];
 
-  const totalPages = doc.countPages();
-  const indices =
-    pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
-  const parts: string[] = [];
+    for (const idx of indices) {
+      const page = doc.loadPage(idx);
+      try {
+        const stext = page.toStructuredText("preserve-whitespace");
+        try {
+          parts.push(stext.asText());
+        } finally {
+          stext.destroy();
+        }
+      } finally {
+        page.destroy();
+      }
+    }
 
-  for (const idx of indices) {
-    const page = doc.loadPage(idx);
-    const stext = page.toStructuredText("preserve-whitespace");
-    parts.push(stext.asText());
+    return parts.join("\n\n--- Page Break ---\n\n");
+  } finally {
+    doc.destroy();
   }
-
-  return parts.join("\n\n--- Page Break ---\n\n");
 }
 
 export async function pdfToHtml(
@@ -199,20 +229,33 @@ export async function pdfToHtml(
 ): Promise<string> {
   const mupdf = await getMuPDF();
   const data = await fileToArrayBuffer(file);
-  const doc = await openPdfDocument(mupdf, data);
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    const totalPages = doc.countPages();
+    const indices =
+      pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
+    const parts: string[] = [];
 
-  const totalPages = doc.countPages();
-  const indices =
-    pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
-  const parts: string[] = [];
+    for (const idx of indices) {
+      const page = doc.loadPage(idx);
+      try {
+        const stext = page.toStructuredText(
+          "preserve-whitespace,preserve-spans",
+        );
+        try {
+          parts.push(stext.asHTML(idx));
+        } finally {
+          stext.destroy();
+        }
+      } finally {
+        page.destroy();
+      }
+    }
 
-  for (const idx of indices) {
-    const page = doc.loadPage(idx);
-    const stext = page.toStructuredText("preserve-whitespace,preserve-spans");
-    parts.push(stext.asHTML(idx));
+    return parts.join("\n");
+  } finally {
+    doc.destroy();
   }
-
-  return parts.join("\n");
 }
 
 // ── Merge PDFs ──
@@ -223,44 +266,42 @@ export async function mergePdfs(
 ): Promise<ConvertedFile> {
   const mupdf = await getMuPDF();
   const dstDoc = new mupdf.PDFDocument();
+  try {
+    for (let i = 0; i < files.length; i++) {
+      const data = await fileToArrayBuffer(files[i]);
+      const srcDoc = openPdfDocument(mupdf, data);
+      try {
+        const srcPageCount = srcDoc.countPages();
+        const graftMap = dstDoc.newGraftMap();
+        try {
+          for (let p = 0; p < srcPageCount; p++) {
+            graftMap.graftPage(-1, srcDoc, p);
+          }
 
-  for (let i = 0; i < files.length; i++) {
-    const data = await fileToArrayBuffer(files[i]);
-    const srcDoc = await openPdfDocument(mupdf, data);
-    const srcPageCount = srcDoc.countPages();
-    const graftMap = dstDoc.newGraftMap();
-
-    for (let p = 0; p < srcPageCount; p++) {
-      const srcPage = srcDoc.findPage(p);
-      const dstPage = dstDoc.newDictionary();
-      dstPage.put("Type", dstDoc.newName("Page"));
-
-      if (srcPage.get("MediaBox"))
-        dstPage.put("MediaBox", graftMap.graftObject(srcPage.get("MediaBox")));
-      if (srcPage.get("Rotate"))
-        dstPage.put("Rotate", graftMap.graftObject(srcPage.get("Rotate")));
-      if (srcPage.get("Resources"))
-        dstPage.put(
-          "Resources",
-          graftMap.graftObject(srcPage.get("Resources")),
-        );
-      if (srcPage.get("Contents"))
-        dstPage.put("Contents", graftMap.graftObject(srcPage.get("Contents")));
-
-      dstDoc.insertPage(-1, dstDoc.addObject(dstPage));
+          onProgress?.(i + 1, files.length);
+        } finally {
+          graftMap.destroy();
+        }
+      } finally {
+        srcDoc.destroy();
+      }
     }
 
-    onProgress?.(i + 1, files.length);
+    const outBuf = dstDoc.saveToBuffer("compress");
+    try {
+      const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
+
+      return {
+        name: "merged.pdf",
+        blob: new Blob([arrayBuffer], { type: "application/pdf" }),
+        buffer: arrayBuffer,
+      };
+    } finally {
+      outBuf.destroy();
+    }
+  } finally {
+    dstDoc.destroy();
   }
-
-  const outBuf = dstDoc.saveToBuffer("compress");
-  const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
-
-  return {
-    name: "merged.pdf",
-    blob: new Blob([arrayBuffer], { type: "application/pdf" }),
-    buffer: arrayBuffer,
-  };
 }
 
 // ── Split PDF ──
@@ -274,50 +315,50 @@ export async function splitPdf(
   const data = await fileToArrayBuffer(file);
   const results: ConvertedFile[] = [];
 
-  for (let r = 0; r < ranges.length; r++) {
-    const range = ranges[r];
-    const srcDoc = await openPdfDocument(mupdf, data);
-    const dstDoc = new mupdf.PDFDocument();
-    const graftMap = dstDoc.newGraftMap();
+  const srcDoc = openPdfDocument(mupdf, data);
+  try {
+    for (let r = 0; r < ranges.length; r++) {
+      const range = ranges[r];
+      const dstDoc = new mupdf.PDFDocument();
+      try {
+        const graftMap = dstDoc.newGraftMap();
+        try {
+          for (const pageIdx of range) {
+            graftMap.graftPage(-1, srcDoc, pageIdx);
+          }
 
-    for (const pageIdx of range) {
-      const srcPage = srcDoc.findPage(pageIdx);
-      const dstPage = dstDoc.newDictionary();
-      dstPage.put("Type", dstDoc.newName("Page"));
+          const outBuf = dstDoc.saveToBuffer("compress");
+          try {
+            const arrayBuffer = outBuf.asUint8Array().slice()
+              .buffer as ArrayBuffer;
+            const baseName = stripExtension(file.name);
+            const label =
+              range.length === 1
+                ? `page-${range[0] + 1}`
+                : `pages-${range[0] + 1}-${range[range.length - 1] + 1}`;
 
-      if (srcPage.get("MediaBox"))
-        dstPage.put("MediaBox", graftMap.graftObject(srcPage.get("MediaBox")));
-      if (srcPage.get("Rotate"))
-        dstPage.put("Rotate", graftMap.graftObject(srcPage.get("Rotate")));
-      if (srcPage.get("Resources"))
-        dstPage.put(
-          "Resources",
-          graftMap.graftObject(srcPage.get("Resources")),
-        );
-      if (srcPage.get("Contents"))
-        dstPage.put("Contents", graftMap.graftObject(srcPage.get("Contents")));
+            results.push({
+              name: `${baseName}-${label}.pdf`,
+              blob: new Blob([arrayBuffer], { type: "application/pdf" }),
+              buffer: arrayBuffer,
+            });
 
-      dstDoc.insertPage(-1, dstDoc.addObject(dstPage));
+            onProgress?.(r + 1, ranges.length);
+          } finally {
+            outBuf.destroy();
+          }
+        } finally {
+          graftMap.destroy();
+        }
+      } finally {
+        dstDoc.destroy();
+      }
     }
 
-    const outBuf = dstDoc.saveToBuffer("compress");
-    const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
-    const baseName = stripExtension(file.name);
-    const label =
-      range.length === 1
-        ? `page-${range[0] + 1}`
-        : `pages-${range[0] + 1}-${range[range.length - 1] + 1}`;
-
-    results.push({
-      name: `${baseName}-${label}.pdf`,
-      blob: new Blob([arrayBuffer], { type: "application/pdf" }),
-      buffer: arrayBuffer,
-    });
-
-    onProgress?.(r + 1, ranges.length);
+    return results;
+  } finally {
+    srcDoc.destroy();
   }
-
-  return results;
 }
 
 // ── Extract pages ──
@@ -337,17 +378,24 @@ export async function extractPages(
 export async function compressPdf(file: File): Promise<ConvertedFile> {
   const mupdf = await getMuPDF();
   const data = await fileToArrayBuffer(file);
-  const doc = await openPdfDocument(mupdf, data);
+  const doc = openPdfDocument(mupdf, data);
+  try {
+    const outBuf = doc.saveToBuffer("garbage=4,compress=yes,clean=yes");
+    try {
+      const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
+      const baseName = stripExtension(file.name);
 
-  const outBuf = doc.saveToBuffer("garbage=4,compress=yes,clean=yes");
-  const arrayBuffer = outBuf.asUint8Array().slice().buffer as ArrayBuffer;
-  const baseName = stripExtension(file.name);
-
-  return {
-    name: `${baseName}-compressed.pdf`,
-    blob: new Blob([arrayBuffer], { type: "application/pdf" }),
-    buffer: arrayBuffer,
-  };
+      return {
+        name: `${baseName}-compressed.pdf`,
+        blob: new Blob([arrayBuffer], { type: "application/pdf" }),
+        buffer: arrayBuffer,
+      };
+    } finally {
+      outBuf.destroy();
+    }
+  } finally {
+    doc.destroy();
+  }
 }
 
 // ── PDF to Word (DOCX) ──
@@ -525,138 +573,114 @@ export async function pdfToDocx(
   const docxLib = await import("docx");
   const data = await fileToArrayBuffer(file);
   const doc = openPdfDocument(mupdf, data);
+  try {
+    const totalPages = doc.countPages();
+    const indices =
+      pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
 
-  const totalPages = doc.countPages();
-  const indices =
-    pageIndices ?? Array.from({ length: totalPages }, (_, i) => i);
+    const children: any[] = [];
 
-  const children: any[] = [];
-
-  for (let i = 0; i < indices.length; i++) {
-    const page = doc.loadPage(indices[i]);
-
-    // Extract text structure
-    const stextForJson = page.toStructuredText(STEXT_JSON_OPTIONS);
-    const rawJson = stextForJson.asJSON();
-    const pageData: STextPage = JSON.parse(sanitizeMuPDFJson(rawJson));
-
-    // Extract images
-    const images: ExtractedImage[] = [];
-    const stextForImages = page.toStructuredText(STEXT_IMAGE_OPTIONS);
-    stextForImages.walk({
-      onImageBlock(bbox: number[], _transform: number[], image: any) {
+    for (let i = 0; i < indices.length; i++) {
+      const page = doc.loadPage(indices[i]);
+      try {
+        // Extract text structure
+        const stextForJson = page.toStructuredText(STEXT_JSON_OPTIONS);
         try {
-          const pixmap = image.toPixmap();
-          const pngBuf = pixmap.asPNG();
-          const pngData =
-            pngBuf instanceof Uint8Array ? pngBuf : pngBuf.asUint8Array();
-          images.push({ bbox, pngData });
-        } catch {
-          // skip images that fail to render
+          const rawJson = stextForJson.asJSON();
+          const pageData: STextPage = JSON.parse(sanitizeMuPDFJson(rawJson));
+
+          // Extract images
+          const images: ExtractedImage[] = [];
+          const stextForImages = page.toStructuredText(STEXT_IMAGE_OPTIONS);
+          try {
+            stextForImages.walk({
+              onImageBlock(bbox: number[], _transform: number[], image: any) {
+                try {
+                  const pixmap = image.toPixmap();
+                  try {
+                    const pngBuf = pixmap.asPNG();
+                    const pngData =
+                      pngBuf instanceof Uint8Array
+                        ? pngBuf
+                        : pngBuf.asUint8Array();
+                    images.push({ bbox, pngData: pngData.slice() });
+                  } finally {
+                    pixmap.destroy();
+                  }
+                } catch {
+                  // skip images that fail to render
+                }
+              },
+            });
+
+            // Add page break before every page except the first
+            if (i > 0) {
+              children.push(
+                new docxLib.Paragraph({ children: [], pageBreakBefore: true }),
+              );
+            }
+
+            // Build a combined list sorted by vertical position
+            type ContentItem =
+              | { kind: "block"; block: STextBlock; y: number }
+              | { kind: "image"; image: ExtractedImage; y: number };
+
+            const items: ContentItem[] = [];
+
+            for (const block of pageData.blocks) {
+              items.push({ kind: "block", block, y: block.bbox.y });
+            }
+            for (const image of images) {
+              items.push({ kind: "image", image, y: image.bbox[1] });
+            }
+
+            items.sort((a, b) => a.y - b.y);
+
+            for (const item of items) {
+              if (item.kind === "image") {
+                const p = buildImageParagraph(docxLib, item.image);
+                if (p) children.push(p);
+              } else {
+                const block = item.block;
+                if (block.type === "text" && block.lines) {
+                  const paragraphGroups = groupLinesIntoParagraphs(block.lines);
+                  for (const group of paragraphGroups) {
+                    children.push(linesToParagraph(docxLib, group));
+                  }
+                }
+              }
+            }
+
+            onProgress?.(i + 1, indices.length);
+          } finally {
+            stextForImages.destroy();
+          }
+        } finally {
+          stextForJson.destroy();
         }
-      },
+      } finally {
+        page.destroy();
+      }
+    }
+
+    const docxDoc = new docxLib.Document({
+      sections: [{ children }],
     });
 
-    // Add page break before every page except the first
-    if (i > 0) {
-      children.push(
-        new docxLib.Paragraph({ children: [], pageBreakBefore: true }),
-      );
-    }
+    const blob = await docxLib.Packer.toBlob(docxDoc);
+    const arrayBuffer = await blob.arrayBuffer();
+    const baseName = stripExtension(file.name);
 
-    // Build a combined list sorted by vertical position
-    type ContentItem =
-      | { kind: "block"; block: STextBlock; y: number }
-      | { kind: "image"; image: ExtractedImage; y: number };
-
-    const items: ContentItem[] = [];
-
-    for (const block of pageData.blocks) {
-      items.push({ kind: "block", block, y: block.bbox.y });
-    }
-    for (const image of images) {
-      items.push({ kind: "image", image, y: image.bbox[1] });
-    }
-
-    items.sort((a, b) => a.y - b.y);
-
-    for (const item of items) {
-      if (item.kind === "image") {
-        const p = buildImageParagraph(docxLib, item.image);
-        if (p) children.push(p);
-      } else {
-        const block = item.block;
-        if (block.type === "text" && block.lines) {
-          const paragraphGroups = groupLinesIntoParagraphs(block.lines);
-          for (const group of paragraphGroups) {
-            children.push(linesToParagraph(docxLib, group));
-          }
-        }
-      }
-    }
-
-    onProgress?.(i + 1, indices.length);
+    return {
+      name: `${baseName}.docx`,
+      blob: new Blob([arrayBuffer], {
+        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      }),
+      buffer: arrayBuffer,
+    };
+  } finally {
+    doc.destroy();
   }
-
-  const docxDoc = new docxLib.Document({
-    sections: [{ children }],
-  });
-
-  const blob = await docxLib.Packer.toBlob(docxDoc);
-  const arrayBuffer = await blob.arrayBuffer();
-  const baseName = stripExtension(file.name);
-
-  return {
-    name: `${baseName}.docx`,
-    blob: new Blob([arrayBuffer], {
-      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-    }),
-    buffer: arrayBuffer,
-  };
 }
 
-// ── Page range parser ──
-// Accepts: "1-3, 5, 7-10" and returns 0-based indices
-
-export function parsePageRange(input: string, totalPages: number): number[] {
-  const indices = new Set<number>();
-  const parts = input
-    .split(",")
-    .map((s) => s.trim())
-    .filter(Boolean);
-
-  for (const part of parts) {
-    const rangeParts = part.split("-").map((s) => s.trim());
-
-    if (rangeParts.length === 1) {
-      const num = parseInt(rangeParts[0], 10);
-      if (num >= 1 && num <= totalPages) {
-        indices.add(num - 1);
-      }
-    } else if (rangeParts.length === 2) {
-      const start = parseInt(rangeParts[0], 10);
-      const end = parseInt(rangeParts[1], 10);
-      if (start >= 1 && end >= start && end <= totalPages) {
-        for (let i = start; i <= end; i++) {
-          indices.add(i - 1);
-        }
-      }
-    }
-  }
-
-  return Array.from(indices).sort((a, b) => a - b);
-}
-
-// ── Split mode helpers ──
-
-export function splitEveryNPages(totalPages: number, n: number): number[][] {
-  const ranges: number[][] = [];
-  for (let i = 0; i < totalPages; i += n) {
-    const range: number[] = [];
-    for (let j = i; j < Math.min(i + n, totalPages); j++) {
-      range.push(j);
-    }
-    ranges.push(range);
-  }
-  return ranges;
-}
+export { parsePageRange, splitEveryNPages } from "./page-ranges";

@@ -68,11 +68,19 @@ Open your browser and navigate to `http://localhost:4321` (or the port provided 
 
 ## Testing
 
-The project uses Vitest for unit and integration testing. To run the test suite:
+Run the checks with Node 24 after installing dependencies.
 
 ```bash
-npx vitest
+npm run check
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
+
+The browser tests start Astro preview on port 4388 and use the current production build. They check hydration, mobile layout, worker processing and an initial JavaScript budget of 110 KiB per tool (gzip). Set `CHROMIUM_PATH` to use an existing Chromium executable.
+
+Run `npm run test:model` before the browser tests to include the optional BERT integration. The first run downloads the quantized model (about 109 MB) from Hugging Face. The browser test streams it from the local cache. The FFmpeg test uses the matching installed core files in place of the CDN.
 
 ## License
 

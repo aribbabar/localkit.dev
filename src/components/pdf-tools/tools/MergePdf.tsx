@@ -1,5 +1,8 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import type { ConvertedFile } from "../../../lib/mupdf";
+
 import {
   PdfDropZone,
   FileList,
@@ -9,15 +12,13 @@ import {
   downloadBlob,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 export default function MergePdf() {
+  const { reportError, errorNotice } = useToolError();
+
   const [files, setFiles] = useState<File[]>([]);
-  const [result, setResult] = useState<ConvertedFile | null>(null);
+  const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
@@ -46,18 +47,20 @@ export default function MergePdf() {
 
   async function merge() {
     if (files.length < 2 || isProcessing) return;
+    reportError("");
     setIsProcessing(true);
     setResult(null);
     setProgress({ done: 0, total: files.length });
 
     try {
-      const { mergePdfs } = await getMupdf();
+      const { mergePdfs } = lib;
       const merged = await mergePdfs(files, (done, total) =>
         setProgress({ done, total }),
       );
-      setResult(merged);
+      setResult(toDownloadFile(merged));
     } catch (err: any) {
-      alert(`Merge error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Merge error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -65,6 +68,9 @@ export default function MergePdf() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       <PdfDropZone
         onFiles={addFiles}
         label="Drop PDF files here"

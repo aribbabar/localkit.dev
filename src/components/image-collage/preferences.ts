@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 import type { CollageRatioPreset } from "../../lib/image-collage";
 
 export const IMAGE_COLLAGE_MAKER_PREFERENCES_KEY =
@@ -123,9 +124,7 @@ export function sanitizeImageCollageMakerPreferences(
 }
 
 export function loadImageCollageMakerPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): ImageCollageMakerPreferences {
   try {
     const raw = storage?.getItem(IMAGE_COLLAGE_MAKER_PREFERENCES_KEY);
@@ -138,9 +137,7 @@ export function loadImageCollageMakerPreferences(
 
 export function saveImageCollageMakerPreferences(
   preferences: ImageCollageMakerPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

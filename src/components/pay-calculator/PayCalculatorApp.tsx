@@ -1,3 +1,4 @@
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useEffect, useMemo, useState } from "react";
 import {
   comparePayBreakdowns,
@@ -238,7 +239,7 @@ function ResultGrid({
 }
 
 export default function PayCalculatorApp() {
-  const savedPreferences = useMemo(loadPayCalculatorPreferences, []);
+  const savedPreferences = DEFAULT_PAY_CALCULATOR_PREFERENCES;
   const [compareMode, setCompareMode] = useState(savedPreferences.compareMode);
   const [scenarioA, setScenarioA] = useState(() =>
     syncScenario(savedPreferences.scenarioA),
@@ -257,13 +258,22 @@ export default function PayCalculatorApp() {
     return comparePayBreakdowns(derivedA.breakdown, derivedB.breakdown);
   }, [compareMode, derivedA.breakdown, derivedB.breakdown]);
 
+  const preferencesReady = useRestorePreferences(
+    loadPayCalculatorPreferences,
+    (value) => {
+      setCompareMode(value.compareMode);
+      setScenarioA(value.scenarioA);
+      setScenarioB(value.scenarioB);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     savePayCalculatorPreferences({
       compareMode,
       scenarioA,
       scenarioB,
     });
-  }, [compareMode, scenarioA, scenarioB]);
+  }, [preferencesReady, compareMode, scenarioA, scenarioB]);
 
   function updateScenario(
     scenarioId: ScenarioId,
@@ -308,19 +318,14 @@ export default function PayCalculatorApp() {
   }
 
   function handleToggleCompare() {
-    setCompareMode((previous) => {
-      const nextValue = !previous;
-      if (
-        nextValue &&
-        areScenariosEqual(
-          scenarioB,
-          DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioB,
-        )
-      ) {
-        setScenarioB(syncScenario({ ...scenarioA }));
-      }
-      return nextValue;
-    });
+    const nextValue = !compareMode;
+    if (
+      nextValue &&
+      areScenariosEqual(scenarioB, DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioB)
+    ) {
+      setScenarioB(syncScenario({ ...scenarioA }));
+    }
+    setCompareMode(nextValue);
   }
 
   function copyScenarioAToB() {

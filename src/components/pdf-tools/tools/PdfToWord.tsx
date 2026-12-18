@@ -1,3 +1,7 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { usePdfFile } from "../usePdfFile";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
 import {
   PdfDropZone,
@@ -8,43 +12,27 @@ import {
   formatSize,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 export default function PdfToWord() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
+  const { reportError, errorNotice } = useToolError();
+
+  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [pageRange, setPageRange] = useState("");
-  const [result, setResult] = useState<{
-    name: string;
-    blob: Blob;
-    buffer: ArrayBuffer;
-  } | null>(null);
+  const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
   async function handleFile(files: File[]) {
     if (!files.length) return;
     const f = files[0];
-    setFile(f);
+
     setResult(null);
 
-    try {
-      const { getPdfInfo } = await getMupdf();
-      const info = await getPdfInfo(f);
-      setPageCount(info.pageCount);
-    } catch (err: any) {
-      alert(`Error reading PDF: ${err?.message ?? String(err)}`);
-      setFile(null);
-    }
+    await loadFile(f);
   }
-
   function clearAll() {
-    setFile(null);
-    setPageCount(0);
+    clearFile();
     setResult(null);
     setProgress({ done: 0, total: 0 });
   }
@@ -52,17 +40,17 @@ export default function PdfToWord() {
   async function convert() {
     if (!file || !pageCount || isProcessing) return;
 
+    reportError("");
     setIsProcessing(true);
     setResult(null);
 
     try {
-      const lib = await getMupdf();
       let indices: number[] | undefined;
 
       if (pageRange.trim()) {
         indices = lib.parsePageRange(pageRange, pageCount);
         if (!indices.length) {
-          alert("No valid pages in the specified range.");
+          reportError("No valid pages in the specified range.");
           setIsProcessing(false);
           return;
         }
@@ -75,9 +63,10 @@ export default function PdfToWord() {
         setProgress({ done, total: t });
       });
 
-      setResult(converted);
+      setResult(toDownloadFile(converted));
     } catch (err: any) {
-      alert(`Conversion error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Conversion error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -85,6 +74,9 @@ export default function PdfToWord() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       {!file ? (
         <PdfDropZone
           onFiles={handleFile}
@@ -112,6 +104,7 @@ export default function PdfToWord() {
               </div>
               <button
                 type="button"
+                disabled={isProcessing}
                 onClick={clearAll}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -151,9 +144,9 @@ export default function PdfToWord() {
             {!result && (
               <ActionButton
                 onClick={convert}
-                loading={isProcessing}
+                loading={isProcessing || !pageCount}
                 label="Convert to Word"
-                loadingLabel="Converting..."
+                loadingLabel={pageCount ? "Converting..." : "Reading PDF…"}
               />
             )}
           </div>

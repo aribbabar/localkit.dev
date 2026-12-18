@@ -1,28 +1,28 @@
-import { useState, type ChangeEvent, type DragEvent } from "react";
+import CancelProcessing from "../CancelProcessing";
+import { useFileDrop } from "../../hooks/useFileDrop";
+import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
+import { cancel, optimizeSvgBatch } from "../../workers/svg";
+import { useState } from "react";
 import {
   isAcceptedSvgFile,
-  optimizeSvgBatch,
   type OptimizedSvgResult,
 } from "../../lib/svg-optimizer";
 
 type ViewMode = "optimized" | "original";
-
-function formatSize(bytes: number) {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
 
 function formatPercent(value: number) {
   return value < 1 ? value.toFixed(1) : Math.round(value).toString();
 }
 
 export default function SvgOptimizerTool() {
+  const { reportError, errorNotice } = useToolError();
+
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [optimizedResults, setOptimizedResults] = useState<
     OptimizedSvgResult[]
   >([]);
-  const [isDragging, setIsDragging] = useState(false);
+
   const [isOptimizing, setIsOptimizing] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(0);
@@ -65,29 +65,13 @@ export default function SvgOptimizerTool() {
     setPreviewIndex(0);
   }
 
-  function handleFileInputChange(event: ChangeEvent<HTMLInputElement>) {
-    if (event.target.files) {
-      addFiles(Array.from(event.target.files));
-      event.target.value = "";
-    }
-  }
-
-  function handleDragOver(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setIsDragging(false);
-    if (event.dataTransfer.files) {
-      addFiles(Array.from(event.dataTransfer.files));
-    }
-  }
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useFileDrop(addFiles, isOptimizing);
 
   function removeFile(index: number) {
     setSelectedFiles((prev) =>
@@ -107,6 +91,7 @@ export default function SvgOptimizerTool() {
   async function optimizeFiles() {
     if (!selectedFiles.length || isOptimizing) return;
 
+    reportError("");
     setIsOptimizing(true);
     setOptimizedResults([]);
     setProgress({ fileIndex: 0, fileProgress: 0, total: selectedFiles.length });
@@ -124,7 +109,8 @@ export default function SvgOptimizerTool() {
         setViewMode("optimized");
       }
     } catch (err: unknown) {
-      alert(
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      reportError(
         `Optimization error: ${err instanceof Error ? err.message : String(err)}`,
       );
     } finally {
@@ -135,12 +121,7 @@ export default function SvgOptimizerTool() {
   function downloadFile(result: OptimizedSvgResult) {
     if (result.error) return;
 
-    const url = URL.createObjectURL(result.blob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = result.name;
-    anchor.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(result.blob, result.name);
   }
 
   async function downloadAll() {
@@ -156,20 +137,11 @@ export default function SvgOptimizerTool() {
 
     setIsZipping(true);
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const result of successfulResults) {
-        zip.file(result.name, result.buffer);
-      }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const anchor = document.createElement("a");
-      anchor.href = url;
-      anchor.download = "localkit-optimized-svg.zip";
-      anchor.click();
-      URL.revokeObjectURL(url);
+      await downloadZip(successfulResults, "localkit-optimized-svg.zip");
     } catch (err: unknown) {
-      alert(`ZIP error: ${err instanceof Error ? err.message : String(err)}`);
+      reportError(
+        `ZIP error: ${err instanceof Error ? err.message : String(err)}`,
+      );
     } finally {
       setIsZipping(false);
     }
@@ -177,6 +149,9 @@ export default function SvgOptimizerTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+      {errorNotice}
+      {isOptimizing && <CancelProcessing cancel={cancel} />}
+
       <div className="space-y-6">
         <div
           className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${

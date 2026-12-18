@@ -53,15 +53,9 @@ const jsonLd = {
 
   <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-orange/6 blur-[120px]"
-      >
-      </div>
-      <div
-        class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-teal/5 blur-[100px]"
-      >
-      </div>
+    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
+      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-orange/6 blur-[120px]"></div>
+      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-teal/5 blur-[100px]"></div>
     </div>
 
     <div class="relative mx-auto max-w-5xl px-6">
@@ -81,14 +75,13 @@ const jsonLd = {
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            ></path>
           </svg>
           Back to tools
         </a>
         <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-orange/20 bg-accent-orange/10"
-          >
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-orange/20 bg-accent-orange/10">
             <svg
               class="h-5 w-5 text-accent-orange"
               fill="none"
@@ -115,9 +108,7 @@ const jsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
         <svg
           class="h-3.5 w-3.5 text-accent-green"
           fill="none"
@@ -131,9 +122,9 @@ const jsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary"
-          >100% client-side — nothing leaves your browser</span
-        >
+        <span class="text-xs text-text-secondary">
+          100% client-side — nothing leaves your browser
+        </span>
       </div>
 
       <HtmlToMarkdownApp client:load />
@@ -143,25 +134,28 @@ const jsonLd = {
         tip="Keep tables in a GitHub README"
         guide="HTML to Markdown"
       >
-        <Fragment slot="example"
-          >With ATX headings selected, <code
-            class="break-words text-text-primary"
-            >&lt;h2&gt;Installation&lt;/h2&gt;</code
-          > becomes <code class="break-words text-text-primary"
-            >## Installation</code
-          >. A link such as <code class="break-words text-text-primary"
-            >&lt;a href="/guide"&gt;Read more&lt;/a&gt;</code
-          > becomes <code class="break-words text-text-primary"
-            >[Read more](/guide)</code
-          >. Check relative links if you plan to publish the Markdown in a
-          different folder.</Fragment
-        >
-        <Fragment slot="tip"
-          >Enable GFM Support for tables and task lists. If you only need the
+        <Fragment slot="example">
+          With ATX headings selected,{" "}
+          <code class="break-words text-text-primary">
+            &lt;h2&gt;Installation&lt;/h2&gt;
+          </code>{" "}
+          becomes{" "}
+          <code class="break-words text-text-primary">## Installation</code>. A
+          link such as{" "}
+          <code class="break-words text-text-primary">
+            &lt;a href="/guide"&gt;Read more&lt;/a&gt;
+          </code>{" "}
+          becomes{" "}
+          <code class="break-words text-text-primary">[Read more](/guide)</code>
+          . Check relative links if you plan to publish the Markdown in a
+          different folder.
+        </Fragment>
+        <Fragment slot="tip">
+          Enable GFM Support for tables and task lists. If you only need the
           article text, strip images, styles and scripts before copying the
           result. Preview the Markdown to check column headings, list
-          indentation and code blocks.</Fragment
-        >
+          indentation and code blocks.
+        </Fragment>
         <a href="/tools/markdown-preview/">Preview the converted Markdown</a>
       </ToolGuide>
     </div>

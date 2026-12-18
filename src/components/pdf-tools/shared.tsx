@@ -7,21 +7,8 @@ import {
 
 // ── Utility ──
 
-export function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-export function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
+import { formatSize, downloadBlob } from "../../lib/files";
+export { formatSize, downloadBlob };
 // ── Drop Zone ──
 
 export function PdfDropZone({
@@ -250,7 +237,7 @@ export function ResultsList({
   onDownloadAll,
   isZipping = false,
 }: {
-  files: { name: string; blob: Blob; buffer: ArrayBuffer }[];
+  files: { name: string; blob: Blob }[];
   onDownload: (index: number) => void;
   onDownloadAll: () => void;
   isZipping?: boolean;
@@ -314,7 +301,7 @@ export function ResultsList({
                 {file.name}
               </p>
               <p className="text-[10px] text-text-muted">
-                {formatSize(file.buffer.byteLength)}
+                {formatSize(file.blob.size)}
               </p>
             </div>
             <button

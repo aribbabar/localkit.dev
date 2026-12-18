@@ -1,5 +1,8 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import type { ConvertedFile } from "../../../lib/mupdf";
+
 import {
   PdfDropZone,
   ResultsList,
@@ -8,15 +11,13 @@ import {
   formatSize,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 export default function CompressPdf() {
+  const { reportError, errorNotice } = useToolError();
+
   const [file, setFile] = useState<File | null>(null);
-  const [result, setResult] = useState<ConvertedFile | null>(null);
+  const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   async function handleFile(files: File[]) {
@@ -33,15 +34,17 @@ export default function CompressPdf() {
   async function compress() {
     if (!file || isProcessing) return;
 
+    reportError("");
     setIsProcessing(true);
     setResult(null);
 
     try {
-      const { compressPdf } = await getMupdf();
+      const { compressPdf } = lib;
       const output = await compressPdf(file);
-      setResult(output);
+      setResult(toDownloadFile(output));
     } catch (err: any) {
-      alert(`Compress error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Compress error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -49,11 +52,14 @@ export default function CompressPdf() {
 
   const savings =
     file && result
-      ? ((1 - result.buffer.byteLength / file.size) * 100).toFixed(1)
+      ? ((1 - result.blob.size / file.size) * 100).toFixed(1)
       : null;
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       {!file ? (
         <PdfDropZone
           onFiles={handleFile}
@@ -80,6 +86,7 @@ export default function CompressPdf() {
               </div>
               <button
                 type="button"
+                disabled={isProcessing}
                 onClick={clearAll}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -124,7 +131,7 @@ export default function CompressPdf() {
               <div>
                 <p className="text-xs text-text-muted">Compressed</p>
                 <p className="font-mono text-sm font-semibold text-accent-green">
-                  {formatSize(result.buffer.byteLength)}
+                  {formatSize(result.blob.size)}
                 </p>
               </div>
               <div>

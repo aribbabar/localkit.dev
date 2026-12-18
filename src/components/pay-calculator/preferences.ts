@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 import {
   annualToHourly,
   hourlyToAnnual,
@@ -234,9 +235,7 @@ export function sanitizePayCalculatorPreferences(
 }
 
 export function loadPayCalculatorPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): PayCalculatorPreferences {
   try {
     const raw = storage?.getItem(PAY_CALCULATOR_PREFERENCES_KEY);
@@ -252,9 +251,7 @@ export function loadPayCalculatorPreferences(
 
 export function savePayCalculatorPreferences(
   preferences: PayCalculatorPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

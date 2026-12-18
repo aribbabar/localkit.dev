@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 
 interface Options {
   length: number;
@@ -79,15 +79,11 @@ export default function PasswordGeneratorApp() {
     numbers: true,
     symbols: false,
   });
-  const [password, setPassword] = useState(() =>
-    generatePassword({
-      length: 16,
-      uppercase: true,
-      lowercase: true,
-      numbers: true,
-      symbols: false,
-    }),
-  );
+  const [password, setPassword] = useState("");
+  useEffect(() => {
+    setPassword(generatePassword(options));
+    setCopied(false);
+  }, [options]);
   const [copied, setCopied] = useState(false);
 
   const { strength, label } = useMemo(
@@ -112,8 +108,7 @@ export default function PasswordGeneratorApp() {
             next.uppercase || next.lowercase || next.numbers || next.symbols;
           if (!anySelected) return prev;
         }
-        setPassword(generatePassword(next));
-        setCopied(false);
+
         return next;
       });
     },
@@ -202,9 +197,7 @@ export default function PasswordGeneratorApp() {
         </div>
         <div className="w-full rounded-lg border border-border-card bg-bg-secondary px-4 py-3 font-mono text-base text-text-primary break-all select-all min-h-[2.75rem]">
           {password || (
-            <span className="text-text-muted/50">
-              Select at least one character type
-            </span>
+            <span className="text-text-muted/50">Generating password…</span>
           )}
         </div>
 

@@ -1,0 +1,32 @@
+name: Local checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check formatting of changed source files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git rev-parse --verify --quiet "$BASE^{commit}" >/dev/null; then
+            BASE=HEAD^
+          fi
+          git diff --diff-filter=ACMR -z --name-only "$BASE" HEAD -- src tests '*.ts' '*.mjs' '*.yml' package.json | xargs -0 -r npx prettier --check --ignore-unknown
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Download and verify the optional BERT model
+        if: github.event_name == 'workflow_dispatch'
+        run: npm run test:model
+      - run: npm run test:e2e

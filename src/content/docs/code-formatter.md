@@ -44,10 +44,11 @@ Syntax highlighting is powered by [Shiki](https://shiki.style/), the same engine
 src/pages/tools/code-formatter.astro   → Page with SEO
 src/components/code-formatter/
   CodeFormatterApp.tsx                → Main React component
-src/lib/formatter.ts                  → Formatting + highlighting logic
+src/lib/formatter.ts                  → Formatting engines and parser selection
+src/lib/formatter-highlighter.ts      → Shiki grammar and theme loaders
 ```
 
-The `formatter.ts` library abstracts over both Prettier and Clang-format, presenting a unified `format(code, language, options)` API. Clang-format WASM is loaded lazily only when a C-family language is selected.
+The `formatCode` function loads the selected engine on first use. Prettier loads plugins for the selected language and detects embedded code such as TypeScript in Vue or fenced code in Markdown. Shiki loads the selected grammar, its dependencies and the current theme. The browser reuses these modules on subsequent runs.
 
 ## Privacy & Security
 
@@ -55,7 +56,7 @@ All formatting happens locally in your browser. Your code is never sent to any s
 
 ## Technical Details
 
-- **Prettier**: JavaScript bundle (~500KB gzipped), supports 15+ languages
+- **Prettier**: JavaScript modules loaded on demand for 15+ languages
 - **Clang-format WASM**: ~3MB (loaded on demand for C-family languages)
 - **Syntax highlighting**: Shiki with VS Code themes
 - **Image export**: html-to-image library for PNG screenshots

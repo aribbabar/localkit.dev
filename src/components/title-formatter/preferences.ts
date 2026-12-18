@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 import {
   TITLE_FORMAT_MODES,
   type TitleFormatMode,
@@ -36,9 +37,7 @@ export function sanitizeTitleFormatterPreferences(
 }
 
 export function loadTitleFormatterPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): TitleFormatterPreferences {
   try {
     const raw = storage?.getItem(TITLE_FORMATTER_PREFERENCES_KEY);
@@ -51,9 +50,7 @@ export function loadTitleFormatterPreferences(
 
 export function saveTitleFormatterPreferences(
   preferences: TitleFormatterPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

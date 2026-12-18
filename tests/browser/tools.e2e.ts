@@ -1,0 +1,420 @@
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { test, expect, type Page } from "@playwright/test";
+import { gzipSync } from "node:zlib";
+import {
+  createReadStream,
+  statSync,
+  readFileSync,
+  readdirSync,
+  existsSync,
+} from "node:fs";
+import { tools } from "../../src/data/tools";
+
+const errors: string[] = [];
+test.beforeEach(({ page }) => {
+  errors.length = 0;
+  page.context().on("request", (request) => {
+    const url = new URL(request.url());
+    if (!["http:", "https:"].includes(url.protocol)) return;
+    if (
+      request.method() !== "GET" ||
+      !["127.0.0.1", "huggingface.co", "cdn.jsdelivr.net"].includes(
+        url.hostname,
+      )
+    )
+      errors.push(request.method() + " " + url.origin);
+  });
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("response", (r) => {
+    if (r.status() >= 400) errors.push(r.url());
+  });
+});
+test.afterEach(() => expect(errors).toEqual([]));
+async function openTool(page: Page, slug: string) {
+  await page.goto("/tools/" + slug + "/");
+  await page.locator("astro-island:not([ssr])").first().waitFor();
+}
+
+test("catalog covers every route", () => {
+  expect(tools.map((t) => t.slug).sort()).toEqual(
+    readdirSync("dist/tools").sort(),
+  );
+});
+for (const { slug } of tools)
+  test("mobile hydration and JS budget " + slug, async ({ page, baseURL }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const scripts = new Set<string>();
+    page.on("request", (r) => {
+      const url = new URL(r.url());
+      if (!["http:", "https:"].includes(url.protocol)) return;
+      if (url.origin !== baseURL) errors.push(url.origin);
+      if (url.pathname.endsWith(".js")) scripts.add(url.pathname);
+      if (url.pathname.endsWith(".wasm")) errors.push(url.pathname);
+    });
+    await openTool(page, slug);
+    await page.waitForLoadState("networkidle");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(390);
+    const size = [...scripts].reduce(
+      (n, path) => n + gzipSync(readFileSync("dist" + decodeURI(path))).length,
+      0,
+    );
+    console.log(slug, Math.round(size / 1024), "KiB JS");
+    expect(size).toBeLessThan(110 * 1024);
+  });
+test("password is only generated after mount", async ({ browser, page }) => {
+  const staticPage = await browser.newPage({ javaScriptEnabled: false });
+  await staticPage.goto("http://127.0.0.1:4388/tools/password-generator/");
+  await expect(staticPage.locator("astro-island .select-all")).toContainText(
+    "Generating",
+  );
+  await staticPage.close();
+  await openTool(page, "password-generator");
+  await expect(page.locator("astro-island .select-all")).toHaveText(/^.{16}$/);
+});
+test("saved comparison survives reload", async ({ page }) => {
+  await openTool(page, "pay-calculator");
+  await page.getByText("Compare another pay", { exact: true }).click();
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("localkit:pay-calculator")!)
+          .compareMode,
+    ),
+  ).toBe(true);
+});
+test("image worker cancellation, retry and repeated conversion", async ({
+  page,
+}) => {
+  await openTool(page, "image-converter");
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles("tests/images/JPG.jpg");
+  const convert = page.getByRole("button", { name: "Convert", exact: true });
+  await convert.click();
+  await page.getByText("Cancel conversion").click();
+  await expect(convert).toBeEnabled();
+  await page.evaluate(() => {
+    const gaps: number[] = [];
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      gaps.push(now - last);
+      last = now;
+    }, 16);
+    Object.assign(window, {
+      stopSampling: () => {
+        clearInterval(id);
+        return Math.max(...gaps);
+      },
+    });
+  });
+  for (let i = 0; i < 2; i++) {
+    await convert.click();
+    await expect(
+      page.getByText("Conversion Complete", { exact: true }),
+    ).toBeVisible({ timeout: 25000 });
+  }
+  const gap = await page.evaluate(() =>
+    (
+      window as unknown as Window & { stopSampling: () => number }
+    ).stopSampling(),
+  );
+  console.log("Max timer gap (ms)", gap);
+  expect(gap).toBeLessThan(1000);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Save", exact: true }).first().click();
+  expect((await download).suggestedFilename()).toMatch(/\.png$/);
+});
+for (const [slug, file, button, done] of [
+  ["pdf-tools", "pdf/sample1.pdf", "Convert to Images", "Complete"],
+  [
+    "svg-optimizer",
+    "svg/sample1.svg",
+    "Optimize with svgtidy",
+    "Optimization complete",
+  ],
+  [
+    "image-to-svg",
+    "images/PNG.png",
+    "Convert with Potrace",
+    "Conversion Complete",
+  ],
+  [
+    "info-redactor",
+    "redactor/sample.txt",
+    "Scan for Sensitive Information",
+    "Detected Entities",
+  ],
+])
+  test("process a local file " + slug, async ({ page }) => {
+    await openTool(page, slug);
+    if (slug === "pdf-tools")
+      await page.getByText("To Images", { exact: true }).first().click();
+    await page
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles("tests/" + file);
+    await page.getByRole("button", { name: button }).click({ timeout: 10000 });
+    await expect(page.getByText(done, { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    if (slug !== "info-redactor")
+      await expect(
+        page.getByRole("button", { name: "Save", exact: true }).first(),
+      ).toBeEnabled();
+  });
+
+test("real paragraphs load on demand and persist", async ({ page }) => {
+  await openTool(page, "paragraph-generator");
+  await page.getByText("Real paragraphs", { exact: true }).click();
+  await expect(page.locator("textarea").first()).not.toHaveValue("");
+  await page.reload();
+  await page.waitForLoadState("networkidle");
+  expect(
+    await page.evaluate(
+      () =>
+        JSON.parse(localStorage.getItem("localkit:paragraph-generator")!)
+          .source,
+    ),
+  ).toBe("faker");
+});
+for (const [slug, action] of [
+  ["image-metadata", "Strip & Download"],
+  ["image-collage-maker", "Download Collage"],
+]) {
+  test("download from " + slug, async ({ page }) => {
+    await openTool(page, slug);
+    await page
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles(["tests/images/JPG.jpg", "tests/images/PNG.png"]);
+    const download = page.waitForEvent("download", { timeout: 15000 });
+    await page.getByRole("button", { name: action }).click({ timeout: 10000 });
+    expect(await (await download).failure()).toBeNull();
+  });
+}
+
+test("ML model in a browser worker", async ({ page, context }) => {
+  const cache =
+    "node_modules/@huggingface/transformers/.cache/Xenova/bert-base-NER/";
+  test.skip(
+    !existsSync(cache + "onnx/model_quantized.onnx"),
+    "Run npm run test:model to cache BERT first",
+  );
+  const files = [
+    "config.json",
+    "tokenizer_config.json",
+    "tokenizer.json",
+    "onnx/model_quantized.onnx",
+  ];
+  // Stream the large fixture instead of sending it over the browser control pipe.
+  const server = createServer((req, res) => {
+    const file = files.find((f) => req.url === "/" + f);
+    if (!file) {
+      res.writeHead(404);
+      res.end();
+      return;
+    }
+    res.writeHead(200, {
+      "Access-Control-Allow-Origin": "*",
+      "Content-Length": statSync(cache + file).size,
+    });
+    createReadStream(cache + file).pipe(res);
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const addr = server.address();
+  if (!addr || typeof addr === "string") throw Error("No fixture server");
+  try {
+    await context.route("https://huggingface.co/**", async (route) => {
+      const file = files.find((f) =>
+        route
+          .request()
+          .url()
+          .endsWith("/" + f),
+      );
+      if (!file) return route.abort();
+      await route.fulfill({
+        status: 302,
+        headers: {
+          location: "http://127.0.0.1:" + addr.port + "/" + file,
+          "Access-Control-Allow-Origin": "*",
+        },
+      });
+    });
+    await openTool(page, "info-redactor");
+    await page
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles({
+        name: "test.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from("My name is John Doe and I live in New York."),
+      });
+    await page.getByText("Transformers.js", { exact: true }).click();
+    await page
+      .getByText("Scan for Sensitive Information", { exact: true })
+      .click();
+    await expect(
+      page
+        .getByText("Detected Entities", { exact: true })
+        .or(page.getByRole("alert")),
+    ).toBeVisible({ timeout: 40000 });
+    await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1000 });
+    await expect(
+      page.getByText("John Doe", { exact: true }).first(),
+    ).toBeVisible();
+  } finally {
+    server.close();
+  }
+});
+
+for (const [tab, action] of [
+  ["Compress", "Compress PDF"],
+  ["To Word", "Convert to Word"],
+]) {
+  test("export PDF with " + tab, async ({ page }) => {
+    await openTool(page, "pdf-tools");
+    await page.getByText(tab, { exact: true }).first().click();
+    await page
+      .locator("input[type=file]")
+      .first()
+      .setInputFiles("tests/pdf/sample1.pdf");
+    await page
+      .getByRole("button", { name: action, exact: true })
+      .click({ timeout: 10000 });
+    await expect(
+      page.getByRole("button", { name: "Save", exact: true }),
+    ).toBeVisible();
+  });
+}
+test("storage blocked by browser", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Blocked", "SecurityError");
+      },
+    }),
+  );
+  await openTool(page, "pay-calculator");
+  await page.getByText("Compare another pay", { exact: true }).click();
+  await page.waitForLoadState("networkidle");
+});
+test("homepage and docs stay static", async ({ page }) => {
+  for (const path of ["/", "/docs/image-converter/"]) {
+    await page.goto(path);
+    await expect(page.locator("astro-island")).toHaveCount(0);
+    await expect(page.locator("main")).toBeVisible();
+  }
+});
+
+test("video conversion uses the FFmpeg worker", async ({ page }) => {
+  await page.route(
+    "https://cdn.jsdelivr.net/npm/@ffmpeg/core@*/dist/esm/*",
+    async (route) => {
+      const file = route.request().url().split("/").pop();
+      if (file !== "ffmpeg-core.js" && file !== "ffmpeg-core.wasm")
+        return route.abort();
+      await route.fulfill({
+        path: "node_modules/@ffmpeg/core/dist/esm/" + file,
+        headers: { "Access-Control-Allow-Origin": "*" },
+      });
+    },
+  );
+  await openTool(page, "video-converter");
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles("tests/videos/AVI.avi");
+  await page
+    .getByRole("button", { name: "Convert", exact: true })
+    .click({ timeout: 20000 });
+  await expect(
+    page
+      .getByText("Conversion Complete", { exact: true })
+      .or(page.getByRole("alert")),
+  ).toBeVisible({ timeout: 30000 });
+  await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 500 });
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }),
+  ).toBeEnabled();
+});
+test("output assets stay below the static host file limit", () => {
+  for (const name of readdirSync("dist/_astro")) {
+    expect(statSync("dist/_astro/" + name).size, name).toBeLessThanOrEqual(
+      25 * 1024 * 1024,
+    );
+  }
+});
+test("PDF split results download as one ZIP", async ({ page }) => {
+  await openTool(page, "pdf-tools");
+  await page.getByText("Split", { exact: true }).first().click();
+  await page
+    .locator("input[type=file]")
+    .first()
+    .setInputFiles("tests/pdf/sample1.pdf");
+  await page
+    .getByRole("button", { name: "Split PDF", exact: true })
+    .click({ timeout: 8000 });
+  await expect(
+    page.getByRole("button", { name: "Save", exact: true }),
+  ).toHaveCount(4);
+  const pending = page.waitForEvent("download", { timeout: 10000 });
+  await page
+    .getByRole("button", { name: /Download ZIP/ })
+    .click({ timeout: 6000 });
+  const download = await pending;
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(readFileSync(await download.path()));
+  expect(Object.keys(zip.files)).toHaveLength(4);
+});
+
+test("formatter loads only the selected plugins and themes", async ({
+  page,
+}) => {
+  await openTool(page, "code-formatter");
+  await page.waitForLoadState("networkidle");
+  const assets = new Set<string>();
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.endsWith(".js") || path.endsWith(".wasm")) assets.add(path);
+  });
+  const tool = page.locator("astro-island").first();
+  const language = tool.locator("select").nth(0);
+  const theme = tool.locator("select").nth(1);
+  const format = tool.getByRole("button", { name: "Format Code" });
+  const output = tool.locator("pre.shiki").first();
+  await language.selectOption("json");
+  await tool.locator("textarea").fill('{"example":true}');
+  await format.click();
+  await expect(output).toContainText('"example": true');
+  await page.waitForLoadState("networkidle");
+  const bytes = [...assets].reduce(
+    (n, path) => n + gzipSync(readFileSync("dist" + path)).length,
+    0,
+  );
+  console.log("First JSON format", Math.round(bytes / 1024), "KiB gzip");
+  expect(bytes).toBeLessThan(450 * 1024);
+  expect([...assets].join(" ")).not.toMatch(
+    /\/(flow|typescript|angular|markdown|glimmer|yaml|graphql|html|postcss|nord)[.-]/,
+  );
+  assets.clear();
+  await theme.selectOption("nord");
+  await expect(output).toHaveClass(/nord/);
+  expect([...assets].some((path) => path.includes("/nord."))).toBe(true);
+  assets.clear();
+  await language.selectOption("typescript");
+  await tool.locator("textarea").fill("const count:number=1");
+  await format.click();
+  await expect(output).toContainText("const count: number = 1;");
+  expect([...assets].some((path) => path.includes("/typescript."))).toBe(true);
+  assets.clear();
+  await tool.locator("textarea").fill("const next:number=2");
+  await format.click();
+  await expect(output).toContainText("const next: number = 2;");
+  expect(assets.size).toBe(0);
+});

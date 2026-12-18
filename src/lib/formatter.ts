@@ -1,3 +1,4 @@
+import type { FormatterGrammar, FormatterTheme } from "./formatter-highlighter";
 import type { Options as PrettierOptions } from "prettier";
 
 /* ------------------------------------------------------------------ */
@@ -12,9 +13,9 @@ export interface LanguageDef {
   engine: Engine;
   group: string;
   /** Shiki language id for syntax highlighting */
-  shikiLang: string;
+  shikiLang: FormatterGrammar;
   /** Prettier parser name */
-  parser?: string;
+  parser?: Parser;
   /** clang-format: filename hint so it picks the right grammar */
   filename?: string;
   /** Placeholder sample shown in the input editor */
@@ -309,7 +310,7 @@ message Person{string name=1;int32 id=2;string email=3;}`,
 /* ------------------------------------------------------------------ */
 
 export interface ThemeDef {
-  id: string;
+  id: FormatterTheme;
   label: string;
   type: "dark" | "light";
 }
@@ -403,35 +404,96 @@ export const DEFAULT_CLANG_OPTIONS: ClangUserOptions = {
 /*  Lazy-loaded singletons                                             */
 /* ------------------------------------------------------------------ */
 
-type PrettierStandalone = typeof import("prettier/standalone");
+// Dynamic imports share the browser module cache across formatting requests.
+const pluginLoaders = {
+  babel: () => import("prettier/plugins/babel"),
+  estree: () => import("prettier/plugins/estree"),
+  typescript: () => import("prettier/plugins/typescript"),
+  flow: () => import("prettier/plugins/flow"),
+  angular: () => import("prettier/plugins/angular"),
+  html: () => import("prettier/plugins/html"),
+  postcss: () => import("prettier/plugins/postcss"),
+  glimmer: () => import("prettier/plugins/glimmer"),
+  graphql: () => import("prettier/plugins/graphql"),
+  markdown: () => import("prettier/plugins/markdown"),
+  yaml: () => import("prettier/plugins/yaml"),
+};
+type PluginName = keyof typeof pluginLoaders;
+const parserPlugins = {
+  babel: ["babel", "estree"],
+  json: ["babel", "estree"],
+  typescript: ["typescript", "estree"],
+  flow: ["flow", "estree"],
+  html: ["html"],
+  vue: ["html", "babel", "estree"],
+  angular: ["html", "angular", "babel", "estree"],
+  glimmer: ["glimmer"],
+  css: ["postcss"],
+  less: ["postcss"],
+  scss: ["postcss"],
+  graphql: ["graphql"],
+  yaml: ["yaml"],
+  markdown: ["markdown"],
+  mdx: ["markdown", "babel", "estree"],
+} satisfies Record<string, PluginName[]>;
+type Parser = keyof typeof parserPlugins;
 
-let prettierPromise: Promise<PrettierStandalone> | null = null;
-let prettierPlugins: Promise<unknown[]> | null = null;
+const fenceParsers = new Map<string, Parser>([
+  ["js", "babel"],
+  ["javascript", "babel"],
+  ["jsx", "babel"],
+  ["ts", "typescript"],
+  ["tsx", "typescript"],
+  ["yml", "yaml"],
+  ["gql", "graphql"],
+  ["hbs", "glimmer"],
+  ["handlebars", "glimmer"],
+  ["jsonc", "json"],
+  ["json5", "json"],
+  ["mjs", "babel"],
+  ["cjs", "babel"],
+  ["mts", "typescript"],
+  ["cts", "typescript"],
+]);
 
-async function getPrettier() {
-  if (!prettierPromise) {
-    prettierPromise = import("prettier/standalone");
+function pluginsFor(parser: Parser, source: string) {
+  const plugins = new Set<PluginName>(parserPlugins[parser]);
+  function add(name: Parser) {
+    for (const plugin of parserPlugins[name]) plugins.add(plugin);
   }
-  if (!prettierPlugins) {
-    prettierPlugins = Promise.all([
-      import("prettier/plugins/babel"),
-      import("prettier/plugins/estree"),
-      import("prettier/plugins/typescript"),
-      import("prettier/plugins/flow"),
-      import("prettier/plugins/angular"),
-      import("prettier/plugins/html"),
-      import("prettier/plugins/postcss"),
-      import("prettier/plugins/glimmer"),
-      import("prettier/plugins/graphql"),
-      import("prettier/plugins/markdown"),
-      import("prettier/plugins/yaml"),
-    ]);
+  // Standalone Prettier delegates embedded content to other parsers.
+  if (plugins.has("markdown")) {
+    if (/^---[ \t]*\r?\n/.test(source)) add("yaml");
+    for (const match of source.matchAll(/(?:`{3,}|~{3,})[ \t]*([\w-]+)/g)) {
+      const name = match[1].toLowerCase();
+      const embedded =
+        fenceParsers.get(name) ??
+        (Object.hasOwn(parserPlugins, name) ? (name as Parser) : undefined);
+      if (embedded) add(embedded);
+    }
+    if (/<[a-z]/i.test(source)) add("html");
   }
-  const [prettier, plugins] = await Promise.all([
-    prettierPromise,
-    prettierPlugins,
-  ]);
-  return { prettier, plugins };
+  if (plugins.has("html")) {
+    if (/<script\b|\bon\w+\s*=/i.test(source)) add("babel");
+    if (
+      /<script\b[^>]*\b(?:lang|type)\s*=\s*["']?(?:text\/)?(?:ts|typescript)\b/i.test(
+        source,
+      )
+    )
+      add("typescript");
+    if (/<style\b|\bstyle\s*=/i.test(source)) add("css");
+  }
+  if (plugins.has("estree") && parser !== "json" && source.includes("`")) {
+    if (/\b(?:css|styled|keyframes|scss)\b/i.test(source)) add("css");
+    if (/\b(?:gql|graphql)\b/i.test(source)) add("graphql");
+    if (/\b(?:html|template)\b/i.test(source)) add("html");
+    if (/\bComponent\s*\(/.test(source)) {
+      add("angular");
+      add("css");
+    }
+    if (/\b(?:md|markdown)\b/i.test(source)) add("markdown");
+  }
+  return Promise.all([...plugins].map((name) => pluginLoaders[name]()));
 }
 
 type ClangFormat = {
@@ -457,24 +519,16 @@ async function getClang(): Promise<ClangFormat> {
 /*  Syntax highlighting (shiki)                                        */
 /* ------------------------------------------------------------------ */
 
-let shikiPromise: Promise<typeof import("shiki")> | null = null;
-
-function getShiki() {
-  if (!shikiPromise) {
-    shikiPromise = import("shiki");
-  }
-  return shikiPromise;
-}
-
 export async function highlightCode(
   source: string,
   lang: LanguageDef,
   themeId: string,
 ): Promise<string> {
-  const shiki = await getShiki();
+  const shiki = await import("./formatter-highlighter");
+  const theme = THEMES.find((item) => item.id === themeId)?.id ?? "github-dark";
   return shiki.codeToHtml(source, {
     lang: lang.shikiLang,
-    theme: themeId,
+    theme,
   });
 }
 
@@ -487,10 +541,15 @@ export async function formatWithPrettier(
   lang: LanguageDef,
   options: PrettierUserOptions,
 ): Promise<string> {
-  const { prettier, plugins } = await getPrettier();
+  if (!lang.parser)
+    throw new Error("Missing Prettier parser for " + lang.label);
+  const [prettier, plugins] = await Promise.all([
+    import("prettier/standalone"),
+    pluginsFor(lang.parser, source),
+  ]);
   const opts: PrettierOptions = {
-    parser: lang.parser!,
-    plugins: plugins as PrettierOptions["plugins"],
+    parser: lang.parser,
+    plugins,
     ...options,
   };
   return prettier.format(source, opts);

@@ -1,26 +1,27 @@
+import { useFileDrop } from "../../hooks/useFileDrop";
 import {
-  useEffect,
-  useMemo,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-} from "react";
-import type { ConvertedFile } from "../../lib/imagemagick";
+  type DownloadFile,
+  toDownloadFile,
+  formatSize,
+  downloadZip,
+  downloadBlob,
+} from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useEffect, useState } from "react";
+
 import {
+  DEFAULT_IMAGE_CONVERTER_PREFERENCES,
   loadImageConverterPreferences,
   saveImageConverterPreferences,
 } from "./preferences";
 import styles from "./ImageConverterTool.module.css";
 
-let imagemagick: typeof import("../../lib/imagemagick") | null = null;
-
-async function getImageMagick() {
-  if (!imagemagick) {
-    imagemagick = await import("../../lib/imagemagick");
-  }
-  return imagemagick;
-}
-
+import {
+  convertBatch,
+  getAvailableOutputFormats,
+  cancel,
+} from "../../workers/image";
 const LOSSY_FORMATS = new Set(["jpg", "psd", "heic", "heif"]);
 const FALLBACK_OUTPUT_FORMATS = [
   { ext: "png", label: "PNG" },
@@ -41,12 +42,6 @@ const INPUT_EXTENSION_PATTERN =
 const ACCEPTED_INPUTS =
   "image/*,.heic,.heif,.psd,.tga,.bmp,.tiff,.ico,.pcx,.pgm,.ppm,.hdr,.xcf";
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
 function isAcceptedImage(file: File) {
   return (
     file.type.startsWith("image/") || INPUT_EXTENSION_PATTERN.test(file.name)
@@ -54,9 +49,11 @@ function isAcceptedImage(file: File) {
 }
 
 export default function ImageConverterTool() {
-  const savedPreferences = useMemo(loadImageConverterPreferences, []);
+  const { reportError, errorNotice } = useToolError();
+
+  const savedPreferences = DEFAULT_IMAGE_CONVERTER_PREFERENCES;
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [convertedFiles, setConvertedFiles] = useState<ConvertedFile[]>([]);
+  const [convertedFiles, setConvertedFiles] = useState<DownloadFile[]>([]);
   const [outputFormat, setOutputFormat] = useState(
     savedPreferences.outputFormat,
   );
@@ -66,24 +63,26 @@ export default function ImageConverterTool() {
   const [stripMetadata, setStripMetadata] = useState(
     savedPreferences.stripMetadata,
   );
-  const [isDragging, setIsDragging] = useState(false);
-  const [isConverting, setIsConverting] = useState(false);
-  const [isZipping, setIsZipping] = useState(false);
+
+  const [status, setStatus] = useState<
+    "idle" | "loading" | "converting" | "zipping"
+  >("idle");
+  const isConverting = status === "converting";
+  const isZipping = status === "zipping";
+  const loading = status === "loading";
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
   const hasFiles = selectedFiles.length > 0;
-  const showQuality = useMemo(
-    () => LOSSY_FORMATS.has(outputFormat),
-    [outputFormat],
-  );
+  const showQuality = LOSSY_FORMATS.has(outputFormat);
 
+  useEffect(() => () => cancel(), []);
   useEffect(() => {
     if (!hasFiles) return;
     let cancelled = false;
+    setStatus("loading");
 
     void (async () => {
       try {
-        const { getAvailableOutputFormats } = await getImageMagick();
         const availableFormats = await getAvailableOutputFormats();
         if (!availableFormats.length || cancelled) {
           return;
@@ -101,23 +100,37 @@ export default function ImageConverterTool() {
           return nextFormats[0].ext;
         });
       } catch {
-        // Keep fallback options when format probing fails.
+        if (!cancelled)
+          reportError("Could not load ImageMagick. Choose Convert to retry.");
+      } finally {
+        if (!cancelled) setStatus("idle");
       }
     })();
 
     return () => {
       cancelled = true;
+      setStatus("idle");
     };
   }, [hasFiles]);
 
+  const preferencesReady = useRestorePreferences(
+    loadImageConverterPreferences,
+    (value) => {
+      setOutputFormat(value.outputFormat);
+      setQuality(value.quality);
+      setResize(value.resize);
+      setStripMetadata(value.stripMetadata);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveImageConverterPreferences({
       outputFormat,
       quality,
       resize,
       stripMetadata,
     });
-  }, [outputFormat, quality, resize, stripMetadata]);
+  }, [preferencesReady, outputFormat, quality, resize, stripMetadata]);
 
   function addFiles(files: File[]) {
     const nextFiles = files.filter(isAcceptedImage);
@@ -126,31 +139,16 @@ export default function ImageConverterTool() {
     setConvertedFiles([]);
   }
 
-  function handleFileInputChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      addFiles(Array.from(e.target.files));
-      e.target.value = "";
-    }
-  }
-
-  function handleDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      addFiles(Array.from(e.dataTransfer.files));
-    }
-  }
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useFileDrop(addFiles, isConverting);
 
   function removeFile(index: number) {
+    setConvertedFiles([]);
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
   }
 
@@ -161,14 +159,14 @@ export default function ImageConverterTool() {
   }
 
   async function convertFiles() {
-    if (!selectedFiles.length || isConverting) return;
+    if (!selectedFiles.length || status !== "idle") return;
 
-    setIsConverting(true);
+    reportError("");
+    setStatus("converting");
     setProgress({ done: 0, total: selectedFiles.length });
     setConvertedFiles([]);
 
     try {
-      const { convertBatch } = await getImageMagick();
       const result = await convertBatch(
         selectedFiles,
         outputFormat,
@@ -179,21 +177,17 @@ export default function ImageConverterTool() {
         },
         (done, total) => setProgress({ done, total }),
       );
-      setConvertedFiles(result);
+      setConvertedFiles(result.map(toDownloadFile));
     } catch (err: any) {
-      alert(`Conversion error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Conversion error: ${err?.message ?? String(err)}`);
     } finally {
-      setIsConverting(false);
+      setStatus("idle");
     }
   }
 
-  function downloadFile(file: ConvertedFile) {
-    const url = URL.createObjectURL(file.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    URL.revokeObjectURL(url);
+  function downloadFile(file: DownloadFile) {
+    downloadBlob(file.blob, file.name);
   }
 
   async function downloadAll() {
@@ -204,29 +198,20 @@ export default function ImageConverterTool() {
       return;
     }
 
-    setIsZipping(true);
+    setStatus("zipping");
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const file of convertedFiles) {
-        zip.file(file.name, file.buffer);
-      }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "localkit-converted-images.zip";
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadZip(convertedFiles, "localkit-converted-images.zip");
     } catch (err: any) {
-      alert(`Zip error: ${err?.message ?? String(err)}`);
+      reportError(`Zip error: ${err?.message ?? String(err)}`);
     } finally {
-      setIsZipping(false);
+      setStatus("idle");
     }
   }
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+      {errorNotice}
+
       <div className="space-y-6">
         <div
           className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
@@ -288,6 +273,7 @@ export default function ImageConverterTool() {
               </h3>
               <button
                 type="button"
+                disabled={isConverting}
                 onClick={clearFiles}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -326,6 +312,7 @@ export default function ImageConverterTool() {
                   </div>
                   <button
                     type="button"
+                    disabled={isConverting}
                     onClick={() => removeFile(index)}
                     className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
                     aria-label={`Remove ${file.name}`}
@@ -455,7 +442,7 @@ export default function ImageConverterTool() {
             <button
               type="button"
               onClick={convertFiles}
-              disabled={isConverting}
+              disabled={status !== "idle"}
               className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-purple px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-purple/80 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
             >
               <svg
@@ -471,11 +458,20 @@ export default function ImageConverterTool() {
                   d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M2.985 19.644l3.181-3.182"
                 />
               </svg>
-              {isConverting ? "Converting..." : "Convert"}
+              {loading
+                ? "Loading ImageMagick…"
+                : isConverting
+                  ? "Converting..."
+                  : "Convert"}
             </button>
           </div>
         )}
 
+        {isConverting && (
+          <button type="button" onClick={cancel} className="text-sm underline">
+            Cancel conversion
+          </button>
+        )}
         {isConverting && (
           <div className="rounded-xl border border-border-card bg-bg-card p-5">
             <div className="mb-2 flex items-center justify-between">
@@ -529,7 +525,7 @@ export default function ImageConverterTool() {
             <div className="space-y-2">
               {convertedFiles.map((file, index) => {
                 const originalSize = selectedFiles[index]?.size ?? 0;
-                const outputSize = file.buffer.byteLength;
+                const outputSize = file.blob.size;
                 const delta =
                   originalSize > 0
                     ? ((outputSize - originalSize) / originalSize) * 100

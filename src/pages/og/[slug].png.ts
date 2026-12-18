@@ -12,165 +12,9 @@ const accentColors: Record<string, string> = {
   teal: "#2dd4bf",
 };
 
-const tools = [
-  {
-    slug: "localkit",
-    title: "LocalKit",
-    description:
-      "Convert files, format code and calculate costs privately in your browser.",
-    category: "Browser tools",
-    accent: "teal",
-  },
-  {
-    slug: "llm-cost-calculator",
-    title: "LLM Cost Calculator",
-    description:
-      "Compare API prices and estimate costs from input and output tokens.",
-    category: "Developer",
-    accent: "teal",
-  },
-  {
-    slug: "qr-code-generator",
-    title: "QR Code Generator",
-    description: "Create and customize QR codes in your browser.",
-    category: "Tools",
-    accent: "teal",
-  },
-  {
-    slug: "title-formatter",
-    title: "Title Formatter",
-    description: "Change title capitalization and format text locally.",
-    category: "Text",
-    accent: "teal",
-  },
-  {
-    slug: "paragraph-generator",
-    title: "Paragraph Generator",
-    description: "Generate placeholder paragraphs for layouts and drafts.",
-    category: "Text",
-    accent: "teal",
-  },
-  {
-    slug: "image-collage-maker",
-    title: "Image Collage Maker",
-    description:
-      "Auto-arrange multiple images into one balanced collage with divider edits and local export.",
-    accent: "purple",
-    category: "Image",
-  },
-  {
-    slug: "image-converter",
-    title: "Image Converter",
-    description:
-      "Batch convert images between PNG, JPG, GIF, BMP, TIFF, and more formats.",
-    accent: "purple",
-    category: "Image",
-  },
-  {
-    slug: "image-to-svg",
-    title: "Image to SVG",
-    description:
-      "Convert raster images to scalable SVG vector graphics with Potrace, entirely in your browser.",
-    accent: "purple",
-    category: "Image",
-  },
-  {
-    slug: "svg-optimizer",
-    title: "SVG Optimizer",
-    description:
-      "Optimize SVG files with svgtidy to strip redundant markup, metadata, and hidden nodes.",
-    accent: "cyan",
-    category: "Image",
-  },
-  {
-    slug: "video-converter",
-    title: "Video Converter",
-    description:
-      "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more using FFmpeg.",
-    accent: "blue",
-    category: "Video",
-  },
-  {
-    slug: "pdf-tools",
-    title: "PDF Tools",
-    description:
-      "Merge, split, compress, extract pages, and convert PDFs to images or text.",
-    accent: "red",
-    category: "Document",
-  },
-  {
-    slug: "info-redactor",
-    title: "Info Redactor",
-    description:
-      "Securely redact sensitive data from documents or images before sharing.",
-    accent: "indigo",
-    category: "Security",
-  },
-  {
-    slug: "path-converter",
-    title: "Path Converter",
-    description:
-      "Convert file paths between forward slashes and backslashes instantly.",
-    accent: "teal",
-    category: "Tool",
-  },
-  {
-    slug: "pay-calculator",
-    title: "Pay Calculator",
-    description:
-      "Convert hourly and annual pay, compare two compensation scenarios, and save your schedule assumptions locally.",
-    accent: "teal",
-    category: "Tool",
-  },
-  {
-    slug: "svg-viewer",
-    title: "SVG Viewer",
-    description:
-      "Preview SVG code with live rendering, animation playback, zoom, and background modes.",
-    accent: "cyan",
-    category: "Image",
-  },
-  {
-    slug: "code-formatter",
-    title: "Code Formatter",
-    description:
-      "Format and beautify 25+ languages — JS, TS, HTML, CSS, C/C++, Java, C#, and more.",
-    accent: "teal",
-    category: "Tool",
-  },
-  {
-    slug: "html-to-markdown",
-    title: "HTML to Markdown",
-    description:
-      "Convert HTML to clean Markdown with stripping options and GFM support.",
-    accent: "cyan",
-    category: "Document",
-  },
-  {
-    slug: "image-metadata",
-    title: "Image Metadata",
-    description:
-      "View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from images.",
-    accent: "purple",
-    category: "Image",
-  },
-  {
-    slug: "markdown-preview",
-    title: "Markdown Preview",
-    description: "Real-time Markdown render and preview with full GFM support.",
-    accent: "cyan",
-    category: "Document",
-  },
-  {
-    slug: "password-generator",
-    title: "Password Generator",
-    description:
-      "Generate strong, random passwords with customizable length and character options.",
-    accent: "indigo",
-    category: "Security",
-  },
-];
-
+import { socialCards as tools } from "../../data/tools";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 export const getStaticPaths: GetStaticPaths = () => {
   return tools.map((tool) => ({
     params: { slug: tool.slug },
@@ -178,23 +22,15 @@ export const getStaticPaths: GetStaticPaths = () => {
   }));
 };
 
-async function loadFont(): Promise<ArrayBuffer> {
-  const res = await fetch(
-    "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&display=swap",
-  );
-  const css = await res.text();
-  const fontUrl = css.match(/src: url\((.+?)\)/)?.[1];
-  if (!fontUrl) throw new Error("Font URL not found");
-  const fontRes = await fetch(fontUrl);
-  return fontRes.arrayBuffer();
-}
-
+const fontData = readFileSync(
+  createRequire(import.meta.url).resolve(
+    "@fontsource/space-grotesk/files/space-grotesk-latin-700-normal.woff",
+  ),
+);
 export const GET: APIRoute = async ({ props }) => {
   const { title, description, accent, category } =
     props as (typeof tools)[number];
   const color = accentColors[accent] || accentColors.indigo;
-
-  const fontData = await loadFont();
 
   const svg = await satori(
     {

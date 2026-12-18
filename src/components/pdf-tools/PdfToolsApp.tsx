@@ -1,3 +1,4 @@
+import { cancel } from "../../workers/pdf";
 import { useState } from "react";
 import MergePdf from "./tools/MergePdf";
 import SplitPdf from "./tools/SplitPdf";
@@ -175,7 +176,12 @@ export default function PdfToolsApp() {
           <button
             key={tool.id}
             type="button"
-            onClick={() => setActiveTool(tool.id)}
+            onClick={() => {
+              if (tool.id !== activeTool) {
+                cancel();
+                setActiveTool(tool.id);
+              }
+            }}
             className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all duration-200 ${
               activeTool === tool.id
                 ? "border border-accent-red/20 bg-accent-red/10 text-text-primary"

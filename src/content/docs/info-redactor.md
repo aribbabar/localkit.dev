@@ -24,6 +24,8 @@ The Info Redactor automatically detects and redacts sensitive information from t
 
 The redactor uses a combination of [compromise](https://compromise.cool/) (a natural language processing library) for named entity recognition and custom regex patterns for structured data like emails, phone numbers, and SSNs.
 
+The optional Transformers.js engine downloads a quantized BERT model (about 109 MB) on first use. Both engines run in a browser worker. Review the matches before sharing the result. Automated detection can miss sensitive information.
+
 ### Processing Pipeline
 
 1. **Input** — User pastes text into the editor.

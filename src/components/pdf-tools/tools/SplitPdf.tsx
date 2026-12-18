@@ -1,5 +1,10 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { usePdfFile } from "../usePdfFile";
+import { downloadZip } from "../../../lib/files";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import type { ConvertedFile } from "../../../lib/mupdf";
+
 import {
   PdfDropZone,
   ProgressBar,
@@ -9,21 +14,18 @@ import {
   formatSize,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 type SplitMode = "range" | "every" | "each";
 
 export default function SplitPdf() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
+  const { reportError, errorNotice } = useToolError();
+
+  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [splitMode, setSplitMode] = useState<SplitMode>("each");
   const [rangeInput, setRangeInput] = useState("");
   const [everyN, setEveryN] = useState(1);
-  const [results, setResults] = useState<ConvertedFile[]>([]);
+  const [results, setResults] = useState<DownloadFile[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -31,33 +33,24 @@ export default function SplitPdf() {
   async function handleFile(files: File[]) {
     if (!files.length) return;
     const f = files[0];
-    setFile(f);
+
     setResults([]);
 
-    try {
-      const { getPdfInfo } = await getMupdf();
-      const info = await getPdfInfo(f);
-      setPageCount(info.pageCount);
-    } catch (err: any) {
-      alert(`Error reading PDF: ${err?.message ?? String(err)}`);
-      setFile(null);
-    }
+    await loadFile(f);
   }
-
   function clearAll() {
-    setFile(null);
-    setPageCount(0);
+    clearFile();
     setResults([]);
   }
 
   async function split() {
     if (!file || !pageCount || isProcessing) return;
 
+    reportError("");
     setIsProcessing(true);
     setResults([]);
 
     try {
-      const lib = await getMupdf();
       let ranges: number[][];
 
       if (splitMode === "each") {
@@ -67,7 +60,7 @@ export default function SplitPdf() {
       } else {
         const indices = lib.parsePageRange(rangeInput, pageCount);
         if (!indices.length) {
-          alert("No valid pages in the specified range.");
+          reportError("No valid pages in the specified range.");
           setIsProcessing(false);
           return;
         }
@@ -78,9 +71,10 @@ export default function SplitPdf() {
       const output = await lib.splitPdf(file, ranges, (done, total) =>
         setProgress({ done, total }),
       );
-      setResults(output);
+      setResults(output.map(toDownloadFile));
     } catch (err: any) {
-      alert(`Split error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Split error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -93,13 +87,10 @@ export default function SplitPdf() {
     }
     setIsZipping(true);
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const f of results) zip.file(f.name, f.buffer);
-      const blob = await zip.generateAsync({ type: "blob" });
-      downloadBlob(blob, "localkit-split-pdfs.zip");
+      await downloadZip(results, "localkit-split-pdfs.zip");
     } catch (err: any) {
-      alert(`Zip error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Zip error: ${err?.message ?? String(err)}`);
     } finally {
       setIsZipping(false);
     }
@@ -107,6 +98,9 @@ export default function SplitPdf() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       {!file ? (
         <PdfDropZone
           onFiles={handleFile}
@@ -134,6 +128,7 @@ export default function SplitPdf() {
               </div>
               <button
                 type="button"
+                disabled={isProcessing}
                 onClick={clearAll}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -217,9 +212,9 @@ export default function SplitPdf() {
 
             <ActionButton
               onClick={split}
-              loading={isProcessing}
+              loading={isProcessing || !pageCount}
               label="Split PDF"
-              loadingLabel="Splitting..."
+              loadingLabel={pageCount ? "Splitting..." : "Reading PDF…"}
             />
           </div>
         </>

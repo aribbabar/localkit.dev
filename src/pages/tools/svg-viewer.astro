@@ -46,15 +46,9 @@ const jsonLd = {
 
   <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-cyan/6 blur-[120px]"
-      >
-      </div>
-      <div
-        class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-purple/5 blur-[100px]"
-      >
-      </div>
+    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
+      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-cyan/6 blur-[120px]"></div>
+      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-purple/5 blur-[100px]"></div>
     </div>
 
     <div class="relative mx-auto max-w-4xl px-6">
@@ -74,14 +68,13 @@ const jsonLd = {
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            ></path>
           </svg>
           Back to tools
         </a>
         <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-cyan/20 bg-accent-cyan/10"
-          >
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-cyan/20 bg-accent-cyan/10">
             <svg
               class="h-5 w-5 text-accent-cyan"
               fill="none"
@@ -97,7 +90,8 @@ const jsonLd = {
               <path
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              ></path>
             </svg>
           </div>
           <div>
@@ -112,9 +106,7 @@ const jsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
         <svg
           class="h-3.5 w-3.5 text-accent-green"
           fill="none"
@@ -128,9 +120,9 @@ const jsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary"
-          >100% client-side — nothing leaves your browser</span
-        >
+        <span class="text-xs text-text-secondary">
+          100% client-side — nothing leaves your browser
+        </span>
       </div>
 
       <SvgViewerTool client:load />
@@ -140,22 +132,22 @@ const jsonLd = {
         tip="Why does my SVG look blank?"
         guide="SVG Viewer"
       >
-        <Fragment slot="example"
-          >Open the .svg file in a text editor and copy the entire <code
-            class="break-words text-text-primary">&lt;svg&gt;</code
-          > element, including its closing tag. Paste it into SVG Code. Try changing
-          a fill color or stroke width and watch the preview update. Zoom in to inspect
-          a thin outline before downloading the edited SVG.</Fragment
-        >
-        <Fragment slot="tip"
-          >A white icon can disappear on a light background. Switch to dark or
+        <Fragment slot="example">
+          Open the .svg file in a text editor and copy the entire{" "}
+          <code class="break-words text-text-primary">&lt;svg&gt;</code>{" "}
+          element, including its closing tag. Paste it into SVG Code. Try
+          changing a fill color or stroke width and watch the preview update.
+          Zoom in to inspect a thin outline before downloading the edited SVG.
+        </Fragment>
+        <Fragment slot="tip">
+          A white icon can disappear on a light background. Switch to dark or
           checkerboard first. If part of the drawing is missing, compare the
-          shape coordinates with the <code class="break-words text-text-primary"
-            >viewBox</code
-          >. A circle centered at (24, 24) in a 24 × 24 <code
-            class="break-words text-text-primary">viewBox</code
-          > sits on the bottom-right corner.</Fragment
-        >
+          shape coordinates with the{" "}
+          <code class="break-words text-text-primary">viewBox</code>. A circle
+          centered at (24, 24) in a 24 × 24{" "}
+          <code class="break-words text-text-primary">viewBox</code> sits on the
+          bottom-right corner.
+        </Fragment>
         <a href="/tools/svg-optimizer/">Optimize the SVG after previewing it</a>
       </ToolGuide>
     </div>

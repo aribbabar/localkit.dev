@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_QR_CODE_GENERATOR_DATA,
   DEFAULT_QR_CODE_GENERATOR_PREFERENCES,
@@ -83,7 +84,7 @@ const segmentedButtonClass = (
   ].join(" ");
 
 export default function QrCodeGeneratorApp() {
-  const savedPreferences = useMemo(loadQrCodeGeneratorPreferences, []);
+  const savedPreferences = DEFAULT_QR_CODE_GENERATOR_PREFERENCES;
   const [data, setData] = useState(DEFAULT_QR_CODE_GENERATOR_DATA);
   const [preferences, setPreferences] = useState(savedPreferences);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
@@ -94,9 +95,16 @@ export default function QrCodeGeneratorApp() {
 
   const effectiveImageUrl = uploadedImageUrl || preferences.imageUrl.trim();
 
+  const preferencesReady = useRestorePreferences(
+    loadQrCodeGeneratorPreferences,
+    (value) => {
+      setPreferences(value);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveQrCodeGeneratorPreferences(preferences);
-  }, [preferences]);
+  }, [preferencesReady, preferences]);
 
   useEffect(() => {
     return () => {

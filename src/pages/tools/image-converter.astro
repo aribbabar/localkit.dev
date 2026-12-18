@@ -72,15 +72,9 @@ const breadcrumbJsonLd = {
 
   <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-purple/6 blur-[120px]"
-      >
-      </div>
-      <div
-        class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-indigo/5 blur-[100px]"
-      >
-      </div>
+    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
+      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-purple/6 blur-[120px]"></div>
+      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-indigo/5 blur-[100px]"></div>
     </div>
 
     <div class="relative mx-auto max-w-4xl px-6">
@@ -100,14 +94,13 @@ const breadcrumbJsonLd = {
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            ></path>
           </svg>
           Back to tools
         </a>
         <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-purple/20 bg-accent-purple/10"
-          >
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-purple/20 bg-accent-purple/10">
             <svg
               class="h-5 w-5 text-accent-purple"
               fill="none"
@@ -134,9 +127,7 @@ const breadcrumbJsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
+      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
         <svg
           class="h-3.5 w-3.5 text-accent-green"
           fill="none"
@@ -150,9 +141,9 @@ const breadcrumbJsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary"
-          >Your images stay on this device</span
-        >
+        <span class="text-xs text-text-secondary">
+          Your images stay on this device
+        </span>
       </div>
 
       <ImageConverterTool client:load />
@@ -162,18 +153,18 @@ const breadcrumbJsonLd = {
         tip="When should I keep PNG?"
         guide="Image Converter"
       >
-        <Fragment slot="example"
-          >Drop in your images and choose JPG. Test one photo at the quality
+        <Fragment slot="example">
+          Drop in your images and choose JPG. Test one photo at the quality
           setting you want, then compare its size and appearance with the
           original. Use the same settings for the batch and download a ZIP to
-          keep the results together.</Fragment
-        >
-        <Fragment slot="tip"
-          >Keep PNG for transparent logos and screenshots with small text. JPG
+          keep the results together.
+        </Fragment>
+        <Fragment slot="tip">
+          Keep PNG for transparent logos and screenshots with small text. JPG
           works well for photos but drops transparency. LocalKit runs
           ImageMagick in your browser, so the output list depends on the
-          encoders available in this build.</Fragment
-        >
+          encoders available in this build.
+        </Fragment>
         <a href="/tools/image-to-svg/">Trace a logo as SVG</a>
       </ToolGuide>
     </div>

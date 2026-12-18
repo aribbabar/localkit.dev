@@ -1,10 +1,7 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-} from "react";
+import { useFileDrop } from "../../hooks/useFileDrop";
+import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
+import { useEffect, useRef, useState } from "react";
 import type {
   ConversionMode,
   ConvertedVideoFile,
@@ -21,14 +18,6 @@ async function getFFmpegLib() {
   return ffmpegLib;
 }
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  if (bytes < 1024 * 1024 * 1024)
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(2)} GB`;
-}
-
 function formatStrategy(file: ConvertedVideoFile): string {
   return file.strategy === "transcode" ? "Transcoded" : "Converted";
 }
@@ -43,11 +32,13 @@ function formatMs(value?: number): string {
 }
 
 export default function VideoConverterTool() {
+  const { reportError, errorNotice } = useToolError();
+
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [convertedFiles, setConvertedFiles] = useState<ConvertedVideoFile[]>(
     [],
   );
-  const [isDragging, setIsDragging] = useState(false);
+
   const [isConverting, setIsConverting] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [loadingFFmpeg, setLoadingFFmpeg] = useState(false);
@@ -135,29 +126,13 @@ export default function VideoConverterTool() {
     void warmEngine();
   }
 
-  function handleFileInputChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      addFiles(Array.from(e.target.files));
-      e.target.value = "";
-    }
-  }
-
-  function handleDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      addFiles(Array.from(e.dataTransfer.files));
-    }
-  }
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useFileDrop(addFiles, isConverting);
 
   function removeFile(index: number) {
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
@@ -173,6 +148,7 @@ export default function VideoConverterTool() {
   async function convertFiles() {
     if (!selectedFiles.length || isConverting) return;
 
+    reportError("");
     setIsConverting(true);
     setLoadingFFmpeg(true);
     setConvertedFiles([]);
@@ -223,7 +199,7 @@ export default function VideoConverterTool() {
       setFfmpegEngine(lib.getSelectedFFmpegEngine());
       setConvertedFiles(results);
     } catch (err: any) {
-      alert(`Conversion error: ${err?.message ?? String(err)}`);
+      reportError(`Conversion error: ${err?.message ?? String(err)}`);
     } finally {
       setIsConverting(false);
       setLoadingFFmpeg(false);
@@ -231,12 +207,7 @@ export default function VideoConverterTool() {
   }
 
   function downloadFile(file: ConvertedVideoFile) {
-    const url = URL.createObjectURL(file.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = file.name;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(file.blob, file.name);
   }
 
   async function downloadAll() {
@@ -249,20 +220,9 @@ export default function VideoConverterTool() {
 
     setIsZipping(true);
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const file of convertedFiles) {
-        zip.file(file.name, file.buffer ?? file.blob);
-      }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "localkit-converted-videos.zip";
-      a.click();
-      URL.revokeObjectURL(url);
+      await downloadZip(convertedFiles, "localkit-converted-videos.zip");
     } catch (err: any) {
-      alert(`Zip error: ${err?.message ?? String(err)}`);
+      reportError(`Zip error: ${err?.message ?? String(err)}`);
     } finally {
       setIsZipping(false);
     }
@@ -337,6 +297,8 @@ export default function VideoConverterTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+      {errorNotice}
+
       <div className="space-y-6">
         {/* Drop zone */}
         <div

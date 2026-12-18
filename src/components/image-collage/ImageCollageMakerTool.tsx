@@ -1,3 +1,17 @@
+import { useFileDrop } from "../../hooks/useFileDrop";
+import {
+  type DragHandle,
+  cloneLayout,
+  renderVerticalHandles,
+  renderHorizontalHandles,
+  resizeVerticalDivider,
+  resizeHorizontalDivider,
+} from "./CollageDividers";
+import { renderCollage } from "./exportCollage";
+import { IconButton, SegmentedControl, SliderField } from "./CollageControls";
+import { formatSize, downloadBlob } from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import {
   useCallback,
   useEffect,
@@ -5,8 +19,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ChangeEvent,
-  type DragEvent,
   type PointerEvent,
 } from "react";
 import {
@@ -36,21 +48,6 @@ interface CollagePhoto {
   url: string;
 }
 
-type DragHandle =
-  | {
-      type: "vertical";
-      row: number;
-      column: number;
-      startClientX: number;
-      baseLayout: CollageLayout;
-    }
-  | {
-      type: "horizontal";
-      row: number;
-      startClientY: number;
-      baseLayout: CollageLayout;
-    };
-
 interface PanDrag {
   pointerId: number;
   startClientX: number;
@@ -65,7 +62,6 @@ interface PreviewViewportSize {
 }
 
 const ACCEPTED_INPUTS = "image/png,image/jpeg,image/webp,image/gif,image/bmp";
-const MIN_TILE_SIZE = 48;
 const ZOOM_STEP = 10;
 const PREVIEW_VIEWPORT_HEIGHT = "70vh";
 
@@ -79,12 +75,6 @@ const ratioOptions: Array<{ value: CollageRatioPreset; label: string }> = [
 
 function isAcceptedImage(file: File) {
   return file.type.startsWith("image/");
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function formatDimensions(width: number, height: number) {
@@ -122,16 +112,10 @@ function loadImageFile(file: File): Promise<CollagePhoto> {
   });
 }
 
-function cloneLayout(layout: CollageLayout): CollageLayout {
-  return {
-    ...layout,
-    rows: layout.rows.map((row) => [...row]),
-    tiles: layout.tiles.map((tile) => ({ ...tile })),
-  };
-}
-
 export default function ImageCollageMakerTool() {
-  const savedPreferences = useMemo(loadImageCollageMakerPreferences, []);
+  const { reportError, errorNotice } = useToolError();
+
+  const savedPreferences = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES;
   const [photos, setPhotos] = useState<CollagePhoto[]>([]);
   const [layout, setLayout] = useState<CollageLayout | null>(null);
   const [ratioPreset, setRatioPreset] = useState<CollageRatioPreset>(
@@ -152,7 +136,7 @@ export default function ImageCollageMakerTool() {
   );
   const [quality, setQuality] = useState(savedPreferences.quality);
   const [viewerZoom, setViewerZoom] = useState(savedPreferences.viewerZoom);
-  const [isDragging, setIsDragging] = useState(false);
+
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
   const [isPanning, setIsPanning] = useState(false);
@@ -171,6 +155,10 @@ export default function ImageCollageMakerTool() {
   const [activeDrag, setActiveDrag] = useState<DragHandle | null>(null);
   const previewViewportRef = useRef<HTMLDivElement | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
+  const layoutRef = useRef(layout);
+  useLayoutEffect(() => {
+    layoutRef.current = layout;
+  }, [layout]);
   const photosRef = useRef<CollagePhoto[]>([]);
   const viewerZoomRef = useRef(viewerZoom);
   const previewTransformRef = useRef(previewTransform);
@@ -221,7 +209,21 @@ export default function ImageCollageMakerTool() {
     };
   }, []);
 
+  const preferencesReady = useRestorePreferences(
+    loadImageCollageMakerPreferences,
+    (value) => {
+      setRatioPreset(value.ratioPreset);
+      setFitMode(value.fitMode);
+      setGap(value.gap);
+      setCornerRadius(value.cornerRadius);
+      setBackgroundColor(value.backgroundColor);
+      setOutputFormat(value.outputFormat);
+      setQuality(value.quality);
+      setViewerZoom(value.viewerZoom);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveImageCollageMakerPreferences({
       ratioPreset,
       fitMode,
@@ -233,6 +235,7 @@ export default function ImageCollageMakerTool() {
       viewerZoom,
     });
   }, [
+    preferencesReady,
     ratioPreset,
     fitMode,
     gap,
@@ -342,38 +345,27 @@ export default function ImageCollageMakerTool() {
 
     setIsLoadingFiles(true);
     try {
-      const loadedPhotos = await Promise.all(nextFiles.map(loadImageFile));
+      const loaded = await Promise.allSettled(nextFiles.map(loadImageFile));
+      const loadedPhotos = loaded.flatMap((item) =>
+        item.status === "fulfilled" ? [item.value] : [],
+      );
+      const failed = loaded.find((item) => item.status === "rejected");
+      if (failed) reportError(String(failed.reason));
       setPhotos((prev) => [...prev, ...loadedPhotos]);
     } catch (err: any) {
-      alert(err?.message ?? String(err));
+      reportError(err?.message ?? String(err));
     } finally {
       setIsLoadingFiles(false);
     }
   }
 
-  function handleFileInputChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      void addFiles(Array.from(e.target.files));
-      e.target.value = "";
-    }
-  }
-
-  function handleDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      void addFiles(Array.from(e.dataTransfer.files));
-    }
-  }
+  const {
+    isDragging,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+    handleFileInputChange,
+  } = useFileDrop(addFiles, isLoadingFiles || isExporting);
 
   function clearPhotos() {
     photos.forEach((photo) => URL.revokeObjectURL(photo.url));
@@ -565,16 +557,13 @@ export default function ImageCollageMakerTool() {
     }
 
     function handlePointerUp() {
-      setLayout((current) => {
-        if (!current) return current;
-        if (
-          JSON.stringify(current.tiles) !==
-          JSON.stringify(drag.baseLayout.tiles)
-        ) {
-          pushHistory(drag.baseLayout);
-        }
-        return current;
-      });
+      const current = layoutRef.current;
+      if (
+        current &&
+        JSON.stringify(current.tiles) !== JSON.stringify(drag.baseLayout.tiles)
+      ) {
+        pushHistory(drag.baseLayout);
+      }
       setActiveDrag(null);
     }
 
@@ -592,46 +581,19 @@ export default function ImageCollageMakerTool() {
 
     setIsExporting(true);
     try {
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.round(layout.width);
-      canvas.height = Math.round(layout.height);
-      const ctx = canvas.getContext("2d");
-      if (!ctx) throw new Error("Canvas is not available in this browser.");
-
-      ctx.fillStyle = backgroundColor;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      for (const tile of layout.tiles) {
-        const photo = photoById.get(tile.imageId);
-        if (!photo) continue;
-        const image = await loadHtmlImage(photo.url);
-        drawTile(ctx, image, tile, {
-          fitMode,
-          cornerRadius,
-          backgroundColor,
-        });
-      }
-
-      const mimeType = `image/${outputFormat}`;
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (result) => {
-            if (result) resolve(result);
-            else reject(new Error("Could not export the collage."));
-          },
-          mimeType,
-          outputFormat === "png" ? undefined : quality / 100,
-        );
+      const blob = await renderCollage(layout, photoById, {
+        fitMode,
+        cornerRadius,
+        backgroundColor,
+        quality,
+        outputFormat,
       });
-
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `localkit-collage.${outputFormat === "jpeg" ? "jpg" : outputFormat}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(
+        blob,
+        `localkit-collage.${outputFormat === "jpeg" ? "jpg" : outputFormat}`,
+      );
     } catch (err: any) {
-      alert(`Export error: ${err?.message ?? String(err)}`);
+      reportError(`Export error: ${err?.message ?? String(err)}`);
     } finally {
       setIsExporting(false);
     }
@@ -639,6 +601,8 @@ export default function ImageCollageMakerTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr),320px]">
+      {errorNotice}
+
       <div className="min-w-0 space-y-6">
         <div
           className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
@@ -1007,310 +971,6 @@ export default function ImageCollageMakerTool() {
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function renderVerticalHandles(
-  layout: CollageLayout,
-  onPointerDown: (e: PointerEvent<HTMLButtonElement>, drag: DragHandle) => void,
-) {
-  const rows = groupTilesByRow(layout);
-
-  return rows.flatMap((rowTiles) =>
-    rowTiles.slice(0, -1).map((tile) => (
-      <button
-        key={`v-${tile.row}-${tile.column}`}
-        type="button"
-        className="absolute z-10 -translate-x-1/2 cursor-col-resize rounded-full bg-white/70 opacity-0 shadow-lg ring-1 ring-black/15 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none"
-        style={{
-          left: `${((tile.x + tile.width) / layout.width) * 100}%`,
-          top: `${(tile.y / layout.height) * 100}%`,
-          width: 10,
-          height: `${(tile.height / layout.height) * 100}%`,
-        }}
-        aria-label="Resize column"
-        onPointerDown={(e) =>
-          onPointerDown(e, {
-            type: "vertical",
-            row: tile.row,
-            column: tile.column,
-            startClientX: e.clientX,
-            baseLayout: cloneLayout(layout),
-          })
-        }
-      />
-    )),
-  );
-}
-
-function renderHorizontalHandles(
-  layout: CollageLayout,
-  onPointerDown: (e: PointerEvent<HTMLButtonElement>, drag: DragHandle) => void,
-) {
-  const rows = groupTilesByRow(layout);
-
-  return rows.slice(0, -1).map((rowTiles) => {
-    const firstTile = rowTiles[0];
-    return (
-      <button
-        key={`h-${firstTile.row}`}
-        type="button"
-        className="absolute left-0 z-10 -translate-y-1/2 cursor-row-resize rounded-full bg-white/70 opacity-0 shadow-lg ring-1 ring-black/15 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none"
-        style={{
-          top: `${((firstTile.y + firstTile.height) / layout.height) * 100}%`,
-          width: "100%",
-          height: 10,
-        }}
-        aria-label="Resize row"
-        onPointerDown={(e) =>
-          onPointerDown(e, {
-            type: "horizontal",
-            row: firstTile.row,
-            startClientY: e.clientY,
-            baseLayout: cloneLayout(layout),
-          })
-        }
-      />
-    );
-  });
-}
-
-function resizeVerticalDivider(
-  layout: CollageLayout,
-  row: number,
-  column: number,
-  delta: number,
-) {
-  const nextLayout = cloneLayout(layout);
-  const left = nextLayout.tiles.find(
-    (tile) => tile.row === row && tile.column === column,
-  );
-  const right = nextLayout.tiles.find(
-    (tile) => tile.row === row && tile.column === column + 1,
-  );
-
-  if (!left || !right) return nextLayout;
-
-  const minDelta = MIN_TILE_SIZE - left.width;
-  const maxDelta = right.width - MIN_TILE_SIZE;
-  const safeDelta = Math.min(maxDelta, Math.max(minDelta, delta));
-  left.width += safeDelta;
-  right.x += safeDelta;
-  right.width -= safeDelta;
-
-  return nextLayout;
-}
-
-function resizeHorizontalDivider(
-  layout: CollageLayout,
-  row: number,
-  delta: number,
-) {
-  const nextLayout = cloneLayout(layout);
-  const topTiles = nextLayout.tiles.filter((tile) => tile.row === row);
-  const bottomTiles = nextLayout.tiles.filter((tile) => tile.row === row + 1);
-  if (!topTiles.length || !bottomTiles.length) return nextLayout;
-
-  const topHeight = topTiles[0].height;
-  const bottomHeight = bottomTiles[0].height;
-  const minDelta = MIN_TILE_SIZE - topHeight;
-  const maxDelta = bottomHeight - MIN_TILE_SIZE;
-  const safeDelta = Math.min(maxDelta, Math.max(minDelta, delta));
-
-  topTiles.forEach((tile) => {
-    tile.height += safeDelta;
-  });
-  bottomTiles.forEach((tile) => {
-    tile.y += safeDelta;
-    tile.height -= safeDelta;
-  });
-
-  return nextLayout;
-}
-
-function groupTilesByRow(layout: CollageLayout) {
-  const rows = new Map<number, CollageLayout["tiles"]>();
-
-  layout.tiles.forEach((tile) => {
-    const row = rows.get(tile.row) ?? [];
-    row.push(tile);
-    rows.set(tile.row, row);
-  });
-
-  return [...rows.values()].map((row) =>
-    row.sort((a, b) => a.column - b.column),
-  );
-}
-
-function drawTile(
-  ctx: CanvasRenderingContext2D,
-  image: HTMLImageElement,
-  tile: CollageLayout["tiles"][number],
-  options: {
-    fitMode: ImageCollageFitMode;
-    cornerRadius: number;
-    backgroundColor: string;
-  },
-) {
-  const x = Math.round(tile.x);
-  const y = Math.round(tile.y);
-  const width = Math.round(tile.width);
-  const height = Math.round(tile.height);
-  const radius = Math.min(options.cornerRadius, width / 2, height / 2);
-
-  ctx.save();
-  roundedRect(ctx, x, y, width, height, radius);
-  ctx.clip();
-  ctx.fillStyle = options.backgroundColor;
-  ctx.fillRect(x, y, width, height);
-
-  const scale =
-    options.fitMode === "cover"
-      ? Math.max(width / image.naturalWidth, height / image.naturalHeight)
-      : Math.min(width / image.naturalWidth, height / image.naturalHeight);
-  const drawWidth = image.naturalWidth * scale;
-  const drawHeight = image.naturalHeight * scale;
-  const drawX = x + (width - drawWidth) / 2;
-  const drawY = y + (height - drawHeight) / 2;
-
-  ctx.drawImage(image, drawX, drawY, drawWidth, drawHeight);
-  ctx.restore();
-}
-
-function roundedRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + radius, y);
-  ctx.lineTo(x + width - radius, y);
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
-  ctx.lineTo(x + width, y + height - radius);
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
-  ctx.lineTo(x + radius, y + height);
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
-  ctx.lineTo(x, y + radius);
-  ctx.quadraticCurveTo(x, y, x + radius, y);
-  ctx.closePath();
-}
-
-function loadHtmlImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () =>
-      reject(new Error("Could not draw one of the images."));
-    image.src = src;
-  });
-}
-
-function IconButton({
-  label,
-  disabled,
-  onClick,
-  children,
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-card bg-bg-secondary text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary disabled:pointer-events-none disabled:opacity-40"
-      aria-label={label}
-      title={label}
-    >
-      <svg
-        className="h-4 w-4"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        {children}
-      </svg>
-    </button>
-  );
-}
-
-function SegmentedControl({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: Array<{ value: string; label: string }>;
-  onChange: (value: string) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-1.5 text-xs font-medium text-text-secondary">{label}</p>
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-border-card bg-bg-secondary p-1">
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            onClick={() => onChange(option.value)}
-            className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-              value === option.value
-                ? "bg-accent-purple/20 text-accent-purple"
-                : "text-text-muted hover:text-text-secondary"
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  unit,
-  onChange,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  unit: string;
-  onChange: (value: number) => void;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary">
-        <span>{label}</span>
-        <span className="font-mono text-text-muted">
-          {value}
-          {unit}
-        </span>
-      </label>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={`${styles.range} w-full`}
-      />
     </div>
   );
 }

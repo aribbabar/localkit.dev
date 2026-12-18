@@ -50,10 +50,10 @@ export default defineConfig({
   trailingSlash: "always",
 
   vite: {
+    // Redaction runs on CPU inside its own worker. Skip the larger WebGPU runtime.
+    resolve: { alias: { "onnxruntime-web/webgpu": "onnxruntime-web/wasm" } },
     plugins: [mupdfBrowserNodeShim(), tailwindcss(), wasm()],
-    build: {
-      chunkSizeWarningLimit: 1800,
-    },
+    worker: { format: "es", plugins: () => [mupdfBrowserNodeShim(), wasm()] },
     optimizeDeps: {
       include: ["jszip", "compromise", "docx"],
       exclude: [

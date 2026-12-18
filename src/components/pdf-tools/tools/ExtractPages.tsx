@@ -1,5 +1,9 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { usePdfFile } from "../usePdfFile";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import type { ConvertedFile } from "../../../lib/mupdf";
+
 import {
   PdfDropZone,
   ResultsList,
@@ -8,61 +12,50 @@ import {
   formatSize,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 export default function ExtractPages() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
+  const { reportError, errorNotice } = useToolError();
+
+  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [rangeInput, setRangeInput] = useState("");
-  const [result, setResult] = useState<ConvertedFile | null>(null);
+  const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
   async function handleFile(files: File[]) {
     if (!files.length) return;
     const f = files[0];
-    setFile(f);
+
     setResult(null);
 
-    try {
-      const { getPdfInfo } = await getMupdf();
-      const info = await getPdfInfo(f);
-      setPageCount(info.pageCount);
-    } catch (err: any) {
-      alert(`Error reading PDF: ${err?.message ?? String(err)}`);
-      setFile(null);
-    }
+    await loadFile(f);
   }
-
   function clearAll() {
-    setFile(null);
-    setPageCount(0);
+    clearFile();
     setResult(null);
   }
 
   async function extract() {
     if (!file || !pageCount || isProcessing || !rangeInput.trim()) return;
 
+    reportError("");
     setIsProcessing(true);
     setResult(null);
 
     try {
-      const lib = await getMupdf();
       const indices = lib.parsePageRange(rangeInput, pageCount);
 
       if (!indices.length) {
-        alert("No valid pages in the specified range.");
+        reportError("No valid pages in the specified range.");
         setIsProcessing(false);
         return;
       }
 
       const output = await lib.extractPages(file, indices);
-      setResult(output);
+      setResult(toDownloadFile(output));
     } catch (err: any) {
-      alert(`Extract error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Extract error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -70,6 +63,9 @@ export default function ExtractPages() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       {!file ? (
         <PdfDropZone
           onFiles={handleFile}
@@ -97,6 +93,7 @@ export default function ExtractPages() {
               </div>
               <button
                 type="button"
+                disabled={isProcessing}
                 onClick={clearAll}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -130,9 +127,9 @@ export default function ExtractPages() {
 
             <ActionButton
               onClick={extract}
-              loading={isProcessing}
+              loading={isProcessing || !pageCount}
               label="Extract Pages"
-              loadingLabel="Extracting..."
+              loadingLabel={pageCount ? "Extracting..." : "Reading PDF…"}
               disabled={!rangeInput.trim()}
             />
           </div>

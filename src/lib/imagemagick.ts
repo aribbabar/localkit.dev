@@ -78,7 +78,11 @@ async function ensureInitialized() {
         }
         return res.arrayBuffer();
       })
-      .then((bytes) => initializeImageMagick(new Uint8Array(bytes)));
+      .then((bytes) => initializeImageMagick(new Uint8Array(bytes)))
+      .catch((error) => {
+        initPromise = null;
+        throw error;
+      });
   }
 
   return initPromise;
@@ -140,14 +144,6 @@ function applyConversionOptions(image: IMagickImage, options: ConvertOptions) {
   if (typeof options.quality === "number" && Number.isFinite(options.quality)) {
     image.quality = clampQuality(options.quality);
   }
-}
-
-function getStringByteLength(value: string | null | undefined): number {
-  if (!value) {
-    return 0;
-  }
-
-  return new TextEncoder().encode(value).byteLength;
 }
 
 function changeExtension(filename: string, newExt: string): string {

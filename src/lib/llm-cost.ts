@@ -1,3 +1,4 @@
+import { getLocalStorage } from "./storage";
 import modelPricingSeed from "../data/llm-model-pricing.json";
 
 export interface LlmModel {
@@ -290,9 +291,7 @@ export function sanitizeLlmCostPreferences(value: unknown): LlmCostPreferences {
 }
 
 export function loadLlmCostPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): LlmCostPreferences {
   try {
     const raw = storage?.getItem(LLM_COST_PREFERENCES_KEY);
@@ -306,9 +305,7 @@ export function loadLlmCostPreferences(
 
 export function saveLlmCostPreferences(
   preferences: LlmCostPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

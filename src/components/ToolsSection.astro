@@ -1,5 +1,6 @@
 ---
 // ToolsSection — filter tabs + tool cards grid
+import { tools } from "../data/tools";
 import ToolCard from "./ToolCard.astro";
 import {
   LayoutGrid,
@@ -28,179 +29,6 @@ const categoryIconMap: Record<string, any> = {
   Shield,
   Wrench,
 };
-
-const tools = [
-  {
-    title: "Image Collage Maker",
-    description:
-      "Auto-arrange multiple images into one balanced collage with divider edits and local export.",
-    icon: "Image",
-    accentColor: "purple",
-    category: "image",
-    href: "/tools/image-collage-maker/",
-  },
-  {
-    title: "Image Converter",
-    description:
-      "Batch convert images between PNG, JPG, GIF, BMP, TIFF, and more formats.",
-    icon: "Image",
-    accentColor: "purple",
-    category: "image",
-    href: "/tools/image-converter/",
-  },
-  {
-    title: "Video Converter",
-    description:
-      "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more using FFmpeg.",
-    icon: "Video",
-    accentColor: "blue",
-    category: "video",
-    href: "/tools/video-converter/",
-  },
-  {
-    title: "PDF Tools",
-    description:
-      "Merge, split, compress, extract pages, and convert PDFs to images or text.",
-    icon: "FileType",
-    accentColor: "red",
-    category: "document",
-    href: "/tools/pdf-tools/",
-  },
-  {
-    title: "Info Redactor",
-    description:
-      "Securely redact sensitive data from documents or images before sharing.",
-    icon: "ShieldCheck",
-    accentColor: "indigo",
-    category: "security",
-    href: "/tools/info-redactor/",
-  },
-  {
-    title: "Path Converter",
-    description:
-      "Convert file paths between forward slashes and backslashes instantly.",
-    icon: "Route",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/path-converter/",
-  },
-  {
-    title: "Title Formatter",
-    description:
-      "Format titles as title case, sentence case, uppercase, lowercase, alt case, or toggle case.",
-    icon: "FileText",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/title-formatter/",
-  },
-  {
-    title: "Pay Calculator",
-    description:
-      "Convert hourly and annual pay, compare two offers, and save your schedule assumptions locally.",
-    icon: "Calculator",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/pay-calculator/",
-  },
-  {
-    title: "LLM Cost Calculator",
-    description:
-      "Estimate LLM token spend, edit model pricing, and save custom models locally.",
-    icon: "Calculator",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/llm-cost-calculator/",
-  },
-  {
-    title: "QR Code Generator",
-    description:
-      "Create styled QR codes with colors, logos, saved preferences, and browser-only downloads.",
-    icon: "QrCode",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/qr-code-generator/",
-  },
-  {
-    title: "SVG Viewer",
-    description:
-      "Preview SVG code with live rendering, animation playback, zoom, and background modes.",
-    icon: "Eye",
-    accentColor: "cyan",
-    category: "image",
-    href: "/tools/svg-viewer/",
-  },
-  {
-    title: "SVG Optimizer",
-    description:
-      "Optimize SVG files with svgtidy to strip redundant markup, metadata, and hidden nodes.",
-    icon: "FileCode",
-    accentColor: "cyan",
-    category: "image",
-    href: "/tools/svg-optimizer/",
-  },
-  {
-    title: "Code Formatter",
-    description:
-      "Format and beautify 25+ languages — JS, TS, HTML, CSS, C/C++, Java, C#, and more.",
-    icon: "Code",
-    accentColor: "teal",
-    category: "tool",
-    href: "/tools/code-formatter/",
-  },
-  {
-    title: "Image Metadata",
-    description:
-      "View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from images.",
-    icon: "ScanSearch",
-    accentColor: "purple",
-    category: "image",
-    href: "/tools/image-metadata/",
-  },
-  {
-    title: "Markdown Preview",
-    description: "Real-time Markdown render and preview with full GFM support.",
-    icon: "FileText",
-    accentColor: "cyan",
-    category: "document",
-    href: "/tools/markdown-preview/",
-  },
-  {
-    title: "Paragraph Generator",
-    description:
-      "Generate lorem ipsum or realistic fake paragraphs with saved local preferences.",
-    icon: "FileText",
-    accentColor: "cyan",
-    category: "document",
-    href: "/tools/paragraph-generator/",
-  },
-  {
-    title: "Password Generator",
-    description:
-      "Generate strong, random passwords with customizable length and character options.",
-    icon: "KeyRound",
-    accentColor: "indigo",
-    category: "security",
-    href: "/tools/password-generator/",
-  },
-  {
-    title: "HTML to Markdown",
-    description:
-      "Convert HTML to clean Markdown with stripping options and GFM support.",
-    icon: "FileCode",
-    accentColor: "orange",
-    category: "document",
-    href: "/tools/html-to-markdown/",
-  },
-  {
-    title: "Image to SVG",
-    description:
-      "Convert raster images to scalable SVG vector graphics with Potrace, entirely in your browser.",
-    icon: "Sparkles",
-    accentColor: "purple",
-    category: "image",
-    href: "/tools/image-to-svg/",
-  },
-];
 ---
 
 <section id="tools" class="relative py-16 md:py-24">
@@ -210,9 +38,7 @@ const tools = [
     <!-- Search and category filters -->
     <div class="mb-10 flex flex-col gap-4">
       <div class="relative w-full group">
-        <div
-          class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5"
-        >
+        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
           <Search
             size={16}
             class="text-text-muted transition-colors group-focus-within:text-text-secondary"
@@ -225,12 +51,8 @@ const tools = [
           placeholder="Search tools and features..."
           class="w-full rounded-lg border border-border-card bg-bg-secondary py-3 pl-10 pr-20 text-sm text-text-primary placeholder:text-text-muted outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
         />
-        <div
-          class="pointer-events-none absolute inset-y-0 right-0 hidden items-center pr-3 sm:flex"
-        >
-          <kbd
-            class="rounded border border-border-card bg-bg-primary px-1.5 py-0.5 font-mono text-[10px] text-text-muted"
-          >
+        <div class="pointer-events-none absolute inset-y-0 right-0 hidden items-center pr-3 sm:flex">
+          <kbd class="rounded border border-border-card bg-bg-primary px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
             Ctrl K
           </kbd>
         </div>
@@ -238,47 +60,43 @@ const tools = [
 
       <!-- Category Filter Tabs -->
       <div class="flex flex-wrap items-center gap-2" id="filter-tabs">
-        {
-          categories.map((cat, i) => {
-            const CatIcon = categoryIconMap[cat.icon];
-            return (
-              <button
-                data-category={cat.id}
-                class:list={[
-                  "filter-tab inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200",
-                  i === 0
-                    ? "bg-bg-card border border-border-card-hover text-text-primary"
-                    : "border border-transparent text-text-muted hover:text-text-secondary hover:border-border-card",
-                ]}
-              >
-                {CatIcon && <CatIcon size={14} />}
-                {cat.label}
-              </button>
-            );
-          })
-        }
+        {categories.map((cat, i) => {
+          const CatIcon = categoryIconMap[cat.icon];
+          return (
+            <button
+              data-category={cat.id}
+              class:list={[
+                "filter-tab inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200",
+                i === 0
+                  ? "bg-bg-card border border-border-card-hover text-text-primary"
+                  : "border border-transparent text-text-muted hover:text-text-secondary hover:border-border-card",
+              ]}
+            >
+              {CatIcon && <CatIcon size={14} />}
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
     </div>
 
     <!-- Tools Grid -->
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="tools-grid">
-      {
-        tools.map((tool) => (
-          <div
-            data-category={tool.category}
-            data-title={tool.title.toLowerCase()}
-            data-description={tool.description.toLowerCase()}
-          >
-            <ToolCard
-              title={tool.title}
-              description={tool.description}
-              icon={tool.icon}
-              accentColor={tool.accentColor}
-              href={tool.href}
-            />
-          </div>
-        ))
-      }
+      {tools.map((tool) => (
+        <div
+          data-category={tool.category}
+          data-title={tool.title.toLowerCase()}
+          data-description={tool.description.toLowerCase()}
+        >
+          <ToolCard
+            title={tool.title}
+            description={tool.description}
+            icon={tool.icon}
+            accentColor={tool.accentColor}
+            href={tool.href}
+          />
+        </div>
+      ))}
 
       <!-- Request a Tool Card -->
       <a
@@ -287,9 +105,7 @@ const tools = [
         rel="noreferrer"
         class="group flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-card p-5 text-center transition-all duration-300 hover:border-border-card-hover hover:bg-bg-card/50"
       >
-        <div
-          class="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-border-card bg-bg-secondary transition-colors group-hover:border-border-card-hover"
-        >
+        <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-border-card bg-bg-secondary transition-colors group-hover:border-border-card-hover">
           <svg
             class="h-5 w-5 text-text-muted transition-colors group-hover:text-text-secondary"
             fill="none"
@@ -300,15 +116,16 @@ const tools = [
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M12 4.5v15m7.5-7.5h-15"></path>
+              d="M12 4.5v15m7.5-7.5h-15"
+            ></path>
           </svg>
         </div>
-        <span class="font-display text-sm font-semibold text-text-secondary"
-          >Request a Tool</span
-        >
-        <span class="mt-1 text-xs text-text-muted"
-          >Suggest what we should build next</span
-        >
+        <span class="font-display text-sm font-semibold text-text-secondary">
+          Request a Tool
+        </span>
+        <span class="mt-1 text-xs text-text-muted">
+          Suggest what we should build next
+        </span>
       </a>
     </div>
   </div>

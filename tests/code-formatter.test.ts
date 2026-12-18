@@ -3,6 +3,8 @@ import path from "path";
 import { describe, it, expect } from "vitest";
 import {
   formatCode,
+  highlightCode,
+  THEMES,
   LANGUAGES,
   DEFAULT_PRETTIER_OPTIONS,
   DEFAULT_CLANG_OPTIONS,
@@ -88,4 +90,55 @@ describe("Code Formatter Tests", () => {
       }
     });
   }
+});
+
+describe("formatter language coverage", () => {
+  it.each(LANGUAGES)("highlights $label", async (lang) => {
+    const html = await highlightCode(lang.placeholder, lang, "github-dark");
+    expect(html).toContain('class="shiki github-dark');
+    expect(html).toContain("<span style=");
+  });
+  it.each(THEMES)("loads $id", async (theme) => {
+    const html = await highlightCode("const a = 1", LANGUAGES[0], theme.id);
+    expect(html).toContain('class="shiki ' + theme.id);
+  });
+  it.each(LANGUAGES.filter((lang) => lang.engine === "prettier"))(
+    "formats the $label example",
+    async (lang) => {
+      const result = await formatCode(
+        lang.placeholder,
+        lang,
+        DEFAULT_PRETTIER_OPTIONS,
+        DEFAULT_CLANG_OPTIONS,
+      );
+      expect(result.trim()).not.toEqual("");
+    },
+  );
+  it.each([
+    [
+      "vue",
+      '<script setup lang="ts">const x:number=1</script><style>.test{color:red}</style>',
+      ["const x: number = 1;", "color: red;"],
+    ],
+    [
+      "html",
+      "<script>let x=1</script><style>.test{color:red}</style>",
+      ["let x = 1;", "color: red;"],
+    ],
+    ["angular", '<div [title]="a+b"></div>', ["a + b"]],
+    ["markdown", "~~~ts\nconst x:number=1\n~~~", ["const x: number = 1;"]],
+    ["javascript", "const query=gql`{user{id}}`", ["user {"]],
+  ] as const)(
+    "formats embedded languages in %s",
+    async (id, source, expected) => {
+      const lang = LANGUAGES.find((item) => item.id === id)!;
+      const result = await formatCode(
+        source,
+        lang,
+        DEFAULT_PRETTIER_OPTIONS,
+        DEFAULT_CLANG_OPTIONS,
+      );
+      for (const snippet of expected) expect(result).toContain(snippet);
+    },
+  );
 });

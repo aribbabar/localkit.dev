@@ -1,3 +1,4 @@
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
   LANGUAGES,
@@ -78,6 +79,8 @@ function loadSettings(): Partial<SavedSettings> {
     if (parsed.langId && !LANGUAGES.find((l) => l.id === parsed.langId)) {
       parsed.langId = undefined;
     }
+    if (!THEMES.some((t) => t.id === parsed.themeId))
+      parsed.themeId = undefined;
     return parsed;
   } catch {
     return {};
@@ -107,7 +110,7 @@ function groupLanguages() {
 /* ------------------------------------------------------------------ */
 
 export default function CodeFormatterApp() {
-  const saved = useMemo(loadSettings, []);
+  const saved = {} as SavedSettings;
 
   const [langId, setLangId] = useState(saved.langId ?? "javascript");
   const [themeId, setThemeId] = useState(saved.themeId ?? "github-dark");
@@ -143,7 +146,17 @@ export default function CodeFormatterApp() {
   const bgDef = IMAGE_BACKGROUNDS.find((b) => b.id === imageBackground)!;
 
   // Persist settings
+  const preferencesReady = useRestorePreferences(loadSettings, (value) => {
+    setLangId(value.langId ?? "javascript");
+    setThemeId(value.themeId ?? "github-dark");
+    setShowLineNumbers(value.showLineNumbers ?? true);
+    setImageBackground(value.imageBackground ?? "gradient-blue");
+    setImagePadding(value.imagePadding ?? 48);
+    setPrettierOpts({ ...DEFAULT_PRETTIER_OPTIONS, ...value.prettierOpts });
+    setClangOpts({ ...DEFAULT_CLANG_OPTIONS, ...value.clangOpts });
+  });
   useEffect(() => {
+    if (!preferencesReady) return;
     saveSettings({
       langId,
       themeId,
@@ -154,6 +167,7 @@ export default function CodeFormatterApp() {
       imagePadding,
     });
   }, [
+    preferencesReady,
     langId,
     themeId,
     prettierOpts,
@@ -167,9 +181,20 @@ export default function CodeFormatterApp() {
   useEffect(() => {
     if (!output) return;
     let cancelled = false;
-    highlightCode(output, lang, themeId).then((html) => {
-      if (!cancelled) setHighlightedHtml(html);
-    });
+    setHighlightedHtml("");
+    highlightCode(output, lang, themeId)
+      .then((html) => {
+        if (!cancelled) {
+          setError(null);
+          setHighlightedHtml(html);
+        }
+      })
+      .catch(() => {
+        if (!cancelled)
+          setError(
+            "Highlighting failed. The formatted text is still available.",
+          );
+      });
     return () => {
       cancelled = true;
     };
@@ -184,8 +209,6 @@ export default function CodeFormatterApp() {
     try {
       const result = await formatCode(input, lang, prettierOpts, clangOpts);
       setOutput(result);
-      const html = await highlightCode(result, lang, themeId);
-      setHighlightedHtml(html);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));
       setOutput("");
@@ -193,7 +216,7 @@ export default function CodeFormatterApp() {
     } finally {
       setFormatting(false);
     }
-  }, [input, lang, prettierOpts, clangOpts, themeId]);
+  }, [input, lang, prettierOpts, clangOpts]);
 
   const handleCopy = useCallback(() => {
     if (!output) return;
@@ -287,6 +310,7 @@ export default function CodeFormatterApp() {
           </label>
           <select
             value={langId}
+            disabled={formatting}
             onChange={(e) => handleLangChange(e.target.value)}
             className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20 transition-colors"
           >
@@ -464,7 +488,7 @@ export default function CodeFormatterApp() {
             <div className="flex gap-2">
               <button
                 onClick={handleDownloadImage}
-                disabled={exportingImage}
+                disabled={exportingImage || !highlightedHtml}
                 className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-purple hover:bg-accent-purple/10 disabled:opacity-40"
               >
                 <svg
@@ -545,10 +569,13 @@ export default function CodeFormatterApp() {
           </div>
 
           {/* Syntax-highlighted output */}
-          <div
-            className="shiki-output w-full rounded-lg border border-border-card overflow-x-auto max-h-[500px] overflow-y-auto [&_pre]:!rounded-lg [&_pre]:!px-4 [&_pre]:!py-3 [&_pre]:!m-0 [&_code]:!text-sm [&_code]:!leading-relaxed [&_code]:!font-mono"
-            dangerouslySetInnerHTML={{ __html: highlightedHtml }}
-          />
+          <div className="shiki-output w-full rounded-lg border border-border-card overflow-x-auto max-h-[500px] overflow-y-auto [&_pre]:!rounded-lg [&_pre]:!px-4 [&_pre]:!py-3 [&_pre]:!m-0 [&_code]:!text-sm [&_code]:!leading-relaxed [&_code]:!font-mono">
+            {highlightedHtml ? (
+              <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
+            ) : (
+              <pre>{output}</pre>
+            )}
+          </div>
 
           {/* ── Image Export Settings ─────────────────────────────── */}
           <div className="mt-4 rounded-lg border border-border-card bg-bg-card/60 p-4 space-y-3">

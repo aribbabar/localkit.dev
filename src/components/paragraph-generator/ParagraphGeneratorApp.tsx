@@ -1,4 +1,5 @@
-import { faker } from "@faker-js/faker";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES,
@@ -132,108 +133,78 @@ function generateLoremParagraphs(preferences: ParagraphGeneratorPreferences) {
   });
 }
 
-function generateRealHeading(tone: ParagraphTone) {
-  switch (tone) {
-    case "business":
-      return `${faker.company.name()} update`;
-    case "product":
-      return `${faker.commerce.productName()} brief`;
-    case "technical":
-      return `${faker.hacker.adjective()} ${faker.hacker.noun()} notes`;
-    case "everyday":
-      return `${faker.location.city()} notes`;
-  }
-}
-
-function generateRealSentence(tone: ParagraphTone) {
-  switch (tone) {
-    case "business":
-      return `${faker.person.jobTitle()}s at ${faker.company.name()} are reviewing ${faker.company.catchPhrase().toLowerCase()} while planning the next ${faker.commerce.department().toLowerCase()} milestone.`;
-    case "product":
-      return `The ${faker.commerce.productName()} gives teams a ${faker.commerce.productAdjective().toLowerCase()} way to manage ${faker.commerce.department().toLowerCase()} work without slowing down daily decisions.`;
-    case "technical":
-      return `${capitalize(faker.hacker.phrase())} The team is validating ${faker.system.commonFileName()} against a ${faker.hacker.adjective()} ${faker.hacker.noun()} before release.`;
-    case "everyday":
-      return `${faker.person.fullName()} met with a ${faker.person.jobTitle().toLowerCase()} in ${faker.location.city()} to talk through a practical plan for ${faker.commerce.product().toLowerCase()} improvements.`;
-  }
-}
-
-function generateRealParagraphs(preferences: ParagraphGeneratorPreferences) {
-  if (preferences.useSeed) {
-    faker.seed(preferences.seed);
-  }
-
-  return Array.from({ length: preferences.paragraphCount }, () => {
-    const sentences = Array.from(
-      { length: preferences.sentencesPerParagraph },
-      () => generateRealSentence(preferences.tone),
-    ).join(" ");
-
-    if (!preferences.includeHeadings) return sentences;
-    return `${generateRealHeading(preferences.tone)}\n${sentences}`;
-  });
-}
-
-function generateParagraphs(preferences: ParagraphGeneratorPreferences) {
-  const paragraphs =
-    preferences.source === "lorem"
-      ? generateLoremParagraphs(preferences)
-      : generateRealParagraphs(preferences);
-  return paragraphs.join(
-    preferences.separator === "blank-line" ? "\n\n" : "\n",
-  );
-}
-
 function countWords(value: string) {
   return value.trim().split(/\s+/).filter(Boolean).length;
 }
 
 export default function ParagraphGeneratorApp() {
-  const savedPreferences = useMemo(loadParagraphGeneratorPreferences, []);
+  const savedPreferences = DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES;
   const [preferences, setPreferences] = useState(savedPreferences);
-  const [output, setOutput] = useState(() =>
-    generateParagraphs(savedPreferences),
-  );
+  const [output, setOutput] = useState("");
+  const [revision, setRevision] = useState(0);
+  const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
 
   const wordCount = useMemo(() => countWords(output), [output]);
   const characterCount = output.length;
 
+  const preferencesReady = useRestorePreferences(
+    loadParagraphGeneratorPreferences,
+    (value) => {
+      setPreferences(value);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveParagraphGeneratorPreferences(preferences);
-  }, [preferences]);
+  }, [preferencesReady, preferences]);
 
-  function updatePreferences(
-    updater: (
-      previous: ParagraphGeneratorPreferences,
-    ) => ParagraphGeneratorPreferences,
-  ) {
-    setPreferences((previous) => {
-      const next = updater(previous);
-      setOutput(generateParagraphs(next));
+  useEffect(() => {
+    if (!preferencesReady) return;
+    let stale = false;
+    async function refresh() {
+      setError("");
+      setOutput("");
       setCopied(false);
-      return next;
+      const paragraphs =
+        preferences.source === "lorem"
+          ? generateLoremParagraphs(preferences)
+          : (await import("./realParagraphs")).generateRealParagraphs(
+              preferences,
+            );
+      if (!stale)
+        setOutput(
+          paragraphs.join(
+            preferences.separator === "blank-line" ? "\n\n" : "\n",
+          ),
+        );
+    }
+    void refresh().catch(() => {
+      if (!stale)
+        setError("Could not load the generator. Choose Generate to retry.");
     });
-  }
-
+    return () => {
+      stale = true;
+    };
+  }, [preferences, revision, preferencesReady]);
   function updatePreference<K extends keyof ParagraphGeneratorPreferences>(
     key: K,
     value: ParagraphGeneratorPreferences[K],
   ) {
-    updatePreferences((previous) => ({
+    setPreferences((previous) => ({
       ...previous,
       [key]: value,
     }));
   }
 
   function generate() {
-    setOutput(generateParagraphs(preferences));
+    setRevision((n) => n + 1);
     setCopied(false);
   }
 
   function resetToDefaults() {
     setPreferences(DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES);
-    setOutput(generateParagraphs(DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES));
+    generate();
     setCopied(false);
   }
 
@@ -257,6 +228,7 @@ export default function ParagraphGeneratorApp() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+      {error && <p role="alert">{error}</p>}
       <section className="rounded-2xl border border-border-card bg-bg-card/80 p-5">
         <div className="flex items-start justify-between gap-4">
           <div>

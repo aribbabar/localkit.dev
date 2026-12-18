@@ -1,13 +1,9 @@
+import { getLocalStorage } from "../../lib/storage";
 export const QR_CODE_GENERATOR_PREFERENCES_KEY = "localkit:qr-code-generator";
 
 export type QrShape = "square" | "circle";
 export type QrDotType =
-  | "dots"
-  | "rounded"
-  | "classy"
-  | "classy-rounded"
-  | "square"
-  | "extra-rounded";
+  "dots" | "rounded" | "classy" | "classy-rounded" | "square" | "extra-rounded";
 export type QrCornerSquareType = "dot" | "square" | "extra-rounded" | QrDotType;
 export type QrCornerDotType = "dot" | "square" | QrDotType;
 export type QrErrorCorrectionLevel = "L" | "M" | "Q" | "H";
@@ -211,9 +207,7 @@ export function sanitizeQrCodeGeneratorPreferences(
 }
 
 export function loadQrCodeGeneratorPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): QrCodeGeneratorPreferences {
   try {
     const raw = storage?.getItem(QR_CODE_GENERATOR_PREFERENCES_KEY);
@@ -226,9 +220,7 @@ export function loadQrCodeGeneratorPreferences(
 
 export function saveQrCodeGeneratorPreferences(
   preferences: QrCodeGeneratorPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

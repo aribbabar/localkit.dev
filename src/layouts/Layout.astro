@@ -42,7 +42,10 @@ const canonicalUrl = withTrailingSlash(canonical);
     <!-- Theme: prevent flash of wrong theme -->
     <script is:inline>
       (function () {
-        var stored = localStorage.getItem("theme");
+        var stored;
+        try {
+          stored = localStorage.getItem("theme");
+        } catch {}
         var theme =
           stored ||
           (window.matchMedia("(prefers-color-scheme: light)").matches
@@ -81,22 +84,6 @@ const canonicalUrl = withTrailingSlash(canonical);
 
     <!-- Structured data slot -->
     <slot name="head" />
-
-    <!-- Fonts: preconnect then lazy-load stylesheet -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-      />
-    </noscript>
   </head>
   <body class="min-h-screen overflow-x-hidden">
     <slot />
@@ -128,14 +115,20 @@ const canonicalUrl = withTrailingSlash(canonical);
           var current = document.documentElement.getAttribute("data-theme");
           var next = current === "light" ? "dark" : "light";
           document.documentElement.setAttribute("data-theme", next);
-          localStorage.setItem("theme", next);
+          try {
+            localStorage.setItem("theme", next);
+          } catch {}
           updateIcon();
         });
 
         window
           .matchMedia("(prefers-color-scheme: light)")
           .addEventListener("change", function (e) {
-            if (!localStorage.getItem("theme")) {
+            var saved;
+            try {
+              saved = localStorage.getItem("theme");
+            } catch {}
+            if (!saved) {
               var theme = e.matches ? "light" : "dark";
               document.documentElement.setAttribute("data-theme", theme);
               updateIcon();

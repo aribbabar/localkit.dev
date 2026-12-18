@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useCallback, useEffect, useState } from "react";
 import {
   TITLE_FORMAT_MODES,
   formatTitle,
   type TitleFormatMode,
 } from "../../lib/title-formatting";
 import {
+  DEFAULT_TITLE_FORMATTER_PREFERENCES,
   loadTitleFormatterPreferences,
   saveTitleFormatterPreferences,
 } from "./preferences";
@@ -22,16 +24,23 @@ const MODE_LABELS: Record<TitleFormatMode, string> = {
 const SAMPLE_INPUT = "make every title ready for publishing";
 
 export default function TitleFormatterApp() {
-  const savedPreferences = useMemo(loadTitleFormatterPreferences, []);
+  const savedPreferences = DEFAULT_TITLE_FORMATTER_PREFERENCES;
   const [mode, setMode] = useState<TitleFormatMode>(savedPreferences.mode);
   const [input, setInput] = useState(SAMPLE_INPUT);
   const [copied, setCopied] = useState(false);
 
   const output = formatTitle(input, mode);
 
+  const preferencesReady = useRestorePreferences(
+    loadTitleFormatterPreferences,
+    (value) => {
+      setMode(value.mode);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveTitleFormatterPreferences({ mode });
-  }, [mode]);
+  }, [preferencesReady, mode]);
 
   const handleModeChange = useCallback((nextMode: TitleFormatMode) => {
     setMode(nextMode);

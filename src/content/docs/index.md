@@ -117,4 +117,4 @@ Yes. LocalKit is released under the AGPL-3.0 license. The source code is availab
 
 ### How large are the WASM modules?
 
-Module sizes vary: ImageMagick is ~5 MB, MuPDF is ~12 MB, and FFmpeg is ~30 MB. They are loaded on demand and cached by the browser after the first load.
+Module sizes vary: ImageMagick is ~16 MB, MuPDF is ~10 MB, and FFmpeg is ~30 MB. They are loaded on demand and cached by the browser after the first load.

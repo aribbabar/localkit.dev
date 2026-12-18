@@ -1,5 +1,10 @@
+import CancelProcessing from "../../CancelProcessing";
+import { type DownloadFile, toDownloadFile } from "../../../lib/files";
+import { usePdfFile } from "../usePdfFile";
+import { downloadZip } from "../../../lib/files";
+import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import type { ConvertedFile, ImageFormat } from "../../../lib/mupdf";
+import type { ImageFormat } from "../../../lib/mupdf";
 import styles from "../PdfToolsApp.module.css";
 import {
   PdfDropZone,
@@ -10,11 +15,7 @@ import {
   formatSize,
 } from "../shared";
 
-let mupdfLib: typeof import("../../../lib/mupdf") | null = null;
-async function getMupdf() {
-  if (!mupdfLib) mupdfLib = await import("../../../lib/mupdf");
-  return mupdfLib;
-}
+import * as lib from "../../../workers/pdf";
 
 const DPI_OPTIONS = [
   { value: 72, label: "72 DPI (screen)" },
@@ -24,13 +25,14 @@ const DPI_OPTIONS = [
 ];
 
 export default function PdfToImages() {
-  const [file, setFile] = useState<File | null>(null);
-  const [pageCount, setPageCount] = useState(0);
+  const { reportError, errorNotice } = useToolError();
+
+  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [format, setFormat] = useState<ImageFormat>("png");
   const [dpi, setDpi] = useState(150);
   const [quality, setQuality] = useState(85);
   const [pageRange, setPageRange] = useState("");
-  const [results, setResults] = useState<ConvertedFile[]>([]);
+  const [results, setResults] = useState<DownloadFile[]>([]);
   const [isProcessing, setIsProcessing] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
@@ -38,39 +40,30 @@ export default function PdfToImages() {
   async function handleFile(files: File[]) {
     if (!files.length) return;
     const f = files[0];
-    setFile(f);
+
     setResults([]);
 
-    try {
-      const { getPdfInfo } = await getMupdf();
-      const info = await getPdfInfo(f);
-      setPageCount(info.pageCount);
-    } catch (err: any) {
-      alert(`Error reading PDF: ${err?.message ?? String(err)}`);
-      setFile(null);
-    }
+    await loadFile(f);
   }
-
   function clearAll() {
-    setFile(null);
-    setPageCount(0);
+    clearFile();
     setResults([]);
   }
 
   async function convert() {
     if (!file || !pageCount || isProcessing) return;
 
+    reportError("");
     setIsProcessing(true);
     setResults([]);
 
     try {
-      const lib = await getMupdf();
       let indices: number[] | undefined;
 
       if (pageRange.trim()) {
         indices = lib.parsePageRange(pageRange, pageCount);
         if (!indices.length) {
-          alert("No valid pages in the specified range.");
+          reportError("No valid pages in the specified range.");
           setIsProcessing(false);
           return;
         }
@@ -85,9 +78,10 @@ export default function PdfToImages() {
         indices,
         (done, total) => setProgress({ done, total }),
       );
-      setResults(output);
+      setResults(output.map(toDownloadFile));
     } catch (err: any) {
-      alert(`Conversion error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Conversion error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -100,13 +94,10 @@ export default function PdfToImages() {
     }
     setIsZipping(true);
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const f of results) zip.file(f.name, f.buffer);
-      const blob = await zip.generateAsync({ type: "blob" });
-      downloadBlob(blob, `localkit-pdf-images.zip`);
+      await downloadZip(results, "localkit-pdf-images.zip");
     } catch (err: any) {
-      alert(`Zip error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Zip error: ${err?.message ?? String(err)}`);
     } finally {
       setIsZipping(false);
     }
@@ -114,6 +105,9 @@ export default function PdfToImages() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={lib.cancel} />}
+
       {!file ? (
         <PdfDropZone
           onFiles={handleFile}
@@ -141,6 +135,7 @@ export default function PdfToImages() {
               </div>
               <button
                 type="button"
+                disabled={isProcessing}
                 onClick={clearAll}
                 className="text-xs text-text-muted transition-colors hover:text-accent-red"
               >
@@ -242,9 +237,9 @@ export default function PdfToImages() {
 
             <ActionButton
               onClick={convert}
-              loading={isProcessing}
+              loading={isProcessing || !pageCount}
               label="Convert to Images"
-              loadingLabel="Converting..."
+              loadingLabel={pageCount ? "Converting..." : "Reading PDF…"}
             />
           </div>
         </>

@@ -1,3 +1,4 @@
+import { getLocalStorage } from "../../lib/storage";
 export const IMAGE_CONVERTER_PREFERENCES_KEY = "localkit:image-converter";
 
 export interface ImageConverterPreferences {
@@ -52,9 +53,7 @@ export function sanitizeImageConverterPreferences(
 }
 
 export function loadImageConverterPreferences(
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ): ImageConverterPreferences {
   try {
     const raw = storage?.getItem(IMAGE_CONVERTER_PREFERENCES_KEY);
@@ -70,9 +69,7 @@ export function loadImageConverterPreferences(
 
 export function saveImageConverterPreferences(
   preferences: ImageConverterPreferences,
-  storage: StorageLike | undefined = typeof localStorage === "undefined"
-    ? undefined
-    : localStorage,
+  storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {
     storage?.setItem(

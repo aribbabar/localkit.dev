@@ -1,3 +1,14 @@
+import CancelProcessing from "../CancelProcessing";
+import {
+  cancel,
+  extractTextFromFile,
+  detectEntities,
+  applyRedactions as applyText,
+  redactPdf,
+  createRedactedTextFile,
+} from "../../workers/redact";
+import { formatSize, downloadBlob } from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
 import { useState, useCallback } from "react";
 import type {
   EntityType,
@@ -34,22 +45,9 @@ const ENTITY_OPTIONS: {
 
 const ACCEPTED_EXTENSIONS = [".pdf", ".txt", ".md"];
 
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-}
-
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export default function InfoRedactorApp() {
+  const { reportError, errorNotice } = useToolError();
+
   const [file, setFile] = useState<File | null>(null);
   const [step, setStep] = useState<Step>("upload");
   const [extractedText, setExtractedText] = useState("");
@@ -79,10 +77,12 @@ export default function InfoRedactorApp() {
 
     const ext = f.name.split(".").pop()?.toLowerCase();
     if (!ext || !ACCEPTED_EXTENSIONS.includes(`.${ext}`)) {
-      alert("Please upload a PDF, TXT, or Markdown file.");
+      reportError("Please upload a PDF, TXT, or Markdown file.");
       return;
     }
 
+    reportError("");
+    setExtractedText("");
     setFile(f);
     setResult(null);
     setEntities([]);
@@ -93,11 +93,11 @@ export default function InfoRedactorApp() {
 
     // Extract text for preview
     try {
-      const { extractTextFromFile } = await import("../../lib/redactor");
       const text = await extractTextFromFile(f);
       setExtractedText(text);
     } catch (err: any) {
-      alert(`Failed to read file: ${err?.message ?? String(err)}`);
+      if (err?.name === "AbortError") return;
+      reportError(`Failed to read file: ${err?.message ?? String(err)}`);
       setStep("upload");
     }
   }, []);
@@ -105,6 +105,7 @@ export default function InfoRedactorApp() {
   async function runDetection() {
     if (!extractedText || selectedTypes.length === 0) return;
 
+    reportError("");
     setIsProcessing(true);
     setProcessingStatus(
       engine === "transformers"
@@ -113,8 +114,6 @@ export default function InfoRedactorApp() {
     );
 
     try {
-      const { detectEntities, applyRedactions: applyText } =
-        await import("../../lib/redactor");
       const detected = await detectEntities(extractedText, {
         engine,
         entityTypes: selectedTypes,
@@ -124,12 +123,13 @@ export default function InfoRedactorApp() {
       setEntities(detected);
       setProcessingStatus(`Found ${detected.length} entities`);
 
-      const redacted = applyText(extractedText, detected, style);
+      const redacted = await applyText(extractedText, detected, style);
       setRedactedText(redacted);
 
       setStep("preview");
     } catch (err: any) {
-      alert(`Detection error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Detection error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
       setProcessingStatus("");
@@ -139,16 +139,11 @@ export default function InfoRedactorApp() {
   async function handleRedact() {
     if (!file) return;
 
+    reportError("");
     setIsProcessing(true);
     setProcessingStatus("Applying redactions...");
 
     try {
-      const {
-        redactPdf,
-        createRedactedTextFile,
-        applyRedactions: applyText,
-      } = await import("../../lib/redactor");
-
       let output: ConvertedFile;
 
       if (isPdf) {
@@ -156,14 +151,15 @@ export default function InfoRedactorApp() {
           setProcessingStatus(`Redacting page ${done}/${total}...`);
         });
       } else {
-        const redacted = applyText(extractedText, entities, style);
-        output = createRedactedTextFile(file.name, redacted);
+        const redacted = await applyText(extractedText, entities, style);
+        output = await createRedactedTextFile(file.name, redacted);
       }
 
       setResult(output);
       setStep("done");
     } catch (err: any) {
-      alert(`Redaction error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Redaction error: ${err?.message ?? String(err)}`);
     } finally {
       setIsProcessing(false);
       setProcessingStatus("");
@@ -171,6 +167,8 @@ export default function InfoRedactorApp() {
   }
 
   function reset() {
+    cancel();
+    reportError("");
     setFile(null);
     setStep("upload");
     setExtractedText("");
@@ -189,6 +187,9 @@ export default function InfoRedactorApp() {
 
   return (
     <div className="space-y-6">
+      {errorNotice}
+      {isProcessing && <CancelProcessing cancel={cancel} />}
+
       {/* Step: Upload */}
       {step === "upload" && (
         <div
@@ -385,7 +386,7 @@ export default function InfoRedactorApp() {
                 </div>
                 <p className="pl-5 text-[10px] text-text-muted">
                   BERT-based NER model. More accurate but slower on first load
-                  (~30MB download).
+                  (about 109 MB for the model, plus the runtime).
                 </p>
               </button>
             </div>

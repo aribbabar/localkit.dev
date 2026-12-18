@@ -1,42 +1,36 @@
+import CancelProcessing from "../CancelProcessing";
+import { useFileDrop } from "../../hooks/useFileDrop";
+import { useObjectUrl } from "../../hooks/useObjectUrl";
+import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
+import { useToolError } from "../../hooks/useToolError";
+import { cancel, convertBatch, convertFile } from "../../workers/trace";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import {
   startTransition,
   useDeferredValue,
   useEffect,
-  useMemo,
   useRef,
   useState,
-  type ChangeEvent,
-  type DragEvent,
 } from "react";
 import {
-  convertBatch,
-  convertFile,
   extractImageData,
-  POTRACE_PRESETS,
   POTRACE_PREVIEW_MAX_DIM,
   type PotraceOptions,
-  type PotracePresetId,
   type SvgResult,
 } from "../../lib/image-to-svg";
-import { optimizeSvgAsset } from "../../lib/svg-optimizer";
+import { optimizeSvgAsset } from "../../workers/svg";
 import {
   DEFAULT_IMAGE_TO_SVG_PREFERENCES,
   loadImageToSvgPreferences,
   saveImageToSvgPreferences,
 } from "./preferences";
-import styles from "./ImageToSvgTool.module.css";
+import TraceSettings from "./TraceSettings";
 
 const ACCEPTED_INPUTS =
   "image/png,image/jpeg,image/gif,image/bmp,image/webp,image/tiff";
 
 function isAcceptedImage(file: File) {
   return file.type.startsWith("image/");
-}
-
-function formatSize(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function toSvgName(filename: string): string {
@@ -62,26 +56,10 @@ const BG_STYLES: Record<BgMode, React.CSSProperties> = {
   },
 };
 
-const TURN_POLICY_LABELS = [
-  "Black",
-  "White",
-  "Left",
-  "Right",
-  "Minority",
-  "Majority",
-  "Random",
-];
-
-const POTRACE_PRESET_IDS = Object.keys(POTRACE_PRESETS) as PotracePresetId[];
-
-function matchesPreset<T extends object>(options: T, presetOptions: T) {
-  return Object.keys(presetOptions).every(
-    (key) => options[key as keyof T] === presetOptions[key as keyof T],
-  );
-}
-
 export default function ImageToSvgTool() {
-  const savedPreferences = useMemo(loadImageToSvgPreferences, []);
+  const { reportError, errorNotice } = useToolError();
+
+  const savedPreferences = DEFAULT_IMAGE_TO_SVG_PREFERENCES;
 
   // File state
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -93,7 +71,7 @@ export default function ImageToSvgTool() {
   );
 
   // UI states
-  const [isDragging, setIsDragging] = useState(false);
+
   const [isConverting, setIsConverting] = useState(false);
   const [isZipping, setIsZipping] = useState(false);
   const [progress, setProgress] = useState({
@@ -111,8 +89,6 @@ export default function ImageToSvgTool() {
     null,
   );
   const [isPreviewRendering, setIsPreviewRendering] = useState(false);
-  const [svgBlobUrl, setSvgBlobUrl] = useState<string | null>(null);
-  const [originalBlobUrl, setOriginalBlobUrl] = useState<string | null>(null);
   const previewImageDataCacheRef = useRef(
     new WeakMap<File, Promise<ImageData>>(),
   );
@@ -122,52 +98,31 @@ export default function ImageToSvgTool() {
   const hasResults = convertedResults.length > 0;
   const previewFile = selectedFiles[previewIndex] ?? null;
   const previewResult = livePreviewResult;
-  const currentPotracePreset =
-    POTRACE_PRESET_IDS.find((presetId) =>
-      matchesPreset(potraceOpts, POTRACE_PRESETS[presetId].options),
-    ) ?? "custom";
-
   // Save preferences
+  const preferencesReady = useRestorePreferences(
+    loadImageToSvgPreferences,
+    (value) => {
+      setPotraceOpts(value.potrace);
+    },
+  );
   useEffect(() => {
+    if (!preferencesReady) return;
     saveImageToSvgPreferences({
       potrace: potraceOpts,
     });
-  }, [potraceOpts]);
+  }, [preferencesReady, potraceOpts]);
 
-  // Build preview blob URLs
-  useEffect(() => {
-    if (!previewResult || previewResult.error) {
-      setSvgBlobUrl(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(previewResult.blob);
-    setSvgBlobUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [previewResult]);
-
-  useEffect(() => {
-    if (!previewFile) {
-      setOriginalBlobUrl(null);
-      return;
-    }
-
-    const url = URL.createObjectURL(previewFile);
-    setOriginalBlobUrl(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [previewFile]);
-
+  const svgBlobUrl = useObjectUrl(
+    previewResult?.error ? null : previewResult?.blob,
+  );
+  const originalBlobUrl = useObjectUrl(previewFile);
   useEffect(() => {
     setLivePreviewResult(null);
     setIsPreviewRendering(false);
   }, [previewFile]);
 
   useEffect(() => {
-    if (!previewFile) {
+    if (!previewFile || isConverting) {
       previewRequestIdRef.current += 1;
       setIsPreviewRendering(false);
       return;
@@ -222,7 +177,7 @@ export default function ImageToSvgTool() {
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [deferredPotraceOpts, previewFile]);
+  }, [deferredPotraceOpts, previewFile, isConverting]);
 
   // ── File handling ────────────────────────────────────────────────────
 
@@ -234,29 +189,13 @@ export default function ImageToSvgTool() {
     setPreviewIndex(0);
   }
 
-  function handleFileInputChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      addFiles(Array.from(e.target.files));
-      e.target.value = "";
-    }
-  }
-
-  function handleDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      addFiles(Array.from(e.dataTransfer.files));
-    }
-  }
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDragOver,
+    handleDragLeave,
+    handleDrop,
+  } = useFileDrop(addFiles, isConverting);
 
   function removeFile(index: number) {
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
@@ -276,6 +215,7 @@ export default function ImageToSvgTool() {
   async function convertFiles() {
     if (!selectedFiles.length || isConverting) return;
 
+    reportError("");
     setIsConverting(true);
     setProgress({ fileIndex: 0, fileProgress: 0, total: selectedFiles.length });
     setConvertedResults([]);
@@ -292,7 +232,8 @@ export default function ImageToSvgTool() {
       const firstSuccess = results.findIndex((r) => !r.error);
       setPreviewIndex(firstSuccess >= 0 ? firstSuccess : 0);
     } catch (err: any) {
-      alert(`Conversion error: ${err?.message ?? String(err)}`);
+      if (err?.name !== "AbortError")
+        reportError(`Conversion error: ${err?.message ?? String(err)}`);
     } finally {
       setIsConverting(false);
     }
@@ -310,12 +251,7 @@ export default function ImageToSvgTool() {
 
   async function downloadFile(file: SvgResult) {
     const downloadAsset = await buildDownloadAsset(file);
-    const url = URL.createObjectURL(downloadAsset.blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = downloadAsset.name;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(downloadAsset.blob, downloadAsset.name);
   }
 
   async function downloadAll() {
@@ -329,41 +265,15 @@ export default function ImageToSvgTool() {
 
     setIsZipping(true);
     try {
-      const JSZip = (await import("jszip")).default;
-      const zip = new JSZip();
-      for (const file of successful) {
-        const downloadAsset = await buildDownloadAsset(file);
-        zip.file(downloadAsset.name, downloadAsset.buffer);
-      }
-      const blob = await zip.generateAsync({ type: "blob" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "localkit-image-to-svg.zip";
-      a.click();
-      URL.revokeObjectURL(url);
+      const assets = [];
+      for (const file of successful)
+        assets.push(await buildDownloadAsset(file));
+      await downloadZip(assets, "localkit-image-to-svg.zip");
     } catch (err: any) {
-      alert(`Zip error: ${err?.message ?? String(err)}`);
+      reportError(`Zip error: ${err?.message ?? String(err)}`);
     } finally {
       setIsZipping(false);
     }
-  }
-
-  // ── Helpers for settings ─────────────────────────────────────────────
-
-  function updatePotrace<K extends keyof PotraceOptions>(
-    key: K,
-    value: PotraceOptions[K],
-  ) {
-    setPotraceOpts((prev) => ({ ...prev, [key]: value }));
-  }
-
-  function applyPotracePreset(presetId: PotracePresetId) {
-    setPotraceOpts({ ...POTRACE_PRESETS[presetId].options });
-  }
-
-  function resetSettings() {
-    setPotraceOpts({ ...DEFAULT_IMAGE_TO_SVG_PREFERENCES.potrace });
   }
 
   // ── Render ───────────────────────────────────────────────────────────
@@ -376,6 +286,9 @@ export default function ImageToSvgTool() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+      {errorNotice}
+      {isConverting && <CancelProcessing cancel={cancel} />}
+
       {/* ── Left column ──────────────────────────────────────────────── */}
       <div className="space-y-6">
         {/* Drop zone */}
@@ -743,161 +656,10 @@ export default function ImageToSvgTool() {
         {/* Settings */}
         {hasFiles && (
           <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
-                Vectorization Settings
-              </h3>
-              <button
-                type="button"
-                onClick={resetSettings}
-                className="text-[10px] text-text-muted transition-colors hover:text-accent-purple"
-                title="Reset to default values"
-              >
-                Reset
-              </button>
-            </div>
-
-            <div className="mb-4">
-              <SelectField
-                label="Preset"
-                value={currentPotracePreset}
-                onChange={(e) => {
-                  if (e.target.value === "custom") return;
-                  applyPotracePreset(e.target.value as PotracePresetId);
-                }}
-                tooltip="Apply a tuned starting point for common image types. Once you adjust individual controls, the preset switches to Custom."
-              >
-                {POTRACE_PRESET_IDS.map((presetId) => ({
-                  value: presetId,
-                  label: POTRACE_PRESETS[presetId].label,
-                })).map((preset) => (
-                  <option key={preset.value} value={preset.value}>
-                    {preset.label}
-                  </option>
-                ))}
-                <option value="custom">Custom</option>
-              </SelectField>
-
-              <p className="mt-2 text-[10px] leading-relaxed text-text-muted">
-                {currentPotracePreset === "custom"
-                  ? "Custom Potrace tuning. Choose a preset to quickly reapply a starting profile."
-                  : POTRACE_PRESETS[currentPotracePreset].description}
-              </p>
-
-              <p className="flex items-center gap-1 text-[10px] text-text-muted">
-                <svg
-                  className="h-3 w-3 shrink-0"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
-                Potrace is GPL-v2.0 and works best when you want tighter,
-                simpler SVG output.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <>
-                <SliderField
-                  label="Noise Filter"
-                  value={potraceOpts.turdsize}
-                  min={0}
-                  max={100}
-                  step={1}
-                  onChange={(v) => updatePotrace("turdsize", v)}
-                  tooltip="Removes small speckles and noise smaller than this area (in pixels). Higher values give a cleaner result but may remove small details."
-                />
-
-                <SelectField
-                  label="Turn Policy"
-                  value={potraceOpts.turnpolicy}
-                  onChange={(e) =>
-                    updatePotrace("turnpolicy", Number(e.target.value))
-                  }
-                  tooltip="How to resolve ambiguities when tracing edges. Minority and Majority usually give the best results for most images."
-                >
-                  {TURN_POLICY_LABELS.map((label, i) => (
-                    <option key={i} value={i}>
-                      {label}
-                    </option>
-                  ))}
-                </SelectField>
-
-                <SliderField
-                  label="Corner Smoothness"
-                  value={potraceOpts.alphamax}
-                  min={0}
-                  max={1.34}
-                  step={0.01}
-                  onChange={(v) => updatePotrace("alphamax", v)}
-                  tooltip="Controls how smooth corners are. 0 produces only sharp corners, 1.34 creates the smoothest possible curves."
-                />
-
-                <CheckboxField
-                  label="Optimize curves"
-                  checked={potraceOpts.opticurve === 1}
-                  onChange={(v) => updatePotrace("opticurve", v ? 1 : 0)}
-                  tooltip="Joins adjacent curves to create a simpler, smaller SVG file. Usually produces better results when enabled."
-                />
-
-                <SliderField
-                  label="Optimization Tolerance"
-                  value={potraceOpts.opttolerance}
-                  min={0}
-                  max={1}
-                  step={0.01}
-                  onChange={(v) => updatePotrace("opttolerance", v)}
-                  tooltip="How much curves can deviate when being optimized. Higher values produce simpler output but less accurately match the original."
-                />
-
-                <CheckboxField
-                  label="Extract colors"
-                  checked={potraceOpts.extractcolors}
-                  onChange={(v) => updatePotrace("extractcolors", v)}
-                  tooltip="Detects and preserves colors from the original image. When off, output is black and white only."
-                />
-
-                <SliderField
-                  label="Color Levels"
-                  value={potraceOpts.posterizelevel}
-                  min={1}
-                  max={255}
-                  step={1}
-                  onChange={(v) => updatePotrace("posterizelevel", v)}
-                  tooltip="Number of color levels to use. Higher values capture more color detail but create a more complex (larger) SVG."
-                />
-
-                <SelectField
-                  label="Color Algorithm"
-                  value={potraceOpts.posterizationalgorithm}
-                  onChange={(e) =>
-                    updatePotrace(
-                      "posterizationalgorithm",
-                      Number(e.target.value),
-                    )
-                  }
-                  tooltip="How colors are reduced. Simple divides colors evenly, Interpolation blends between levels for smoother gradients."
-                >
-                  <option value={0}>Simple</option>
-                  <option value={1}>Interpolation</option>
-                </SelectField>
-              </>
-            </div>
-
-            <p className="mt-4 text-[10px] leading-relaxed text-text-muted">
-              Live preview updates the selected file after a short pause and
-              uses a reduced {POTRACE_PREVIEW_MAX_DIM}px source for speed. Use
-              the full convert action to refresh downloadable SVGs for every
-              file.
-            </p>
-
+            <TraceSettings
+              potraceOpts={potraceOpts}
+              setPotraceOpts={setPotraceOpts}
+            />
             {/* Convert button */}
             <button
               type="button"
@@ -1106,151 +868,6 @@ function PreviewLoadingState() {
       <p className="max-w-xs text-[10px] text-text-muted">
         Potrace is retracing the selected image with the latest settings.
       </p>
-    </div>
-  );
-}
-
-function InfoTooltip({ text }: { text: string }) {
-  return (
-    <span className="group relative ml-1 inline-flex">
-      <svg
-        className="h-3 w-3 text-text-muted/60 transition-colors group-hover:text-text-secondary cursor-help"
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
-        />
-      </svg>
-      <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 w-48 -translate-x-1/2 rounded-lg border border-border-card bg-bg-card px-2.5 py-1.5 text-[10px] leading-relaxed text-text-secondary opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-        {text}
-      </span>
-    </span>
-  );
-}
-
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  unit = "",
-  tooltip,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-  unit?: string;
-  tooltip?: string;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary">
-        <span className="flex items-center">
-          {label}
-          {tooltip && <InfoTooltip text={tooltip} />}
-        </span>
-        <span className="font-mono text-text-muted">
-          {step < 1 ? value.toFixed(step < 0.1 ? 2 : 1) : value}
-          {unit}
-        </span>
-      </label>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={`${styles.sliderRange} w-full`}
-      />
-    </div>
-  );
-}
-
-function CheckboxField({
-  label,
-  checked,
-  onChange,
-  tooltip,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  tooltip?: string;
-}) {
-  return (
-    <label className="flex cursor-pointer items-center gap-2.5">
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className="sr-only"
-      />
-      <div
-        className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
-          checked
-            ? "border-accent-purple bg-accent-purple/20"
-            : "border-border-card bg-bg-secondary"
-        }`}
-      >
-        <svg
-          className={`h-3 w-3 text-accent-purple ${checked ? "block" : "hidden"}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth="3"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4.5 12.75l6 6 9-13.5"
-          />
-        </svg>
-      </div>
-      <span className="flex items-center text-xs text-text-secondary">
-        {label}
-        {tooltip && <InfoTooltip text={tooltip} />}
-      </span>
-    </label>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  onChange,
-  children,
-  tooltip,
-}: {
-  label: string;
-  value: string | number;
-  onChange: (e: ChangeEvent<HTMLSelectElement>) => void;
-  children: React.ReactNode;
-  tooltip?: string;
-}) {
-  return (
-    <div>
-      <label className="mb-1.5 flex items-center text-xs font-medium text-text-secondary">
-        {label}
-        {tooltip && <InfoTooltip text={tooltip} />}
-      </label>
-      <select
-        value={value}
-        onChange={onChange}
-        className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
-      >
-        {children}
-      </select>
     </div>
   );
 }
