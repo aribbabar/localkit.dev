@@ -331,7 +331,7 @@ export function applyRedactions(
   style: RedactionStyle,
 ): string {
   // Sort entities by start position in reverse so we can replace from end
-  const sorted = [...entities].sort((a, b) => b.start - a.start);
+  const sorted = entities.toSorted((a, b) => b.start - a.start);
 
   let result = text;
   for (const entity of sorted) {

@@ -1,51 +1,11 @@
 import { useState, useCallback, useMemo, useRef } from "react";
 import {
-  renderMarkdown,
+  SAMPLE_MARKDOWN,
   wordCount,
   charCount,
   lineCount,
   wrapHtmlDocument,
 } from "../../lib/markdown";
-
-/* ------------------------------------------------------------------ */
-/*  Constants                                                          */
-/* ------------------------------------------------------------------ */
-
-const SAMPLE_MARKDOWN = `## Hello, Markdown!
-
-This is a **live preview** of your Markdown. Start typing on the left to see it rendered here.
-
-### Features
-
-- **Bold**, *italic*, ~~strikethrough~~, and \`inline code\`
-- [Links](https://example.com) and images
-- Tables, blockquotes, and task lists
-
-### Code Block
-
-\`\`\`javascript
-function greet(name) {
-  return \`Hello, \${name}!\`;
-}
-\`\`\`
-
-### Table
-
-| Feature | Supported |
-|---------|-----------|
-| GFM     | Yes       |
-| Tables  | Yes       |
-| Tasks   | Yes       |
-
-### Task List
-
-- [x] Write Markdown
-- [x] Preview in real-time
-- [ ] Export to HTML
-
-> "Markdown is intended to be as easy-to-read and easy-to-write as is feasible."
-> — John Gruber
-`;
 
 type ViewMode = "split" | "editor" | "preview";
 
@@ -53,7 +13,21 @@ type ViewMode = "split" | "editor" | "preview";
 /*  Component                                                          */
 /* ------------------------------------------------------------------ */
 
-export default function MarkdownPreviewApp() {
+export default function MarkdownPreviewApp({
+  initialHtml,
+}: {
+  initialHtml: string;
+}) {
+  const [renderer, setRenderer] =
+    useState<typeof import("../../lib/render-markdown")>();
+  const [loadError, setLoadError] = useState(false);
+  const [allowImages, setAllowImages] = useState(false);
+  function loadRenderer() {
+    if (renderer) return;
+    import("../../lib/render-markdown")
+      .then(setRenderer)
+      .catch(() => setLoadError(true));
+  }
   const [source, setSource] = useState(SAMPLE_MARKDOWN);
   const [copied, setCopied] = useState<"md" | "html" | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("split");
@@ -62,7 +36,12 @@ export default function MarkdownPreviewApp() {
 
   /* ── Derived state ───────────────────────────────────────────── */
 
-  const html = useMemo(() => renderMarkdown(source), [source]);
+  const result = useMemo(
+    () => renderer?.renderMarkdown(source, allowImages),
+    [renderer, source, allowImages],
+  );
+  const pending = !renderer && source !== SAMPLE_MARKDOWN;
+  const html = result?.html ?? (pending ? "" : initialHtml);
   const stats = useMemo(
     () => ({
       words: wordCount(source),
@@ -157,6 +136,7 @@ export default function MarkdownPreviewApp() {
             {copied === "md" ? "Copied" : "Copy MD"}
           </button>
           <button
+            disabled={pending}
             onClick={handleCopyHtml}
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
           >
@@ -171,6 +151,7 @@ export default function MarkdownPreviewApp() {
             .md
           </button>
           <button
+            disabled={pending}
             onClick={handleDownloadHtml}
             className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-cyan hover:bg-accent-cyan/10"
           >
@@ -180,6 +161,24 @@ export default function MarkdownPreviewApp() {
         </div>
       </div>
 
+      {pending && (
+        <p role="status">
+          {loadError
+            ? "Preview unavailable. Refocus the editor to retry."
+            : "Loading preview…"}
+        </p>
+      )}
+      {result?.hasRemoteImages && (
+        <label className="flex items-center gap-2 text-xs text-text-secondary">
+          <input
+            type="checkbox"
+            checked={allowImages}
+            onChange={(e) => setAllowImages(e.target.checked)}
+          />
+          Load HTTPS images from external sites until the next edit. HTML
+          exports keep placeholders.
+        </label>
+      )}
       {/* ── Editor + Preview panes ──────────────────────────────── */}
       <div
         className={`grid gap-4 ${
@@ -201,7 +200,13 @@ export default function MarkdownPreviewApp() {
             <textarea
               ref={textareaRef}
               value={source}
-              onChange={(e) => setSource(e.target.value)}
+              aria-label="Markdown"
+              onFocus={loadRenderer}
+              onChange={(e) => {
+                loadRenderer();
+                setAllowImages(false);
+                setSource(e.target.value);
+              }}
               onScroll={handleEditorScroll}
               placeholder="Type or paste your Markdown here..."
               className="flex-1 w-full rounded-lg border border-border-card bg-bg-secondary px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-cyan/40 focus:outline-none focus:ring-1 focus:ring-accent-cyan/20 transition-colors resize-none leading-relaxed"
@@ -224,7 +229,7 @@ export default function MarkdownPreviewApp() {
             <div
               ref={previewRef}
               className="markdown-preview flex-1 w-full rounded-lg border border-border-card bg-bg-card/60 px-5 py-4 text-sm text-text-primary overflow-y-auto"
-              dangerouslySetInnerHTML={{ __html: html }}
+              dangerouslySetInnerHTML={{ __html: result?.preview ?? html }}
             />
           </div>
         )}

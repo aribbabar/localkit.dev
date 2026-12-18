@@ -1,5 +1,15 @@
 import { wrap, proxy } from "comlink";
 
+function cancellation() {
+  if (Promise.withResolvers) return Promise.withResolvers<never>();
+  // Older WebKit versions lack Promise.withResolvers.
+  let reject!: (error: Error) => void;
+  const promise = new Promise<never>((_, fail) => {
+    reject = fail;
+  });
+  return { promise, reject };
+}
+
 // One lazy instance per engine. Aborting terminates synchronous WASM too.
 // Reject every outstanding call on failure so retry can create a fresh worker.
 export function createEngine<Api extends object>(start: () => Worker) {
@@ -35,10 +45,7 @@ export function createEngine<Api extends object>(start: () => Worker) {
       const fn = remote[key] as (
         ...args: unknown[]
       ) => Promise<Awaited<ReturnType<Fn>>>;
-      let rejectJob!: (error: Error) => void;
-      const aborted = new Promise<never>((_, reject) => {
-        rejectJob = reject;
-      });
+      const { promise: aborted, reject: rejectJob } = cancellation();
       pending.add(rejectJob);
       try {
         const values = args.map((arg) =>

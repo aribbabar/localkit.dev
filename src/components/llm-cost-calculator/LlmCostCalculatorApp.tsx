@@ -633,7 +633,7 @@ function TextField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        autoFocus={autoFocus}
+        data-initial-focus={autoFocus || undefined}
         className={fieldClass}
       />
     </label>

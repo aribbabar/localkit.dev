@@ -190,6 +190,7 @@ export async function convertImage(
   } catch (error) {
     throw new Error(
       `Failed to convert "${file.name}": ${(error as Error).message}`,
+      { cause: error },
     );
   }
 

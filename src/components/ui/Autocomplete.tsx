@@ -1,3 +1,4 @@
+import { isComposing } from "../../lib/keyboard";
 import {
   useEffect,
   useMemo,
@@ -100,6 +101,7 @@ export default function Autocomplete({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (isComposing(event.nativeEvent)) return;
     if (event.key === "ArrowDown") {
       event.preventDefault();
       if (!isOpen) {

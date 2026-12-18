@@ -1,3 +1,4 @@
+import { isComposing } from "../../lib/keyboard";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { useMetadataFiles, getMetadataLib } from "./useMetadataFiles";
 import CategoryIcon from "./CategoryIcon";
@@ -735,6 +736,7 @@ export default function ImageMetadataTool() {
                                       }))
                                     }
                                     onKeyDown={(e) => {
+                                      if (isComposing(e.nativeEvent)) return;
                                       if (e.key === "Enter") saveEdit();
                                       if (e.key === "Escape") cancelEdit();
                                     }}

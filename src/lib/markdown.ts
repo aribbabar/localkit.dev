@@ -1,22 +1,38 @@
-import { marked } from "marked";
+export const SAMPLE_MARKDOWN = `## Hello, Markdown!
 
-/* ------------------------------------------------------------------ */
-/*  Configure marked with GFM defaults                                 */
-/* ------------------------------------------------------------------ */
+This is a **live preview** of your Markdown. Start typing on the left to see it rendered here.
 
-marked.setOptions({
-  gfm: true,
-  breaks: true,
-});
+### Features
 
-/* ------------------------------------------------------------------ */
-/*  Public API                                                         */
-/* ------------------------------------------------------------------ */
+- **Bold**, *italic*, ~~strikethrough~~, and \`inline code\`
+- [Links](https://example.com) and images
+- Tables, blockquotes, and task lists
 
-/** Parse Markdown string to HTML. */
-export function renderMarkdown(source: string): string {
-  return marked.parse(source, { async: false }) as string;
+### Code Block
+
+\`\`\`javascript
+function greet(name) {
+  return \`Hello, \${name}!\`;
 }
+\`\`\`
+
+### Table
+
+| Feature | Supported |
+|---------|-----------|
+| GFM     | Yes       |
+| Tables  | Yes       |
+| Tasks   | Yes       |
+
+### Task List
+
+- [x] Write Markdown
+- [x] Preview in real-time
+- [ ] Export to HTML
+
+> "Markdown is intended to be as easy-to-read and easy-to-write as is feasible."
+> — John Gruber
+`;
 
 /** Word count from raw Markdown text. */
 export function wordCount(source: string): number {
@@ -37,16 +53,13 @@ export function lineCount(source: string): number {
 }
 
 /** Wrap rendered HTML in a minimal standalone document. */
-export function wrapHtmlDocument(
-  html: string,
-  title = "Markdown Preview",
-): string {
+export function wrapHtmlDocument(html: string): string {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${title}</title>
+<title>Markdown Preview</title>
 <style>
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; color: #1a1a1a; }
   pre { background: #f5f5f5; padding: 1rem; border-radius: 0.375rem; overflow-x: auto; }

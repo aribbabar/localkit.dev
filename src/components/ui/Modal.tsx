@@ -1,4 +1,4 @@
-import { useEffect, useId, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useId, type ReactNode } from "react";
 
 interface ModalProps {
   isOpen: boolean;
@@ -18,33 +18,30 @@ export default function Modal({
   const titleId = useId();
   const descriptionId = useId();
 
-  useEffect(() => {
-    if (!isOpen) return;
-
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-
-    document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || !isOpen) return;
+    dialog.showModal();
+    dialog.querySelector<HTMLElement>("[data-initial-focus]")?.focus();
+    return () => dialog.close();
+  }, [isOpen]);
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-sm"
-      role="presentation"
-      onMouseDown={onClose}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      aria-describedby={description ? descriptionId : undefined}
+      className="m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-lg border border-border-card bg-bg-card text-text-primary shadow-[0_30px_100px_rgba(0,0,0,0.45)] backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        className="max-h-[calc(100vh-3rem)] w-full max-w-2xl overflow-y-auto rounded-lg border border-border-card bg-bg-card shadow-[0_30px_100px_rgba(0,0,0,0.45)]"
-        onMouseDown={(event) => event.stopPropagation()}
-      >
+      <div>
         <div className="flex items-start justify-between gap-4 border-b border-border-card px-5 py-4">
           <div>
             <h2
@@ -84,7 +81,7 @@ export default function Modal({
           </button>
         </div>
         {children}
-      </section>
-    </div>
+      </div>
+    </dialog>
   );
 }

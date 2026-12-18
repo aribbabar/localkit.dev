@@ -5,6 +5,9 @@ import Footer from "../../components/Footer.astro";
 import ToolGuide from "../../components/ToolGuide.astro";
 import MarkdownPreviewApp from "../../components/markdown-preview/MarkdownPreviewApp";
 
+import { SAMPLE_MARKDOWN } from "../../lib/markdown";
+import { renderMarkdown } from "../../lib/render-markdown";
+
 const pageTitle = "Markdown Preview – Live Editor & HTML Export | LocalKit";
 const pageDescription =
   "Preview GitHub Flavored Markdown as you type. Check tables, task lists and fenced code blocks, then copy the HTML or download a web page.";
@@ -120,11 +123,14 @@ const jsonLd = {
           ></path>
         </svg>
         <span class="text-xs text-text-secondary">
-          100% client-side — nothing leaves your browser
+          Local preview · Remote images are blocked by default
         </span>
       </div>
 
-      <MarkdownPreviewApp client:load />
+      <MarkdownPreviewApp
+        initialHtml={renderMarkdown(SAMPLE_MARKDOWN).html}
+        client:load
+      />
 
       <ToolGuide
         example="Check a README before publishing"

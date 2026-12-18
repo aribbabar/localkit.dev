@@ -124,7 +124,7 @@ export default function QrCodeGeneratorApp() {
         const { default: QRCodeStyling } = await import("qr-code-styling");
         if (cancelled) return;
 
-        container.innerHTML = "";
+        container.replaceChildren();
         const qrCode = new QRCodeStyling({
           width: preferences.size,
           height: preferences.size,
