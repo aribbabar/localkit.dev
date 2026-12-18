@@ -1,67 +1,47 @@
 ---
 title: "SVG Viewer"
-description: "How the SVG Viewer works — preview, inspect, and debug SVG code with live rendering."
+description: "Learn how to preview SVG markup, check a viewBox, troubleshoot missing artwork and save your edits."
 tool: "svg-viewer"
 accent: "cyan"
 icon: "Eye"
-lastUpdated: 2026-03-10
+lastUpdated: 2026-12-17
 order: 3
 ---
 
-## What It Does
+## Preview an SVG file
 
-The SVG Viewer lets you preview SVG code with live rendering. Paste SVG markup or drop an SVG file to see it rendered instantly, with support for animation playback, zoom controls, and multiple background modes (light, dark, checkerboard).
+Open your file in a text editor and paste the complete markup into the [SVG Viewer](/tools/svg-viewer/). If you want to try the controls first, load the animated sample or paste this circle.
 
-### Key Features
-
-- **Live preview** — See SVG rendered as you type or paste
-- **File drop support** — Drop `.svg` files directly
-- **Zoom & pan** — Zoom in/out to inspect details
-- **Background modes** — White, dark, or checkerboard for transparency
-- **Animation support** — Play/pause CSS and SMIL animations
-- **Dimensions display** — Shows viewBox and rendered dimensions
-
-## Architecture
-
-The SVG Viewer is one of the simpler tools — no WASM required. It uses the browser's native SVG rendering engine with a thin validation and display layer.
-
-### Processing Pipeline
-
-1. **Input** — User pastes SVG code or drops a file. Files are read as text via `FileReader.readAsText()`.
-2. **Validation** — The SVG markup is parsed and validated using `DOMParser` to check for well-formed XML.
-3. **Rendering** — Valid SVG is injected into an `<iframe>` sandbox for safe, isolated rendering.
-4. **Controls** — Background mode, zoom level, and animation state are managed by React state.
-
-### Code Structure
-
-```
-src/pages/tools/svg-viewer.astro   → Page with SEO
-src/components/svg-viewer/
-  SvgViewerTool.tsx                → Main React component
-src/lib/svg.ts                     → SVG validation and parsing
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">
+  <circle cx="12" cy="12" r="10" fill="#0d9488" />
+</svg>
 ```
 
-## Privacy & Security
+Change the radius (`r`) from 10 to 6. The circle shrinks, but the image still occupies the same 96 by 96 pixels. The `viewBox` sets the drawing coordinates, while `width` and `height` set the image dimensions.
 
-SVG files can contain embedded scripts and external resource references. The viewer renders SVGs inside a sandboxed iframe to prevent script execution. All processing is local — your SVG code never leaves the browser.
+## Inspect the drawing
 
-## Technical Details
+- Switch between light, dark and checkerboard backgrounds to distinguish a white fill from transparency.
+- Zoom from 25% to 400% to inspect joins, strokes and small gaps. Zoom and background changes affect only the preview.
+- Look for the **Animated** badge when the markup contains animation elements or CSS animation rules. The browser handles playback.
 
-- **No WASM required** — Uses native browser SVG rendering
-- **Supported features**: Static SVG, CSS animations, SMIL animations
-- **Sandboxed rendering**: SVGs are displayed in an isolated iframe
-- **Browser support**: All modern browsers
+## Fix common preview problems
 
-## FAQs
+### Invalid SVG markup
 
-### Can SVG files contain malicious code?
+Check for an unclosed element, a missing quote around an attribute or a literal ampersand that should be written as `&amp;`. Paste just the SVG document, without Markdown code fences or surrounding HTML.
 
-Yes — SVGs can contain JavaScript in `<script>` tags or event handlers. The viewer renders SVGs in a sandboxed iframe that blocks script execution, making it safe to preview untrusted SVGs.
+### Missing or clipped shapes
 
-### Why does my SVG look different here vs. in my editor?
+Check the drawing bounds. In the example above, changing `cx` to 24 moves the center of the circle to the right edge. Move it back to 12 to see the complete circle.
 
-Different renderers may interpret SVG slightly differently, especially around font rendering and filter effects. The viewer uses your browser's native SVG engine, which is the same engine that will render the SVG on the web.
+### Different colors or text
 
-### Can I export the SVG as a PNG?
+The preview displays a standalone image. Styles inherited from a surrounding web page may be absent. Try specifying the fill, stroke and font directly in the SVG.
 
-Not currently. For raster conversion, use the [Image Converter](/tools/image-converter/) tool which can convert SVG to PNG and other formats.
+## Copy or download
+
+Copy the edited markup or download it as `image.svg`. The viewer checks XML syntax with DOMParser and displays a local Blob URL in an image element. Downloading preserves your source markup, including any scripts or references it contains. The viewer does not sanitize it.
+
+To reduce file size, run the saved file through the [SVG Optimizer](/tools/svg-optimizer/) and compare the result with the original.

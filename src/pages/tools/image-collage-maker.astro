@@ -2,11 +2,12 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import ImageCollageMakerTool from "../../components/image-collage/ImageCollageMakerTool";
 
-const pageTitle = "Image Collage Maker - LocalKit";
+const pageTitle = "Photo Collage Maker – Combine Images into One | LocalKit";
 const pageDescription =
-  "Automatically combine multiple images into one balanced collage. Adjust shared dividers, undo edits, and export locally from your browser.";
+  "Combine photos into a collage in your browser. Choose a square, portrait or landscape layout, drag dividers and download a PNG, JPG or WebP image.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -153,39 +154,25 @@ const breadcrumbJsonLd = {
 
       <ImageCollageMakerTool client:load />
 
-      <section
-        aria-labelledby="image-collage-details"
-        class="mt-12 grid gap-4 md:grid-cols-2"
+      <ToolGuide
+        example="Combine portrait and landscape photos"
+        tip="Fill or fit?"
+        guide="Image Collage Maker"
       >
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2
-            id="image-collage-details"
-            class="font-display text-sm font-semibold text-text-primary"
-          >
-            Aspect-ratio aware layouts
-          </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
-            The layout scorer groups images into rows, tests practical output
-            ratios, and chooses the arrangement with the least awkward crop
-            pressure and visual imbalance.
-          </p>
-        </div>
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2 class="font-display text-sm font-semibold text-text-primary">
-            Editable without uploads
-          </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
-            Move shared dividers, undo edits, switch between fill and fit, and
-            export PNG, JPG, or WebP from an in-browser canvas.
-          </p>
-          <a
-            href="/docs/image-collage-maker/"
-            class="mt-4 inline-flex text-xs font-medium text-accent-purple transition-colors hover:text-text-primary"
-          >
-            Read the Image Collage Maker documentation
-          </a>
-        </div>
-      </section>
+        <Fragment slot="example"
+          >Add the photos together so the automatic layout can use their
+          proportions. For a square collage, choose a square ratio and drag a
+          shared divider to give a wide group shot more room. Undo the last move
+          if it clips a face.</Fragment
+        >
+        <Fragment slot="tip"
+          >Fill covers the whole cell and can crop the edges. Fit keeps the
+          entire photo visible and may leave space around it. Check the spacing
+          between photos at the final ratio before downloading your collage as
+          JPG, PNG or WebP.</Fragment
+        >
+        <a href="/tools/image-converter/">Resize the finished collage</a>
+      </ToolGuide>
     </div>
   </main>
 

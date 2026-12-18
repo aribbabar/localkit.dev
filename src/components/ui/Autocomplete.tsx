@@ -58,13 +58,16 @@ export default function Autocomplete({
   }, []);
 
   const filteredOptions = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const normalizedQuery = query.trim().toLowerCase().replaceAll("-", " ");
     if (!normalizedQuery) return options;
 
     return options.filter((option) => {
       const haystack =
         `${option.label} ${option.description ?? ""}`.toLowerCase();
-      return haystack.includes(normalizedQuery);
+      const searchable = haystack.replaceAll("-", " ");
+      return normalizedQuery
+        .split(/\s+/)
+        .every((term) => searchable.includes(term));
     });
   }, [options, query]);
 

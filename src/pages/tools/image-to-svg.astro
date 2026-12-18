@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import ImageToSvgTool from "../../components/image-to-svg/ImageToSvgTool";
 
-const pageTitle = "Image to SVG — LocalKit";
+const pageTitle =
+  "Image to SVG Converter – Trace PNG & JPG with Potrace | LocalKit";
 const pageDescription =
-  "Convert raster images to scalable SVG vector graphics with Potrace in your browser. All processing happens locally on your device.";
+  "Turn PNG and JPG images into SVG paths in your browser. Trace logos, icons and illustrations with Potrace, preview the result and download individual SVGs or a ZIP.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -122,6 +124,26 @@ const jsonLd = {
       </div>
 
       <ImageToSvgTool client:load />
+
+      <ToolGuide
+        example="Turn a PNG logo into SVG paths"
+        tip="Which images trace well?"
+        guide="Image to SVG"
+      >
+        <Fragment slot="example"
+          >Start with the clearest copy of the logo and choose the Logo preset.
+          Trace the image, then zoom in on corners and small gaps in the
+          lettering. If stray dots appear, increase noise filtering a little and
+          compare the outlines again.</Fragment
+        >
+        <Fragment slot="tip"
+          >Flat icons and high-contrast drawings have distinct edges that
+          Potrace can follow. A photo with gradients or fine texture may turn
+          into many small paths. Try the Photo preset and compare the result
+          with the original before converting a whole folder.</Fragment
+        >
+        <a href="/tools/svg-viewer/">Inspect the SVG code and preview</a>
+      </ToolGuide>
     </div>
   </main>
 

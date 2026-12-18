@@ -15,12 +15,30 @@ import {
 describe("llm cost calculator", () => {
   it("loads default models from the seed data", () => {
     expect(DEFAULT_LLM_MODELS.length).toBeGreaterThan(10);
-    expect(DEFAULT_LLM_MODELS[0]).toMatchObject({
+    expect(new Set(DEFAULT_LLM_MODELS.map((model) => model.id)).size).toBe(
+      DEFAULT_LLM_MODELS.length,
+    );
+    expect(
+      DEFAULT_LLM_MODELS.find((model) => model.id === "openai-gpt-5-5"),
+    ).toMatchObject({
       id: "openai-gpt-5-5",
       name: "GPT 5.5",
       provider: "OpenAI",
       inputCostPerMillion: 5,
       outputCostPerMillion: 30,
+    });
+  });
+
+  it.each([
+    ["openai-gpt-6-3-astra", 8, 40],
+    ["claude-sonnet-5-5", 2, 10],
+    ["google-gemini-3-1-pro", 2, 12],
+    ["google-gemini-3-1-pro-long", 4, 18],
+    ["deepseek-deepseek-v4-flash", 0.3, 1.2],
+  ] as const)("uses published rates for %s", (id, input, output) => {
+    expect(DEFAULT_LLM_MODELS.find((model) => model.id === id)).toMatchObject({
+      inputCostPerMillion: input,
+      outputCostPerMillion: output,
     });
   });
 

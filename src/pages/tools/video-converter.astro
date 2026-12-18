@@ -2,11 +2,12 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import VideoConverterTool from "../../components/video-converter/VideoConverterTool";
 
-const pageTitle = "Video Converter — LocalKit";
+const pageTitle = "Video Converter – MP4, WebM, MOV & MP3 Audio | LocalKit";
 const pageDescription =
-  "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more. Extract audio to MP3, WAV, or FLAC. All processing happens locally in your browser — your files never leave your device.";
+  "Convert MOV to MP4, make WebM videos or extract MP3, WAV and FLAC audio. Run FFmpeg in your browser and batch convert videos without uploading them.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -147,6 +148,24 @@ const jsonLd = {
       </div>
 
       <VideoConverterTool client:load />
+
+      <ToolGuide
+        example="Convert MOV to MP4 in your browser"
+        tip="Extract audio from a video"
+        guide="Video Converter"
+      >
+        <Fragment slot="example"
+          >Add a short MOV clip, choose MP4 and run a test conversion. Play the
+          result on the device you plan to use before processing the whole
+          batch. Fast mode still re-encodes the video, so the output size and
+          quality can change.</Fragment
+        >
+        <Fragment slot="tip"
+          >Choose MP3 (audio) to save the soundtrack of a recording, or WAV for
+          an editing workflow that needs uncompressed audio. FFmpeg runs on your
+          device. If a large batch runs out of memory, try one clip at a time.</Fragment
+        >
+      </ToolGuide>
     </div>
   </main>
 

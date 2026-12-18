@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import InfoRedactorApp from "../../components/info-redactor/InfoRedactorApp";
 
-const pageTitle = "Info Redactor — LocalKit";
+const pageTitle =
+  "Redact Personal Information in PDF, TXT & Markdown | LocalKit";
 const pageDescription =
-  "Automatically detect and redact sensitive information like names, SSNs, phone numbers, and addresses from PDFs, text, and Markdown files — all processing happens locally in your browser.";
+  "Find names, email addresses and phone numbers in PDF, text and Markdown files. Review detected matches and download a redacted copy from your browser.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -142,6 +144,26 @@ const jsonLd = {
       </div>
 
       <InfoRedactorApp client:load />
+
+      <ToolGuide
+        example="Review a document before sharing"
+        tip="Check the exported copy"
+        guide="Info Redactor"
+      >
+        <Fragment slot="example"
+          >For a support transcript, start with the customer’s name, email
+          address and phone number. Review each detected match in context. Look
+          for details the detector may miss, such as a nickname, a reference
+          number or an address split across several lines.</Fragment
+        >
+        <Fragment slot="tip"
+          >Open the downloaded file and search for the original values. In a
+          PDF, inspect images and scanned pages separately because text
+          detection can miss details inside a picture. Keep the original
+          separate from the copy you intend to share.</Fragment
+        >
+        <a href="/tools/pdf-tools/">Extract only the PDF pages you need</a>
+      </ToolGuide>
     </div>
   </main>
 

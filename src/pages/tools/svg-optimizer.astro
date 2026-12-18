@@ -4,7 +4,7 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import SvgOptimizerTool from "../../components/svg-optimizer/SvgOptimizerTool";
 
-const pageTitle = "SVG Optimizer — LocalKit";
+const pageTitle = "SVG Optimizer – Compress SVG Files in Batches | LocalKit";
 const pageDescription =
   "Optimize SVG files with svgtidy in your browser. Strip redundant markup, comments, metadata, and hidden elements locally on your device.";
 
@@ -167,7 +167,11 @@ const breadcrumbJsonLd = {
           <p class="mt-2 text-xs leading-relaxed text-text-muted">
             SVG Optimizer uses the svgtidy WebAssembly package to remove
             comments, metadata, hidden elements, redundant grouping, and other
-            export noise while preserving the visible artwork.
+            export noise while preserving the visible artwork. Paste the result
+            into the <a
+              class="text-text-primary underline"
+              href="/tools/svg-viewer/">SVG Viewer</a
+            > to check fine lines and transparency against different backgrounds.
           </p>
         </div>
         <div class="rounded-xl border border-border-card bg-bg-card p-5">

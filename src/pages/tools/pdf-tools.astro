@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import PdfToolsApp from "../../components/pdf-tools/PdfToolsApp";
 
-const pageTitle = "PDF Tools — LocalKit";
+const pageTitle =
+  "PDF Tools – Merge, Split, Compress & Convert PDF to Word | LocalKit";
 const pageDescription =
-  "Merge, split, compress, extract, and convert PDF files to images, text, or Word — all processing happens locally in your browser. Your files never leave your device.";
+  "Combine PDFs, extract page ranges or split a document into separate files. Convert pages to Word, images or text and compress PDFs in your browser.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -142,6 +144,28 @@ const jsonLd = {
       </div>
 
       <PdfToolsApp client:load />
+
+      <ToolGuide
+        example="Extract a page range from a PDF"
+        tip="Choose an editable or visual copy"
+        guide="PDF Tools"
+      >
+        <Fragment slot="example"
+          >To share the first page and a three-page appendix, choose Extract
+          Pages and enter <code class="break-words text-text-primary"
+            >1, 5-7</code
+          >. The result contains pages 1, 5, 6 and 7 in a single PDF. Use Split
+          instead when you want a separate file for every page.</Fragment
+        >
+        <Fragment slot="tip"
+          >Choose PDF to Word for a draft you want to edit. Check tables and
+          line breaks after conversion. If the layout matters more than editing,
+          export the pages as PNG or JPEG images to place in a slide deck.</Fragment
+        >
+        <a href="/tools/info-redactor/"
+          >Review a document for personal information</a
+        >
+      </ToolGuide>
     </div>
   </main>
 

@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import ImageMetadataTool from "../../components/image-metadata/ImageMetadataTool";
 
-const pageTitle = "Image Metadata Viewer & Remover — LocalKit";
+const pageTitle =
+  "Image Metadata Viewer – Inspect & Remove EXIF and GPS | LocalKit";
 const pageDescription =
-  "View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from images. Batch process multiple files at once. All processing happens locally in your browser — your files never leave your device.";
+  "Check photos for GPS coordinates, camera settings and timestamps. View EXIF, IPTC and XMP fields or strip image metadata in batches in your browser.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -155,6 +157,28 @@ const jsonLd = {
       </div>
 
       <ImageMetadataTool client:load />
+
+      <ToolGuide
+        example="Check a photo for location data"
+        tip="Remove EXIF data before sharing"
+        guide="Image Metadata Viewer"
+      >
+        <Fragment slot="example"
+          >Select a photo and look for the GPS / Location group. Coordinates
+          describe the location recorded in the file. If the group is missing,
+          try the original camera image. Messaging apps and photo exports can
+          remove metadata from a copy.</Fragment
+        >
+        <Fragment slot="tip"
+          >Use the strip option on one photo or process the batch together.
+          Download the cleaned copy and open it here again to check which fields
+          remain. Details visible in the picture itself, such as a street sign
+          or address, stay in the image.</Fragment
+        >
+        <a href="/tools/image-converter/"
+          >Resize or convert the cleaned photos</a
+        >
+      </ToolGuide>
     </div>
   </main>
 

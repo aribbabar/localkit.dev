@@ -11,17 +11,17 @@ import {
 /*  Constants                                                          */
 /* ------------------------------------------------------------------ */
 
-const SAMPLE_MARKDOWN = `# Hello, Markdown!
+const SAMPLE_MARKDOWN = `## Hello, Markdown!
 
 This is a **live preview** of your Markdown. Start typing on the left to see it rendered here.
 
-## Features
+### Features
 
 - **Bold**, *italic*, ~~strikethrough~~, and \`inline code\`
 - [Links](https://example.com) and images
 - Tables, blockquotes, and task lists
 
-## Code Block
+### Code Block
 
 \`\`\`javascript
 function greet(name) {
@@ -29,7 +29,7 @@ function greet(name) {
 }
 \`\`\`
 
-## Table
+### Table
 
 | Feature | Supported |
 |---------|-----------|
@@ -37,7 +37,7 @@ function greet(name) {
 | Tables  | Yes       |
 | Tasks   | Yes       |
 
-## Task List
+### Task List
 
 - [x] Write Markdown
 - [x] Preview in real-time

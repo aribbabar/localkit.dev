@@ -14,6 +14,43 @@ const accentColors: Record<string, string> = {
 
 const tools = [
   {
+    slug: "localkit",
+    title: "LocalKit",
+    description:
+      "Convert files, format code and calculate costs privately in your browser.",
+    category: "Browser tools",
+    accent: "teal",
+  },
+  {
+    slug: "llm-cost-calculator",
+    title: "LLM Cost Calculator",
+    description:
+      "Compare API prices and estimate costs from input and output tokens.",
+    category: "Developer",
+    accent: "teal",
+  },
+  {
+    slug: "qr-code-generator",
+    title: "QR Code Generator",
+    description: "Create and customize QR codes in your browser.",
+    category: "Tools",
+    accent: "teal",
+  },
+  {
+    slug: "title-formatter",
+    title: "Title Formatter",
+    description: "Change title capitalization and format text locally.",
+    category: "Text",
+    accent: "teal",
+  },
+  {
+    slug: "paragraph-generator",
+    title: "Paragraph Generator",
+    description: "Generate placeholder paragraphs for layouts and drafts.",
+    category: "Text",
+    accent: "teal",
+  },
+  {
     slug: "image-collage-maker",
     title: "Image Collage Maker",
     description:

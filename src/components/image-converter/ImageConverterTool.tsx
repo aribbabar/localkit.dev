@@ -78,6 +78,7 @@ export default function ImageConverterTool() {
   );
 
   useEffect(() => {
+    if (!hasFiles) return;
     let cancelled = false;
 
     void (async () => {
@@ -107,7 +108,7 @@ export default function ImageConverterTool() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [hasFiles]);
 
   useEffect(() => {
     saveImageConverterPreferences({
@@ -239,6 +240,7 @@ export default function ImageConverterTool() {
         >
           <input
             type="file"
+            aria-label="Choose images to convert"
             multiple
             accept={ACCEPTED_INPUTS}
             className="absolute inset-0 z-10 cursor-pointer opacity-0"
@@ -266,10 +268,10 @@ export default function ImageConverterTool() {
             <span className="text-accent-purple">browse</span>
           </p>
           <p className="mt-1.5 text-xs text-text-muted">
-            PNG, JPG, GIF, BMP, TIFF, HEIC, PSD, ICO, TGA and more
+            PNG, JPG, GIF, HEIC, TIFF and more
           </p>
           <p className="mt-1 text-xs text-text-muted">
-            Multiple files supported for batch conversion
+            Convert multiple files at once
           </p>
         </div>
       </div>

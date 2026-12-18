@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import ParagraphGeneratorApp from "../../components/paragraph-generator/ParagraphGeneratorApp";
 
-const pageTitle = "Paragraph Generator — LocalKit";
+const pageTitle =
+  "Paragraph Generator – Copy Lorem Ipsum or Sample Text | LocalKit";
 const pageDescription =
-  "Generate lorem ipsum or realistic fake paragraphs with configurable count, tone, headings, separators, and saved browser preferences.";
+  "Generate placeholder paragraphs to copy and paste into a mockup. Choose lorem ipsum or realistic sample text, set sentence counts and repeat a seed.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -128,6 +130,25 @@ const jsonLd = {
       </div>
 
       <ParagraphGeneratorApp client:load />
+
+      <ToolGuide
+        example="Generate copy for a layout test"
+        tip="Reuse the same paragraphs"
+        guide="Paragraph Generator"
+      >
+        <Fragment slot="example"
+          >Choose Lorem ipsum to check spacing without drawing attention to the
+          wording. For a product page, try Real paragraphs with the Product
+          tone. Create a short introduction and a longer block, then copy and
+          paste each into the layout.</Fragment
+        >
+        <Fragment slot="tip"
+          >Turn on Use repeatable seed and keep the seed, tone and length
+          settings the same. You can then compare fonts or column widths across
+          versions of a design without changing the text between tests.</Fragment
+        >
+        <a href="/tools/title-formatter/">Format a sample headline</a>
+      </ToolGuide>
     </div>
   </main>
 

@@ -1,0 +1,44 @@
+---
+interface Props {
+  example: string;
+  tip: string;
+  guide?: string;
+}
+
+const { example, tip, guide } = Astro.props;
+---
+
+<section
+  aria-labelledby="tool-example"
+  class="mt-12 border-t border-border-card pt-8 text-sm leading-relaxed text-text-secondary"
+>
+  <div class="grid gap-6 md:grid-cols-2 md:gap-10">
+    <div>
+      <h2
+        id="tool-example"
+        class="mb-2 font-display text-base font-semibold text-text-primary"
+      >
+        {example}
+      </h2>
+      <p><slot name="example" /></p>
+    </div>
+    <div>
+      <h2 class="mb-2 font-display text-base font-semibold text-text-primary">
+        {tip}
+      </h2>
+      <p><slot name="tip" /></p>
+    </div>
+  </div>
+  {
+    (guide || Astro.slots.has("default")) && (
+      <div class="mt-5 flex flex-wrap gap-x-6 gap-y-2 font-medium text-text-primary underline underline-offset-4">
+        {guide && (
+          <a href={Astro.url.pathname.replace("/tools/", "/docs/")}>
+            {guide} guide
+          </a>
+        )}
+        <slot />
+      </div>
+    )
+  }
+</section>

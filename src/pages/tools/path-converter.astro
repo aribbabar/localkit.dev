@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import PathConverterApp from "../../components/path-converter/PathConverterApp";
 
-const pageTitle = "Path Converter — LocalKit";
+const pageTitle =
+  "Path Converter – Windows Backslashes to Forward Slashes | LocalKit";
 const pageDescription =
-  "Convert file paths between forward slashes and backslashes — switch between Unix and Windows path formats instantly.";
+  "Convert Windows backslashes to forward slashes or reverse the direction. Paste one file path or a list of paths and copy the result.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -128,6 +130,30 @@ const jsonLd = {
       </div>
 
       <PathConverterApp client:load />
+
+      <ToolGuide
+        example="Convert a Windows path to forward slashes"
+        tip="Does this create a Linux or WSL path?"
+        guide="Path Converter"
+      >
+        <Fragment slot="example"
+          >Paste <code class="break-words text-text-primary"
+            >C:\Projects\demo\logo.svg</code
+          > to get <code class="break-words text-text-primary"
+            >C:/Projects/demo/logo.svg</code
+          >. Spaces and file extensions stay intact. For a batch of paths, paste
+          one per line and choose the direction you want for the entire list.</Fragment
+        >
+        <Fragment slot="tip"
+          >The converter changes slash direction only. It keeps the drive letter
+          and folder names, so <code class="break-words text-text-primary"
+            >C:/Projects</code
+          > still points to a Windows-style drive. If your Linux environment mounts
+          that drive at <code class="break-words text-text-primary">/mnt/c</code
+          >, replace the C: prefix separately.</Fragment
+        >
+        <a href="/tools/code-formatter/">Format a configuration file</a>
+      </ToolGuide>
     </div>
   </main>
 

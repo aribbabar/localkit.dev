@@ -2,11 +2,12 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import ImageConverterTool from "../../components/image-converter/ImageConverterTool";
 
-const pageTitle = "Image Converter — LocalKit";
+const pageTitle = "Batch Image Converter – PNG, JPG, TIFF & More | LocalKit";
 const pageDescription =
-  "Batch convert images between PNG, JPG, GIF, BMP, TIFF, HEIC, and more. All processing happens locally in your browser — your files never leave your device.";
+  "Convert a batch of images with ImageMagick in your browser. Resize photos, strip metadata, adjust JPG quality and download individual images or a ZIP.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -21,7 +22,7 @@ const jsonLd = {
   browserRequirements: "Requires WebAssembly support",
   featureList: [
     "Batch image conversion",
-    "PNG, JPG, GIF, BMP, TIFF, HEIC, ICO, PSD, TGA, PPM, PGM, HDR, and PCX output formats",
+    "PNG, JPG, GIF, BMP, TIFF, ICO, PSD, TGA, PPM, PGM, HDR, and PCX output formats",
     "Optional image resizing",
     "Adjustable quality for lossy formats",
     "Local metadata stripping",
@@ -126,7 +127,7 @@ const breadcrumbJsonLd = {
               Image Converter
             </h1>
             <p class="text-sm text-text-muted">
-              Batch convert between PNG, JPG, GIF, BMP, TIFF, HEIC, and more
+              Batch convert between PNG, JPG, GIF, BMP, TIFF and more
             </p>
           </div>
         </div>
@@ -150,47 +151,31 @@ const breadcrumbJsonLd = {
           ></path>
         </svg>
         <span class="text-xs text-text-secondary"
-          >100% client-side — your images never leave your device</span
+          >Your images stay on this device</span
         >
       </div>
 
       <ImageConverterTool client:load />
 
-      <section
-        aria-labelledby="image-converter-details"
-        class="mt-12 grid gap-4 md:grid-cols-2"
+      <ToolGuide
+        example="Convert PNG to JPG in bulk"
+        tip="When should I keep PNG?"
+        guide="Image Converter"
       >
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2
-            id="image-converter-details"
-            class="font-display text-sm font-semibold text-text-primary"
-          >
-            Browser-based image conversion
-          </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
-            Image Converter runs ImageMagick through WebAssembly, so files are
-            decoded, transformed, and exported inside the browser session. It
-            supports common photo, web, icon, and design-export formats without
-            adding an upload step.
-          </p>
-        </div>
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2 class="font-display text-sm font-semibold text-text-primary">
-            Format and privacy controls
-          </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
-            Convert to PNG, JPG, GIF, BMP, TIFF, HEIC, ICO, PSD, TGA, PPM, PGM,
-            HDR, and PCX, with optional resizing, quality controls, metadata
-            stripping, and ZIP export for batches.
-          </p>
-          <a
-            href="/docs/image-converter/"
-            class="mt-4 inline-flex text-xs font-medium text-accent-purple transition-colors hover:text-text-primary"
-          >
-            Read the Image Converter documentation
-          </a>
-        </div>
-      </section>
+        <Fragment slot="example"
+          >Drop in your images and choose JPG. Test one photo at the quality
+          setting you want, then compare its size and appearance with the
+          original. Use the same settings for the batch and download a ZIP to
+          keep the results together.</Fragment
+        >
+        <Fragment slot="tip"
+          >Keep PNG for transparent logos and screenshots with small text. JPG
+          works well for photos but drops transparency. LocalKit runs
+          ImageMagick in your browser, so the output list depends on the
+          encoders available in this build.</Fragment
+        >
+        <a href="/tools/image-to-svg/">Trace a logo as SVG</a>
+      </ToolGuide>
     </div>
   </main>
 

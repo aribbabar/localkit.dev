@@ -4,9 +4,22 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import LlmCostCalculatorApp from "../../components/llm-cost-calculator/LlmCostCalculatorApp";
 
-const pageTitle = "LLM Cost Calculator — LocalKit";
+import { DEFAULT_LLM_MODELS } from "../../lib/llm-cost";
+
+const sources = [
+  ["OpenAI", "https://developers.openai.com/api/docs/pricing"],
+  ["Anthropic", "https://platform.claude.com/docs/en/about-claude/pricing"],
+  ["Google", "https://ai.google.dev/gemini-api/docs/pricing"],
+  ["Vertex AI", "https://cloud.google.com/vertex-ai/generative-ai/pricing"],
+  ["DeepSeek", "https://api-docs.deepseek.com/quick_start/pricing"],
+  ["Z.ai", "https://docs.z.ai/guides/overview/pricing"],
+  ["MiniMax", "https://platform.minimax.io/docs/guides/pricing-paygo"],
+  ["Moonshot AI", "https://platform.moonshot.ai/docs/pricing/chat"],
+];
+const pageTitle =
+  "LLM Cost Calculator – GPT, Claude & Gemini API Pricing | LocalKit";
 const pageDescription =
-  "Estimate LLM usage costs from input and output tokens, edit default model pricing, and save custom model pricing locally in your browser.";
+  "Compare GPT, Claude, Gemini and DeepSeek API prices per million tokens. Enter input and output tokens to estimate costs or save custom rates in your browser.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -69,7 +82,7 @@ const jsonLd = {
         >
           <div>
             <p
-              class="text-xs font-semibold uppercase tracking-[0.16em] text-accent-teal"
+              class="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 [[data-theme=dark]_&]:text-teal-300"
             >
               Browser-only pricing tool
             </p>
@@ -78,12 +91,98 @@ const jsonLd = {
             </h1>
           </div>
           <p class="max-w-lg text-sm leading-relaxed text-text-muted">
-            Estimate token spend and keep custom model pricing in local storage.
+            Estimate API costs from input and output tokens or <a
+              href="#pricing"
+              class="underline">compare model prices</a
+            >.
           </p>
         </div>
       </div>
 
       <LlmCostCalculatorApp client:load />
+      <section
+        id="pricing"
+        class="mt-12 scroll-mt-24 space-y-4 text-sm leading-relaxed text-text-secondary"
+      >
+        <h2 class="font-display text-xl font-semibold text-text-primary">
+          LLM API prices per million tokens
+        </h2>
+        <p class="max-w-3xl">
+          Updated <time datetime="2026-12-17">December 17, 2026</time>. These
+          defaults use USD for uncached text input and billed output. Your saved
+          edits only affect the calculator. Legacy rates are historical
+          estimates.
+        </p>
+        <div class="overflow-x-auto rounded-lg border border-border-card">
+          <table class="w-full text-right tabular-nums">
+            <thead class="bg-bg-secondary text-text-primary">
+              <tr
+                ><th scope="col" class="p-3 text-left">Model</th><th
+                  scope="col"
+                  class="p-3">Input</th
+                ><th scope="col" class="p-3">Output</th></tr
+              >
+            </thead>
+            <tbody>
+              {
+                DEFAULT_LLM_MODELS.map((model) => (
+                  <tr class="border-t border-border-card">
+                    <th
+                      scope="row"
+                      class="p-3 text-left font-medium text-text-primary"
+                    >
+                      {model.provider === "Claude" ? "Claude " : ""}
+                      {model.name}
+                    </th>
+                    <td class="p-3">${model.inputCostPerMillion.toFixed(2)}</td>
+                    <td class="p-3">
+                      ${model.outputCostPerMillion.toFixed(2)}
+                    </td>
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+        <div class="max-w-3xl space-y-3">
+          <h3 class="font-display text-lg font-semibold text-text-primary">
+            How much does a request cost?
+          </h3>
+          <p>
+            Multiply each token count by its rate, add the two amounts and
+            divide by one million. For example, at $2 per million input tokens
+            and $10 per million output tokens, 100,000 input tokens cost $0.20
+            and 10,000 output tokens cost $0.10, for a total of $0.30.
+          </p>
+          <p>
+            Choose the tier for each request before adding up usage. GPT-6
+            defaults cover up to 272,000 input tokens per request. For longer
+            prompts, double the input rate and multiply the output rate by 1.5
+            in the pricing editor. DeepSeek peak hours are weekdays from 01:00
+            to 04:00 and 06:00 to 10:00 UTC, excluding Chinese public holidays.
+          </p>
+          <p>
+            Include billed reasoning tokens in output. Cache charges, batch
+            discounts and tool fees are excluded. <a
+              class="underline"
+              href="/docs/llm-cost-calculator/"
+              >Learn how to edit or reset rates</a
+            >.
+          </p>
+          <p>
+            Provider pricing {
+              sources.map(([name, url], index) => (
+                <span>
+                  <span aria-hidden="true">{index ? " · " : " "}</span>
+                  <a class="underline" href={url}>
+                    {name}
+                  </a>
+                </span>
+              ))
+            }
+          </p>
+        </div>
+      </section>
     </div>
   </main>
 

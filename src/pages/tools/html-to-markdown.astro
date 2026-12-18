@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import HtmlToMarkdownApp from "../../components/html-to-markdown/HtmlToMarkdownApp";
 
-const pageTitle = "HTML to Markdown — LocalKit";
+const pageTitle =
+  "HTML to Markdown Converter – Tables, Links & Headings | LocalKit";
 const pageDescription =
-  "Convert HTML to clean Markdown with configurable options — strip styles, scripts, choose heading styles, and more. Supports GFM tables and task lists. 100% in your browser.";
+  "Paste HTML or open an HTML file to convert headings, links, tables and task lists to Markdown. Choose heading styles and remove scripts, styles or images.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -135,6 +137,33 @@ const jsonLd = {
       </div>
 
       <HtmlToMarkdownApp client:load />
+
+      <ToolGuide
+        example="Convert HTML headings and links"
+        tip="Keep tables in a GitHub README"
+        guide="HTML to Markdown"
+      >
+        <Fragment slot="example"
+          >With ATX headings selected, <code
+            class="break-words text-text-primary"
+            >&lt;h2&gt;Installation&lt;/h2&gt;</code
+          > becomes <code class="break-words text-text-primary"
+            >## Installation</code
+          >. A link such as <code class="break-words text-text-primary"
+            >&lt;a href="/guide"&gt;Read more&lt;/a&gt;</code
+          > becomes <code class="break-words text-text-primary"
+            >[Read more](/guide)</code
+          >. Check relative links if you plan to publish the Markdown in a
+          different folder.</Fragment
+        >
+        <Fragment slot="tip"
+          >Enable GFM Support for tables and task lists. If you only need the
+          article text, strip images, styles and scripts before copying the
+          result. Preview the Markdown to check column headings, list
+          indentation and code blocks.</Fragment
+        >
+        <a href="/tools/markdown-preview/">Preview the converted Markdown</a>
+      </ToolGuide>
     </div>
   </main>
 

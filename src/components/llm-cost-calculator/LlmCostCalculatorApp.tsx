@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Autocomplete, { type AutocompleteOption } from "../ui/Autocomplete";
 import Modal from "../ui/Modal";
 import {
+  DEFAULT_LLM_COST_PREFERENCES,
   DEFAULT_LLM_MODELS,
   calculateLlmUsageCost,
   createLlmModelId,
@@ -90,8 +91,8 @@ function hasDefaultOverride(preferences: LlmCostPreferences, modelId: string) {
 }
 
 export default function LlmCostCalculatorApp() {
-  const savedPreferences = useMemo(loadLlmCostPreferences, []);
-  const [preferences, setPreferences] = useState(savedPreferences);
+  const [preferences, setPreferences] = useState(DEFAULT_LLM_COST_PREFERENCES);
+  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
   const [pricingEditor, setPricingEditor] = useState<PricingEditorState | null>(
     null,
   );
@@ -126,8 +127,13 @@ export default function LlmCostCalculatorApp() {
   }));
 
   useEffect(() => {
-    saveLlmCostPreferences(preferences);
-  }, [preferences]);
+    setPreferences(loadLlmCostPreferences());
+    setPreferencesLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (preferencesLoaded) saveLlmCostPreferences(preferences);
+  }, [preferences, preferencesLoaded]);
 
   function updatePreferences(
     updater: (previous: LlmCostPreferences) => LlmCostPreferences,
@@ -270,7 +276,7 @@ export default function LlmCostCalculatorApp() {
           <div className="space-y-6 p-5 sm:p-6">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-teal">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 [[data-theme=dark]_&]:text-teal-300">
                   Cost estimate
                 </p>
                 <h2 className="mt-2 font-display text-xl font-semibold text-text-primary">
@@ -352,7 +358,7 @@ export default function LlmCostCalculatorApp() {
           <button
             type="button"
             onClick={openAddModel}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-accent-teal/30 bg-accent-teal/10 px-3 py-2 text-sm font-medium text-accent-teal transition-colors hover:bg-accent-teal/15"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-accent-teal/30 bg-accent-teal/10 px-3 py-2 text-sm font-medium text-teal-700 [[data-theme=dark]_&]:text-teal-300 transition-colors hover:bg-accent-teal/15"
           >
             <PlusIcon />
             Add model
@@ -484,7 +490,7 @@ function ModelPricingModal({
             <button
               type="button"
               onClick={onSave}
-              className="inline-flex items-center justify-center rounded-md border border-accent-teal/30 bg-accent-teal/10 px-4 py-2 text-sm font-medium text-accent-teal transition-colors hover:bg-accent-teal/15"
+              className="inline-flex items-center justify-center rounded-md border border-accent-teal/30 bg-accent-teal/10 px-4 py-2 text-sm font-medium text-teal-700 [[data-theme=dark]_&]:text-teal-300 transition-colors hover:bg-accent-teal/15"
             >
               {isEditing ? "Save pricing" : "Add model"}
             </button>
@@ -565,7 +571,7 @@ function ResultPanel({
           </div>
         </>
       ) : (
-        <p className="mt-3 rounded-md border border-accent-red/20 bg-accent-red/5 px-3 py-2 text-sm leading-relaxed text-accent-red">
+        <p className="mt-3 rounded-md border border-border-card bg-bg-card px-3 py-2 text-sm leading-relaxed text-text-secondary">
           {hasSelectedModel
             ? "Enter non-negative token counts to calculate the estimate."
             : "Select a model to calculate the estimate."}

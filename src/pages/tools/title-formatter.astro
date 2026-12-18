@@ -2,11 +2,13 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import TitleFormatterApp from "../../components/title-formatter/TitleFormatterApp";
 
-const pageTitle = "Title Formatter — LocalKit";
+const pageTitle =
+  "Title Formatter – Convert Title Case and Sentence Case | LocalKit";
 const pageDescription =
-  "Format titles and headings as title case, sentence case, uppercase, lowercase, first letter, alt case, or toggle case.";
+  "Convert headings to title case, sentence case, uppercase or lowercase. Compare capitalization styles and copy your formatted title.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -117,6 +119,26 @@ const jsonLd = {
       </div>
 
       <TitleFormatterApp client:load />
+
+      <ToolGuide
+        example="Title case or sentence case?"
+        tip="Capitalize every word"
+        guide="Title Formatter"
+      >
+        <Fragment slot="example"
+          >Try “a guide to working with local tools”. Title Case produces “A
+          Guide to Working with Local Tools”, keeping short connectors such as
+          “to” and “with” lowercase. Sentence case produces “A guide to working
+          with local tools”.</Fragment
+        >
+        <Fragment slot="tip"
+          >Choose First letter for “A Guide To Working With Local Tools”. This
+          works well for short labels where every word needs a capital. Check
+          names, acronyms and mixed-case brands before copying a heading into
+          your document.</Fragment
+        >
+        <a href="/tools/markdown-preview/">Preview headings in Markdown</a>
+      </ToolGuide>
     </div>
   </main>
 

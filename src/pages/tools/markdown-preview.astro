@@ -2,11 +2,12 @@
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
+import ToolGuide from "../../components/ToolGuide.astro";
 import MarkdownPreviewApp from "../../components/markdown-preview/MarkdownPreviewApp";
 
-const pageTitle = "Markdown Preview — LocalKit";
+const pageTitle = "Markdown Preview – Live Editor & HTML Export | LocalKit";
 const pageDescription =
-  "Write and preview Markdown in real-time with full GitHub Flavored Markdown support — tables, task lists, code blocks, and more. Export to HTML, 100% in your browser.";
+  "Preview GitHub Flavored Markdown as you type. Check tables, task lists and fenced code blocks, then copy the HTML or download a web page.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -133,6 +134,28 @@ const jsonLd = {
       </div>
 
       <MarkdownPreviewApp client:load />
+
+      <ToolGuide
+        example="Check a README before publishing"
+        tip="Why is my table showing as text?"
+        guide="Markdown Preview"
+      >
+        <Fragment slot="example"
+          >Paste your Markdown into the editor and compare it with the rendered
+          page. Try <code class="break-words text-text-primary"
+            >- [ ] Review changes</code
+          > on a new line, then replace the space inside the brackets with x to see
+          a checked task. Leave a blank line before a new list.</Fragment
+        >
+        <Fragment slot="tip"
+          >Add a separator row such as <code
+            class="break-words text-text-primary">| --- | --- |</code
+          > directly below a two-column header. Check that both rows have the same
+          number of columns. Once the table renders correctly, copy the HTML or download
+          the page.</Fragment
+        >
+        <a href="/tools/html-to-markdown/">Convert existing HTML to Markdown</a>
+      </ToolGuide>
     </div>
   </main>
 
