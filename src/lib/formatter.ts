@@ -442,9 +442,12 @@ let clangPromise: Promise<ClangFormat> | null = null;
 async function getClang(): Promise<ClangFormat> {
   if (!clangPromise) {
     clangPromise = (async () => {
+      if (import.meta.env.SSR) {
+        return import("@wasm-fmt/clang-format/node");
+      }
       const mod = await import("@wasm-fmt/clang-format/vite");
       await mod.default();
-      return mod as unknown as ClangFormat;
+      return mod;
     })();
   }
   return clangPromise;

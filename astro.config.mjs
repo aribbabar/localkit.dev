@@ -3,7 +3,6 @@ import { defineConfig } from "astro/config";
 
 import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
-import topLevelAwait from "vite-plugin-top-level-await";
 
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
@@ -51,7 +50,7 @@ export default defineConfig({
   trailingSlash: "always",
 
   vite: {
-    plugins: [mupdfBrowserNodeShim(), tailwindcss(), wasm(), topLevelAwait()],
+    plugins: [mupdfBrowserNodeShim(), tailwindcss(), wasm()],
     build: {
       chunkSizeWarningLimit: 1800,
     },

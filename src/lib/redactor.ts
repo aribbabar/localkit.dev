@@ -411,7 +411,7 @@ export async function redactPdf(
     const stext = page.toStructuredText("preserve-whitespace");
 
     for (const entity of entities) {
-      const quads = stext.search(entity.text);
+      const quads = stext.search(entity.text, "");
       if (!quads || quads.length === 0) continue;
 
       for (const quadGroup of quads) {
