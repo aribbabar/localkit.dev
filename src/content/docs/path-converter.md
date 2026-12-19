@@ -12,7 +12,9 @@ order: 10
 
 Paste a path into the input box. If it uses only one kind of slash, the converter picks the other kind for the output. For a list of paths, put each one on a separate line.
 
-Choose the direction you want, then copy the result. The output updates as you type.
+Choose **Forward slash** or **Backslash** to keep that direction while you edit. **Clear** empties both fields and restores automatic detection. **Swap** moves the output into the input and reverses the direction.
+
+The output updates as you type. Choose **Copy** or press **Ctrl + Enter** (**Cmd + Enter** on Mac) to copy the result.
 
 ### Examples
 

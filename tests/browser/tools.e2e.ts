@@ -687,3 +687,114 @@ test("info-redactor shows inline controls and applies black bars to Markdown", a
   await expect(button("Labels")).toHaveCount(0);
   await expect(button("Black bars")).toHaveCount(0);
 });
+
+test("path-converter respects a manual direction until the input is cleared", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await openTool(page, "path-converter");
+  const input = page.getByLabel("Input path"),
+    output = page.getByLabel("Output", { exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await input.fill("C:\\Sam Lee\\docs\\\n\\\\server\\team\\a.txt");
+  await expect(output).toHaveValue("C:/Sam Lee/docs/\n//server/team/a.txt");
+  await button("Backslash").click();
+  await input.press("End");
+  await input.press("x");
+  await expect(button("Backslash")).toHaveAttribute("aria-pressed", "true");
+  await expect(output).toHaveValue(
+    "C:\\Sam Lee\\docs\\\n\\\\server\\team\\a.txtx",
+  );
+  await button("Clear").click();
+  await expect(input).toBeFocused();
+  await expect(output).toHaveValue("");
+  await expect(button("Copy")).toBeDisabled();
+  await input.fill("C:\\a");
+  await expect(output).toHaveValue("C:/a");
+  await button("Swap").click();
+  await expect(input).toHaveValue("C:/a");
+  await expect(output).toHaveValue("C:\\a");
+  await input.fill("");
+  await input.fill("/Users/alex/project");
+  await expect(output).toHaveValue("\\Users\\alex\\project");
+  await button("Forward slash").click();
+  await input.fill("src/pages\\index.astro");
+  await expect(output).toHaveValue("src/pages/index.astro");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
+test("path-converter copies with either shortcut and resets feedback on changes", async ({
+  page,
+}) => {
+  await openTool(page, "path-converter");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    });
+  });
+  const input = page.getByLabel("Input path");
+  const copied = page.getByRole("button", { name: "Copied", exact: true });
+  await input.fill("C:\\home");
+  await input.press("Control+Enter");
+  await expect(copied).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", "C:/home");
+  await page.getByRole("button", { name: "Backslash" }).click();
+  await expect(copied).toHaveCount(0);
+  await input.press("Meta+Enter");
+  await expect(copied).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute("data-copied", "C:\\home");
+  await input.press("End");
+  await input.press("Enter");
+  await expect(input).toHaveValue("C:\\home\n");
+  await expect(copied).toHaveCount(0);
+});
+
+test("path-converter ignores stale writes and selects output if copying fails", async ({
+  page,
+}) => {
+  await openTool(page, "path-converter");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: () =>
+          new Promise<void>((resolve) =>
+            window.addEventListener("finish-copy", () => resolve(), {
+              once: true,
+            }),
+          ),
+      },
+    });
+  });
+  const input = page.getByLabel("Input path");
+  const copy = page.getByRole("button", { name: "Copy", exact: true });
+  await input.fill("/home/alex");
+  await copy.click();
+  await input.fill("/home/sam");
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("finish-copy"));
+    navigator.clipboard.writeText = async () => {
+      throw new DOMException("Clipboard blocked", "NotAllowedError");
+    };
+  });
+  await expect(copy).toBeVisible();
+  await copy.click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Copy the selected output manually",
+  );
+  const output = page.getByLabel("Output", { exact: true });
+  await expect(output).toBeFocused();
+  expect(
+    await output.evaluate((node: HTMLTextAreaElement) =>
+      node.value.slice(node.selectionStart, node.selectionEnd),
+    ),
+  ).toBe("\\home\\sam");
+  await input.fill("new");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});

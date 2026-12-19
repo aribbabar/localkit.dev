@@ -57,28 +57,33 @@ const jsonLd = {
 
     <div class={shared.container}>
       <!-- Header -->
-      <div class={shared.pageHeader}>
+      <div class={styles.toolHeading}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <ArrowsLeftRightIcon
-              aria-hidden="true"
-              className={shared.tealIcon}
-            />
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={shared.tealBadge}>
+              <ArrowsLeftRightIcon
+                aria-hidden="true"
+                className={shared.tealIcon}
+              />
+            </div>
+            <h1 class={shared.pageTitle}>Path Converter</h1>
           </div>
-          <h1 class={shared.pageTitle}>Path Converter</h1>
+
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your paths stay in this browser
+            </span>
+          </div>
         </div>
       </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>Your paths stay in this browser</span>
-      </div>
-
       <PathConverterApp client:load />
     </div>
   </main>

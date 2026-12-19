@@ -1,9 +1,11 @@
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import styles from "./PathConverterApp.module.css";
-import { useState, useCallback } from "react";
+import { useState, useRef, useEffect } from "react";
+import { isComposing } from "../../lib/keyboard";
 
 type SlashDirection = "forward" | "backward";
 
@@ -23,87 +25,149 @@ function detect(input: string): SlashDirection | null {
 export default function PathConverterApp() {
   const [input, setInput] = useState("");
   const [direction, setDirection] = useState<SlashDirection>("forward");
-  const [copied, setCopied] = useState(false);
-
+  const [manual, setManual] = useState(false);
+  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const outputRef = useRef<HTMLTextAreaElement>(null);
+  const copyRequest = useRef(0);
+  const timer = useRef<number | undefined>(undefined);
   const output = convert(input, direction);
-  const detected = detect(input);
 
-  const handleInput = useCallback((val: string) => {
-    setInput(val);
-    setCopied(false);
-    // Auto-detect and set the opposite direction
-    const det = detect(val);
-    if (det === "backward") setDirection("forward");
-    else if (det === "forward") setDirection("backward");
-  }, []);
+  useEffect(
+    () => () => {
+      copyRequest.current++;
+      window.clearTimeout(timer.current);
+    },
+    [],
+  );
 
-  const handleCopy = useCallback(() => {
-    navigator.clipboard.writeText(output).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  }, [output]);
+  function resetCopy() {
+    // A pending clipboard write can finish after the user changes the path.
+    copyRequest.current++;
+    window.clearTimeout(timer.current);
+    setStatus("idle");
+  }
 
-  const handleSwap = useCallback(() => {
-    setInput(output);
-    setDirection((d) => (d === "forward" ? "backward" : "forward"));
-    setCopied(false);
-  }, [output]);
+  function handleInput(value: string) {
+    resetCopy();
+    setInput(value);
+    if (!value) {
+      setManual(false);
+      setDirection("forward");
+    } else if (!manual) {
+      const detected = detect(value);
+      if (detected)
+        setDirection(detected === "forward" ? "backward" : "forward");
+    }
+  }
+
+  function chooseDirection(next: SlashDirection) {
+    resetCopy();
+    setManual(true);
+    setDirection(next);
+  }
+
+  async function handleCopy() {
+    if (!output) return;
+    resetCopy();
+    const request = copyRequest.current;
+    try {
+      await navigator.clipboard.writeText(output);
+      if (request !== copyRequest.current) return;
+      setStatus("copied");
+      timer.current = window.setTimeout(() => setStatus("idle"), 1500);
+    } catch {
+      if (request !== copyRequest.current) return;
+      outputRef.current?.focus();
+      outputRef.current?.select();
+      setStatus("failed");
+    }
+  }
 
   return (
-    <div className={shared.sections}>
-      {/* Direction toggle */}
-      <div className={shared.row}>
-        <span className={styles.label}>Convert to:</span>
-        <div className={shared.segments}>
+    <div
+      className={shared.sections}
+      onKeyDown={(event) => {
+        if (
+          output &&
+          event.key === "Enter" &&
+          (event.ctrlKey || event.metaKey) &&
+          !isComposing(event.nativeEvent)
+        ) {
+          event.preventDefault();
+          if (!event.repeat) void handleCopy();
+        }
+      }}
+    >
+      <div
+        className={shared.segments}
+        role="group"
+        aria-label="Output separator"
+      >
+        <button
+          type="button"
+          className={styles.option}
+          aria-pressed={direction === "forward"}
+          onClick={() => chooseDirection("forward")}
+        >
+          Forward slash <code aria-hidden="true">/</code>
+        </button>
+        <button
+          type="button"
+          className={styles.option}
+          aria-pressed={direction === "backward"}
+          onClick={() => chooseDirection("backward")}
+        >
+          Backslash <code aria-hidden="true">\</code>
+        </button>
+      </div>
+      <div>
+        <div className={shared.fieldHeader}>
+          <label htmlFor="path-input" className={shared.label}>
+            Input path
+          </label>
           <button
-            onClick={() => setDirection("forward")}
-            className={`${styles.option} ${
-              direction === "forward" ? styles.selected : styles.idle
-            }`}
+            type="button"
+            className={styles.secondary}
+            disabled={!input}
+            onClick={() => {
+              handleInput("");
+              inputRef.current?.focus();
+            }}
           >
-            Forward slash <code className={styles.example}>/</code>
-          </button>
-          <button
-            onClick={() => setDirection("backward")}
-            className={`${styles.option} ${
-              direction === "backward" ? styles.selected : styles.idle
-            }`}
-          >
-            Backslash <code className={styles.example}>\</code>
+            <XIcon aria-hidden="true" className={shared.actionIcon} />
+            Clear
           </button>
         </div>
-      </div>
-
-      {/* Input */}
-      <div>
-        <label className={shared.fieldLabel}>
-          Input path
-          {detected && (
-            <span className={styles.separator}>
-              (detected: {detected === "forward" ? "/" : "\\"} slashes)
-            </span>
-          )}
-        </label>
         <textarea
+          id="path-input"
+          ref={inputRef}
           value={input}
           onChange={(e) => handleInput(e.target.value)}
           placeholder="C:\Users\me\project\src\index.ts"
           rows={3}
-          className={styles.input}
+          className={styles.field}
           spellCheck={false}
+          autoCapitalize="off"
+          autoCorrect="off"
         />
       </div>
-
-      {/* Output */}
       <div>
         <div className={shared.fieldHeader}>
-          <label className={shared.label}>Output</label>
+          <label htmlFor="path-output" className={shared.label}>
+            Output
+          </label>
           <div className={shared.actions}>
             <button
-              onClick={handleSwap}
+              type="button"
+              onClick={() => {
+                setInput(output);
+                chooseDirection(
+                  direction === "forward" ? "backward" : "forward",
+                );
+              }}
               disabled={!input}
-              className={styles.convert}
+              className={styles.secondary}
               title="Swap input and output"
             >
               <ArrowsLeftRightIcon
@@ -113,31 +177,38 @@ export default function PathConverterApp() {
               Swap
             </button>
             <button
+              type="button"
               onClick={handleCopy}
               disabled={!output}
               className={styles.copy}
+              aria-keyshortcuts="Control+Enter Meta+Enter"
+              title="Copy (Ctrl + Enter or Cmd + Enter)"
             >
-              {copied ? (
-                <>
-                  <CheckIcon aria-hidden="true" className={shared.actionIcon} />
-                  Copied
-                </>
+              {status === "copied" ? (
+                <CheckIcon aria-hidden="true" className={shared.actionIcon} />
               ) : (
-                <>
-                  <CopyIcon aria-hidden="true" className={shared.actionIcon} />
-                  Copy
-                </>
+                <CopyIcon aria-hidden="true" className={shared.actionIcon} />
               )}
+              <span aria-live="polite">
+                {status === "copied" ? "Copied" : "Copy"}
+              </span>
             </button>
           </div>
         </div>
-        <div className={styles.output}>
-          {output || (
-            <span className={shared.faint}>
-              Converted path will appear here...
-            </span>
-          )}
-        </div>
+        <textarea
+          id="path-output"
+          ref={outputRef}
+          readOnly
+          value={output}
+          rows={3}
+          className={styles.field}
+          spellCheck={false}
+        />
+        {status === "failed" && (
+          <p role="alert" className={shared.caption}>
+            Couldn’t access the clipboard. Copy the selected output manually.
+          </p>
+        )}
       </div>
     </div>
   );
