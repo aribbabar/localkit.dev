@@ -1,7 +1,6 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -63,13 +62,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>QR Code Generator</h1>
         </div>
-      </div>
-
-      <div class={styles.compactPrivacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your QR content stays in this tab
-        </span>
       </div>
 
       <QrCodeGeneratorApp client:load />

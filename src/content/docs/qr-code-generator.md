@@ -4,7 +4,7 @@ description: "Style a QR code, add a logo and download a PNG, SVG, WebP or JPEG.
 tool: "qr-code-generator"
 accent: "teal"
 icon: "QrCode"
-lastUpdated: 2026-05-03
+lastUpdated: 2026-12-19
 order: 17
 ---
 
@@ -12,9 +12,9 @@ order: 17
 
 Enter a link or text and adjust the design. Scan the preview to check the result before you print or share it.
 
-- Adjust the dots, corners, colors, shape, size and margin. You can also change the error correction level.
-- Choose a local image or enter a logo URL. A remote logo requires a request to the image host.
-- Pick PNG, SVG, WebP or JPEG for the download.
+- In **Quick**, set the size, margin, error correction and shape. Changing the foreground color applies it to the dots and both parts of the corners.
+- In **Customize**, choose shapes and colors separately for dots, corner frames and centers. You can upload a logo or enter a logo URL and select the arrow to load it from the image host.
+- Choose PNG, SVG, WebP or JPEG beside the preview and select **Download**.
 
 Your browser remembers the style and export settings. Reset restores the sample content and default settings.
 

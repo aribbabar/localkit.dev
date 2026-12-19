@@ -39,7 +39,7 @@ CSS Modules handle component styles. The shared colors, spacing and typography l
 
 LocalKit processes your files in your browser. You don't need an account, and LocalKit doesn't use analytics or tracking cookies.
 
-Some settings survive a reload. For example, your browser can remember your theme and formatting preferences in local storage. The LLM Cost Calculator can also save comparisons in this browser.
+Some settings survive a reload. For example, your browser can remember your theme and formatting preferences in local storage.
 
 Local processing still involves some downloads. The Video Converter fetches FFmpeg, and the optional detection model in Info Redactor downloads the first time you use it. If you choose to load a remote image, your browser contacts the site that hosts it.
 

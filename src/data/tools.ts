@@ -88,18 +88,6 @@ const catalog: Tool[] = [
       "Convert hourly and annual pay, compare two compensation scenarios, and save your schedule assumptions locally.",
   },
   {
-    title: "LLM Cost Calculator",
-    description:
-      "Estimate LLM token spend, edit model pricing, and save custom models locally.",
-    icon: "Calculator",
-    accentColor: "teal",
-    category: "tool",
-    slug: "llm-cost-calculator",
-    socialDescription:
-      "Compare API prices and estimate costs from input and output tokens.",
-    socialCategory: "Developer",
-  },
-  {
     title: "QR Code Generator",
     description:
       "Create styled QR codes with colors, logos, saved preferences, and browser-only downloads.",

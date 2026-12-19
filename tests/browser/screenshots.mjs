@@ -114,16 +114,6 @@ try {
     await visit("/");
     await page.locator('button[data-category="image"]').click();
     await capture("image-filter");
-    await visit("/tools/llm-cost-calculator/");
-    await page.getByRole("combobox").focus();
-    await capture("model-list", false);
-    await page.keyboard.press("Escape");
-    await page
-      .getByRole("button", { name: "Add model", exact: true })
-      .first()
-      .click();
-    await page.getByRole("dialog").waitFor();
-    await capture("model-dialog", false);
     await visit("/tools/image-converter/");
     await page
       .locator("input[type=file]")
