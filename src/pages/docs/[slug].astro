@@ -27,7 +27,7 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content, headings } = await render(entry);
 
-const pageTitle = `${entry.data.title} — LocalKit Docs`;
+const pageTitle = `${entry.data.title} | LocalKit Docs`;
 const pageDescription = entry.data.description;
 const pageUrl = `https://localkit.dev/docs/${entry.id}/`;
 

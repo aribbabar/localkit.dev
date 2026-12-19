@@ -1,6 +1,6 @@
 ---
 title: "Markdown Preview"
-description: "How the Markdown Preview tool works — real-time rendering with full GFM support."
+description: "Preview Markdown as you type and export the rendered HTML."
 tool: "markdown-preview"
 accent: "cyan"
 icon: "BookOpen"
@@ -8,30 +8,17 @@ lastUpdated: 2026-12-18
 order: 6
 ---
 
-## What It Does
+## Getting started
 
-The Markdown Preview tool provides a real-time side-by-side editor and renderer for Markdown. Write or paste Markdown on the left, see the rendered HTML on the right — updated live as you type. Full GitHub Flavored Markdown (GFM) support is included.
+Type or paste Markdown in the editor. The preview beside it updates as you type.
 
-### Key Features
+Try a table, a task list or a fenced code block to check how GitHub Flavored Markdown (GFM) renders. External images stay blocked until you choose to load them. You can copy the rendered HTML or download an HTML file.
 
-- **Live preview** — Rendered output updates as you type
-- **GFM support** — Tables, task lists, strikethrough, autolinks, and fenced code blocks
-- **Split view** — Side-by-side editor and preview panes
-- **Private preview** — External images stay blocked until you choose to load them
-- **Export options** — Copy rendered HTML or download as an HTML file
+## How it works
 
-## Architecture
+On the first edit, [Marked](https://marked.js.org/) converts your text to HTML. The parser builds a tree without fetching images or other resources. An allowlist removes active content. The preview, copied HTML and downloaded file all use the same sanitized result.
 
-The tool uses [marked](https://marked.js.org/), a fast Markdown parser and compiler. No WASM is required — pure JavaScript handles all rendering.
-
-### Processing Pipeline
-
-1. **Input** — User types or pastes Markdown in the editor pane.
-2. **Parsing** — The first edit loads the renderer. Marked converts the text to HTML, which is parsed into a JavaScript tree without loading resources.
-3. **Sanitization** — A restricted HTML allowlist keeps formatting and removes active content.
-4. **Rendering** — The preview, clipboard HTML and downloaded HTML use sanitized output.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/markdown-preview.astro   → Page with SEO
@@ -41,15 +28,14 @@ src/lib/render-markdown.ts              → parsing and sanitization
 src/lib/markdown.ts                     → sample, text statistics and HTML export
 ```
 
-## Privacy & Security
+## Privacy
 
 Markdown is processed in your browser. External images appear as placeholders. If you enable HTTPS images, the browser contacts those image hosts, which can see your IP address and the requested URLs. Editing the document resets that permission. Copied and downloaded HTML retain placeholders. Embedded PNG, JPEG, GIF, WebP and AVIF data images can display locally.
 
 Copy MD and the .md download preserve your original text, including any raw HTML.
 
-## Technical Details
+## Technical details
 
-- **No WASM required** — Pure JavaScript rendering
 - **Parser**: marked (~35KB gzipped) with GFM extension
 - **Supported syntax**: CommonMark + GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks)
 - **Rendering**: Live updates as you type
@@ -63,7 +49,7 @@ The tool supports CommonMark with GitHub Flavored Markdown (GFM) extensions. Thi
 
 ### Can I use this for README files?
 
-Yes — you can check headings, tables, lists and code blocks before committing. Relative image paths appear as placeholders.
+Yes. Check headings, tables, lists and code blocks before committing. Relative image paths appear as placeholders.
 
 ### Does it support LaTeX/math?
 

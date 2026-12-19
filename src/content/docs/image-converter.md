@@ -1,6 +1,6 @@
 ---
 title: "Image Converter"
-description: "How the Image Converter works — batch convert images between formats using ImageMagick WASM."
+description: "Convert and resize a batch of images, then save the results individually or as a ZIP."
 tool: "image-converter"
 accent: "purple"
 icon: "Image"
@@ -8,32 +8,22 @@ lastUpdated: 2026-03-12
 order: 1
 ---
 
-## What It Does
+## Getting started
 
-The Image Converter lets you batch convert images between formats — PNG, JPG, GIF, BMP, TIFF, ICO, PSD, and more. Drop multiple files at once, pick a target format, and download all converted images individually or as a ZIP.
+Drop your images into the converter and choose an output format. You can save individual files or download the whole batch as a ZIP.
 
-### Key Features
+- Check the format menu after adding files. Options depend on the browser build of ImageMagick and can include PNG, JPG, GIF, BMP, TIFF, ICO, TGA, PSD, PPM, PGM, HDR, PCX, HEIC and HEIF.
+- Set a size such as `800x600` or `50%`. For lossy output, you can also adjust the quality.
+- Select **Strip metadata** to remove details such as EXIF tags.
+- Compare the original and converted sizes for each file before downloading.
 
-- **Batch processing** — Convert dozens of images at once
-- **14 formats** — PNG, JPG, GIF, BMP, TIFF, ICO, TGA, PSD, PPM, PGM, HDR, PCX, HEIC, HEIF
-- **Quality control** — Adjust output quality for lossy formats (JPG, PSD, HEIC, HEIF)
+## How it works
 
-- **Size comparison** — After conversion, see original vs output size with percentage change for each file
-- **Resize** — Optionally resize images during conversion (e.g. `800x600` or `50%`)
-- **Strip metadata** — Remove EXIF and other metadata for privacy
-- **ZIP download** — Download all converted files in a single archive
+The converter is powered by [ImageMagick](https://imagemagick.org/), compiled to WebAssembly via [@imagemagick/magick-wasm](https://github.com/dlemstra/magick-wasm).
 
-## Architecture
+A browser worker checks the available output formats and converts one image at a time. You can cancel a batch and start again.
 
-The converter is powered by [ImageMagick](https://imagemagick.org/), compiled to WebAssembly via [@imagemagick/magick-wasm](https://github.com/nicolo-ribaudo/magick-wasm).
-
-### Processing Pipeline
-
-1. **Select files** — Adding images starts a browser worker and loads ImageMagick (about 16 MB) to check the available output formats.
-2. **Convert** — The worker reads and converts one image at a time. You can cancel a batch and start again.
-3. **Download** — Save individual results or download a ZIP. Each result shows the original and output sizes.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/image-converter.astro   → Page with SEO
@@ -44,13 +34,13 @@ src/workers/image.worker.ts            → Background conversion
 src/lib/imagemagick.ts                  → WASM singleton, conversion, getImageInfo, estimateOutputSize
 ```
 
-The `imagemagick.ts` library exposes a singleton loader — the WASM binary is fetched and compiled once, then reused for all subsequent operations within the session.
+The loader in `imagemagick.ts` reuses the compiled WASM module for later conversions in the same session.
 
-## Privacy & Security
+## Privacy
 
-All image processing happens entirely in your browser. Your images are never uploaded to any server. Files are read into memory, processed by ImageMagick WASM, and the results are generated as downloadable Blob URLs. No data leaves your device.
+ImageMagick processes the files in your browser. The download links point to temporary copies in memory.
 
-## Technical Details
+## Technical details
 
 - **WASM module size**: ~16 MB (loaded on demand, cached by browser)
 - **Supported input formats**: PNG, JPG, GIF, BMP, TIFF, ICO, PSD, TGA, HEIC, HEIF, XCF, and more
@@ -66,7 +56,7 @@ There's no hard limit, but very large images (50MB+) may cause the browser to ru
 
 ### Does conversion preserve EXIF metadata?
 
-By default, metadata is preserved. Enable the **Strip metadata** checkbox to remove EXIF, color profiles, and all embedded metadata. If you need to inspect metadata, use the [Image Metadata](/tools/image-metadata/) tool.
+Check **Strip metadata** before converting. Turn it on to remove EXIF tags and color profiles. If you leave it off, the output format determines which fields can carry over. You can check the result with [Image Metadata](/tools/image-metadata/).
 
 ### What's the difference between lossy and lossless formats?
 

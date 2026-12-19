@@ -180,8 +180,7 @@ export const GET: APIRoute = async ({ props }) => {
                       color: "#52525b",
                       fontWeight: 600,
                     },
-                    children:
-                      "localkit.dev — Private, local, open-source tools",
+                    children: "localkit.dev | Open-source browser tools",
                   },
                 },
                 {

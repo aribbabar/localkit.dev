@@ -1,6 +1,6 @@
 ---
 title: "QR Code Generator"
-description: "How the QR Code Generator works — create styled QR codes with saved local preferences and browser-only downloads."
+description: "Style a QR code, add a logo and download a PNG, SVG, WebP or JPEG."
 tool: "qr-code-generator"
 accent: "teal"
 icon: "QrCode"
@@ -8,32 +8,21 @@ lastUpdated: 2026-05-03
 order: 17
 ---
 
-## What It Does
+## Getting started
 
-The QR Code Generator creates downloadable QR codes for URLs, text, contact details, or any other short payload supported by QR encoding.
+Enter a link or text and adjust the design. Scan the preview to check the result before you print or share it.
 
-### Key Features
+- Adjust the dots, corners, colors, shape, size and margin. You can also change the error correction level.
+- Choose a local image or enter a logo URL. A remote logo requires a request to the image host.
+- Pick PNG, SVG, WebP or JPEG for the download.
 
-- **Live preview** — Updates the QR code as the content or style changes
-- **Style controls** — Customize dot style, finder corners, colors, size, margin, shape, and error correction
-- **Logo support** — Add a remote logo URL or upload a local image for the current session
-- **Multiple exports** — Download PNG, SVG, WebP, or JPEG files
-- **Saved preferences** — Remembers styling and export preferences in local storage
-- **Reset defaults** — Restores the recommended LocalKit defaults in one click
+Your browser remembers the style and export settings. Reset restores the sample content and default settings.
 
-## Architecture
+## How it works
 
-The tool uses `qr-code-styling` inside a React island. The library is loaded dynamically in the browser so the static Astro page does not execute QR rendering code during server-side rendering.
+The tool checks your saved style preferences and uses `qr-code-styling` to draw an SVG preview. When you download the code, the library exports it in the format you selected.
 
-### Processing Pipeline
-
-1. **Input** — User enters QR content in the browser.
-2. **Preferences** — Styling options are loaded from local storage and sanitized.
-3. **Rendering** — `qr-code-styling` renders an SVG preview into the page.
-4. **Export** — The library downloads the selected output format directly from the browser.
-5. **Reset** — Defaults restore the content sample, styling, logo settings, and export type.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/qr-code-generator.astro          -> Page with SEO metadata
@@ -43,11 +32,11 @@ src/components/qr-code-generator/
 tests/qr-code-generator-preferences.test.ts      -> Preference behavior tests
 ```
 
-## Privacy & Security
+## Privacy
 
-QR rendering happens locally in the browser. QR content is not uploaded and is not saved to local storage. The only persisted data is the styling and export preference object. Uploaded logo files are held as temporary browser object URLs for the current session.
+The QR content stays in your browser and is left out of saved preferences. The browser can remember a remote logo URL along with your style and export settings. Local logo files last only for the current session.
 
-## Technical Details
+## Technical details
 
 - **Dependency**: `qr-code-styling`
 - **Persistence**: `localStorage`

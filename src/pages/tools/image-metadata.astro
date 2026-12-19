@@ -27,7 +27,7 @@ const jsonLd = {
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   featureList: [
     "View EXIF, IPTC, XMP, and GPS metadata",
-    "Edit metadata fields like author, copyright, and description",
+    "Preview changes to author, copyright and description fields",
     "Strip all metadata for privacy",
     "Batch process multiple images",
     "Export metadata as JSON",
@@ -75,8 +75,8 @@ const jsonLd = {
           <div>
             <h1 class={shared.pageTitle}>Image Metadata Viewer & Remover</h1>
             <p class={shared.helper}>
-              View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from your
-              images
+              Inspect EXIF, GPS, IPTC and XMP fields or save a copy without
+              metadata
             </p>
           </div>
         </div>
@@ -86,7 +86,7 @@ const jsonLd = {
       <div class={shared.privacyBadge}>
         <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
         <span class={shared.description}>
-          100% client-side — your images never leave your device
+          Your images never leave your device
         </span>
       </div>
 

@@ -131,7 +131,7 @@ const catalog: Tool[] = [
   {
     title: "Code Formatter",
     description:
-      "Format and beautify 25+ languages — JS, TS, HTML, CSS, C/C++, Java, C#, and more.",
+      "Format JavaScript, TypeScript, HTML, CSS, C++, Java, C# and more.",
     icon: "Code",
     accentColor: "teal",
     category: "tool",
@@ -140,7 +140,7 @@ const catalog: Tool[] = [
   {
     title: "Image Metadata",
     description:
-      "View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from images.",
+      "Check photos for GPS coordinates and remove metadata before sharing.",
     icon: "FileMagnifyingGlass",
     accentColor: "purple",
     category: "image",

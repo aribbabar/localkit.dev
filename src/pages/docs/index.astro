@@ -16,7 +16,7 @@ if (!entry) throw new Error("Missing docs/index.md");
 
 const { Content, headings } = await render(entry);
 
-const pageTitle = `${entry.data.title} — LocalKit Docs`;
+const pageTitle = `${entry.data.title} | LocalKit Docs`;
 const pageDescription = entry.data.description;
 
 const jsonLd = {

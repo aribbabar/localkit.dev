@@ -2,7 +2,6 @@
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 import styles from "./Footer.module.css";
 import shared from "./ui/Shared.module.css";
-// Footer — site footer with links and branding
 const currentYear = new Date().getFullYear();
 
 const ghRepo = "https://github.com/aribbabar/localkit.dev";
@@ -29,7 +28,7 @@ const footerSections = [
 <footer class={styles.footer}>
   <div class={styles.container}>
     <div class={styles.columns}>
-      <!-- Left — brand -->
+      <!-- Brand -->
       <div class={styles.intro}>
         <a href="/" class={styles.brand}>
           <img src="/favicon.svg" alt="LocalKit logo" class={styles.logo} />
@@ -40,7 +39,7 @@ const footerSections = [
         </p>
       </div>
 
-      <!-- Right — link columns -->
+      <!-- Link columns -->
       <div class={styles.navigation}>
         {footerSections.map((section) => (
           <div>

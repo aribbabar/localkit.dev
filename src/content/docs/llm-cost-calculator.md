@@ -1,6 +1,6 @@
 ---
 title: "LLM Cost Calculator"
-description: "Estimate token usage cost for LLM requests and manage model pricing locally."
+description: "Compare the cost of model requests using token counts and prices you can edit."
 tool: "llm-cost-calculator"
 icon: "Calculator"
 accent: "teal"
@@ -10,7 +10,7 @@ order: 16
 
 ## What it does
 
-The LLM Cost Calculator estimates usage cost from a selected model, input tokens, and output tokens. Compare [default API prices](/tools/llm-cost-calculator/#pricing) in USD per million tokens. Use the prompt length of each request to choose a pricing tier. If requests span multiple tiers, calculate each group separately and add the totals.
+Choose a model and enter the input and output token counts for a request. The [price table](/tools/llm-cost-calculator/#pricing) lists USD per million tokens. If your requests fall into different pricing tiers, group them by prompt length and add the estimates.
 
 ## Model pricing
 

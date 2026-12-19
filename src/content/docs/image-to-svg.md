@@ -1,6 +1,6 @@
 ---
 title: "Image to SVG"
-description: "How the Image to SVG tool works: convert raster images into SVGs with Potrace, locally in your browser."
+description: "Trace a raster image with Potrace to create an SVG in your browser."
 tool: "image-to-svg"
 accent: "purple"
 icon: "Sparkle"
@@ -8,44 +8,24 @@ lastUpdated: 2026-04-18
 order: 3
 ---
 
-## What It Does
+## Getting started
 
-The Image to SVG tool converts raster images into SVG vector graphics. You can drop in PNG, JPG, GIF, BMP, WebP, or TIFF files, tune the tracing settings, preview the result, and download each SVG on its own or as a ZIP.
+Start with a PNG, JPG, GIF, BMP, WebP or TIFF file. Logos and illustrations with clear edges usually trace well. A photo can produce thousands of small paths and a much larger file.
 
-This tool works especially well for icons, logos, stickers, and illustrations with clear shapes. It can handle photos too, but those usually produce larger and more complex SVG output.
+Choose a preset for a logo, illustration or photo. Adjust noise filtering, corner smoothness and curve optimization while comparing the preview with the original. For a black and white result, turn off color extraction.
 
-### Key Features
+Use the light, dark or checkerboard background to check the edges. The side-by-side view makes it easier to spot details that disappeared during tracing.
 
-- **Batch conversion**: Convert multiple images in one run
-- **Built-in presets**: Start from tuned Potrace profiles for logos, illustrations, and photos
-- **Potrace controls**: Adjust noise filtering, corner smoothness, curve optimization, and tracing behavior
-- **Color extraction**: Keep color regions in the SVG, or turn it off for black and white output
-- **Live preview**: The selected image retraces automatically as you adjust settings
-- **Preview modes**: Switch between SVG, original image, or a side by side comparison
-- **Background modes**: Preview against light, dark, or checkerboard backgrounds
-- **Download cleanup**: Final SVG downloads are run through `svgtidy` automatically
-- **ZIP download**: Download all successful conversions in one archive
+## How it works
 
-## Architecture
+Your browser loads Potrace through `esm-potrace-wasm` when you start tracing.
 
-The tool uses **Potrace**, compiled to WebAssembly through `esm-potrace-wasm`.
+1. The browser decodes each file with `createImageBitmap()` and draws it on a canvas to read its pixels.
+2. Large images are scaled down to fit within 1024 pixels on the longest side. A smaller preview lets you try settings without retracing the full image each time.
+3. Potrace turns the bitmap into paths. The browser previews the SVG using a Blob.
+4. When you save, `svgtidy` removes redundant markup. Download one SVG or save multiple results in a ZIP built with `jszip`.
 
-The Potrace module loads lazily when you actually start a conversion, which keeps the initial page load lighter.
-
-Before tracing starts, each image is decoded in the browser and drawn into a canvas. For larger inputs, the tool scales the image down before sending it into Potrace. This keeps memory usage under control and avoids pushing the WASM runtime past its heap limits. Live preview uses a smaller source image than the final conversion so slider changes stay responsive.
-
-### Processing Pipeline
-
-1. **File input**: The user drops images into the tool or selects them through the file picker.
-2. **Client-side decode**: Each file is decoded with `createImageBitmap()` and drawn into a canvas so the tool can extract `ImageData`.
-3. **Safety downscaling**: If the image is very large, it is resized to fit within a 1024px maximum dimension before tracing.
-4. **Live preview**: While you tune settings, the selected image is retraced from a reduced preview bitmap so changes show up quickly.
-5. **Vectorization**: Potrace traces the bitmap into SVG paths using the selected settings.
-6. **Preview generation**: The SVG string is wrapped as a Blob so the browser can preview it instantly.
-7. **Download cleanup**: When you save a result, the SVG is passed through `svgtidy` to remove redundant markup before download.
-8. **Download**: Successful outputs are downloaded one by one, or packed into a ZIP with `jszip` when multiple files finish successfully.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/image-to-svg.astro      → Page with SEO
@@ -59,11 +39,11 @@ src/lib/svg-optimizer.ts                → Shared svgtidy download cleanup
 
 The `image-to-svg.ts` library exposes the Potrace loader and the batch conversion pipeline. The WASM module is initialized once per session and then reused for later conversions. Final downloads are post-processed by the shared `svg-optimizer.ts` helper so exported SVG markup is cleaner than the raw Potrace output.
 
-## Privacy & Security
+## Privacy
 
-All processing happens locally in your browser. Your images are never uploaded to a server. Files are read from disk with the File API, traced in memory, and returned as Blob downloads. Nothing leaves your device.
+Your browser reads the images from disk and traces them in memory. The files stay on your device.
 
-## Technical Details
+## Technical details
 
 - **Tracing engine**: Potrace via WebAssembly
 - **Download post-processing**: svgtidy via WebAssembly

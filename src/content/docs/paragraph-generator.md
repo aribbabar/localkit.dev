@@ -1,6 +1,6 @@
 ---
 title: "Paragraph Generator"
-description: "How the Paragraph Generator creates lorem ipsum and realistic fake paragraphs locally."
+description: "Generate sample paragraphs with lorem ipsum or realistic placeholder text."
 tool: "paragraph-generator"
 accent: "cyan"
 icon: "Paragraph"
@@ -8,32 +8,21 @@ lastUpdated: 2026-04-24
 order: 11
 ---
 
-## What It Does
+## Getting started
 
-The Paragraph Generator creates placeholder copy for layouts, mockups, and test content. It supports classic lorem ipsum and readable fake paragraphs powered by the maintained `@faker-js/faker` package.
+Choose lorem ipsum for layout tests or generate sample sentences to see how a draft might read.
 
-### Key Features
+Set the number of paragraphs and sentences, then choose headings and separators. The realistic text option offers business, product, technical and everyday writing styles.
 
-- **Two source modes** — Generate classic lorem ipsum or realistic fake paragraphs
-- **Configurable output** — Set paragraph count, sentence count, headings, and separators
-- **Tone presets** — Use business, product, technical, or everyday paragraph styles
-- **Repeatable seed** — Recreate the same generated copy when needed
-- **Saved preferences** — Settings are stored in local storage and restored next time
-- **Copy or download** — Copy text to the clipboard or save it as a `.txt` file
+To reproduce the same passage, reuse the seed and settings. You can edit the result, copy it or save it as a `.txt` file. Your browser remembers the settings.
 
-## Architecture
+## How it works
 
-The tool is a lightweight React island with a small preference helper. Lorem ipsum generation uses a local word list, while realistic paragraph generation uses `@faker-js/faker`, the community-maintained fork of the original Faker package.
+Lorem ipsum comes from a local word list. The realistic option loads `@faker-js/faker` to generate sample sentences.
 
-### Processing Pipeline
+The generator checks your saved settings when you open the page. It applies the counts, tone, headings, separator and optional seed, then shows the result with word and character counts. Changes to the settings go into local storage.
 
-1. **Load preferences** — Configuration is read from local storage and sanitized.
-2. **Choose source** — The app selects lorem ipsum generation or faker-backed realistic text.
-3. **Generate paragraphs** — Paragraph count, sentence count, headings, tone, separator, and optional seed are applied.
-4. **Display output** — Generated text is shown in an editable text area with word and character counts.
-5. **Persist settings** — Configuration changes are saved back to local storage.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/paragraph-generator.astro        → Page with SEO
@@ -46,7 +35,7 @@ src/components/paragraph-generator/
 
 Everything runs in the browser. Generated paragraphs are never uploaded, and only the tool settings are stored in local storage. The generated text itself is kept in memory unless you copy or download it.
 
-## Technical Details
+## Technical details
 
 - **Generator package**: `@faker-js/faker`
 - **Persistence**: `localStorage`

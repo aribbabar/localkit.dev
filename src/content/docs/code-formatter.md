@@ -1,6 +1,6 @@
 ---
 title: "Code Formatter"
-description: "How the Code Formatter works — format 25+ languages with Prettier and Clang-format WASM."
+description: "Format code with Prettier or Clang-format and export a highlighted snippet as a PNG."
 tool: "code-formatter"
 accent: "teal"
 icon: "Code"
@@ -8,37 +8,20 @@ lastUpdated: 2026-03-10
 order: 9
 ---
 
-## What It Does
+## Getting started
 
-The Code Formatter beautifies and formats code in 25+ languages. Paste messy code, select the language, and get clean, consistently formatted output. It also provides syntax highlighting and the ability to export formatted code as images.
+Choose the language and paste your code. You can copy the formatted result or save a highlighted snippet as a PNG.
 
-### Key Features
+Adjust the tab size, line width and quote style where the selected formatter supports them. Choose a Shiki theme to change how the code looks in the preview and exported image.
 
-- **25+ languages** — JavaScript, TypeScript, HTML, CSS, JSON, C, C++, Java, C#, Python, Go, Rust, and more
-- **Dual formatting engines** — Prettier for web languages, Clang-format for C-family languages
-- **Syntax highlighting** — Color-coded output using Shiki
-- **Image export** — Download a screenshot of your formatted code
-- **Configurable options** — Tab size, print width, quote style, and more
+## How it works
 
-## Architecture
+- [Prettier](https://prettier.io/) formats JavaScript, TypeScript, HTML, CSS, JSON, Markdown, YAML, GraphQL and other web formats.
+- [Clang-format](https://clang.llvm.org/docs/ClangFormat.html) runs in WebAssembly and formats C, C++, Java, C# and Objective-C.
 
-The formatter uses two engines depending on the language:
+Your language choice determines which formatter loads. [Shiki](https://shiki.style/) highlights the result, and the preview adds line numbers.
 
-- **[Prettier](https://prettier.io/)** — For JavaScript, TypeScript, HTML, CSS, JSON, Markdown, YAML, GraphQL, and other web languages
-- **[Clang-format](https://clang.llvm.org/docs/ClangFormat.html)** (compiled to WASM) — For C, C++, Java, C#, Objective-C, and other C-family languages
-
-Syntax highlighting is powered by [Shiki](https://shiki.style/), the same engine used by VS Code.
-
-### Processing Pipeline
-
-1. **Input** — User pastes code and selects a language.
-2. **Engine selection** — Based on the language, either Prettier or Clang-format WASM is loaded.
-3. **Formatting** — The code is passed through the selected formatter with the configured options.
-4. **Highlighting** — The formatted output is syntax-highlighted by Shiki.
-5. **Display** — The highlighted code is rendered with line numbers.
-6. **Export** — Optionally, the rendered code can be captured as a PNG using html-to-image.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/code-formatter.astro   → Page with SEO
@@ -50,11 +33,11 @@ src/lib/formatter-highlighter.ts      → Shiki grammar and theme loaders
 
 The `formatCode` function loads the selected engine on first use. Prettier loads plugins for the selected language and detects embedded code such as TypeScript in Vue or fenced code in Markdown. Shiki loads the selected grammar, its dependencies and the current theme. The browser reuses these modules on subsequent runs.
 
-## Privacy & Security
+## Privacy
 
-All formatting happens locally in your browser. Your code is never sent to any server. Both Prettier (JavaScript) and Clang-format (WASM) run entirely client-side.
+Prettier and Clang-format run in your browser. Your code stays on your device.
 
-## Technical Details
+## Technical details
 
 - **Prettier**: JavaScript modules loaded on demand for 15+ languages
 - **Clang-format WASM**: ~3MB (loaded on demand for C-family languages)
@@ -66,16 +49,16 @@ All formatting happens locally in your browser. Your code is never sent to any s
 
 ### Why are there two formatting engines?
 
-Prettier is the gold standard for web languages but doesn't support C-family languages. Clang-format is the standard formatter for C/C++/Java/C#. Using both gives you the best formatter for each language.
+Prettier handles web languages such as HTML and CSS. Clang-format covers languages that Prettier does not format, including C and C++.
 
 ### Can I customize the formatting style?
 
-Yes — you can adjust tab size, print width, quote style (single vs. double), and other options. These map to Prettier and Clang-format configuration options under the hood.
+Yes. You can change the tab size, print width and quote style. The available settings depend on the formatter.
 
 ### Does it auto-detect the language?
 
-Not currently — you need to select the language from the dropdown. Auto-detection based on syntax patterns is planned for a future update.
+Choose the language from the dropdown before formatting. Automatic detection is planned for a future update.
 
 ### How does the image export work?
 
-The formatted, syntax-highlighted code is captured as a PNG screenshot using the html-to-image library. This renders the DOM element to a canvas and exports it as an image — useful for sharing code snippets on social media or in presentations.
+The html-to-image library draws the highlighted snippet on a canvas and saves it as a PNG.

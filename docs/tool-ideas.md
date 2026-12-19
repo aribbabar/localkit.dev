@@ -8,7 +8,7 @@ Research notes from December 2026. The checklists group ideas by suggested devel
 2. **Image to Text** brings scanned documents and screenshots into the existing Info Redactor workflow.
 3. **CSV Diff** expands LocalKit into spreadsheet work where people may be reluctant to upload company data.
 
-## Phase 1 — Build on existing tools
+## Phase 1. Build on existing tools
 
 - [ ] **Image Size Compressor** (`/tools/image-compressor`, low effort). Accept a maximum size in KB and optional pixel dimensions. Find the highest quality that fits, verify the result and support batches. See [application photo upload problems](https://www.reddit.com/r/JEENEETards/comments/17uec4f) and [a form with minimum and maximum sizes](https://udhdonline.bihar.gov.in/user/register).
 - [ ] **QR Code Scanner** (`/tools/qr-code-scanner`, low effort). Decode pasted screenshots, uploaded images or camera input. Preview links, Wi-Fi details and contacts before taking action. See [scanning from a gallery](https://www.reddit.com/r/AndroidQuestions/comments/1rcm7cq/how_to_scan_qr_code_from_image_in_gallery/) and [reading a code on the same phone](https://www.reddit.com/r/NoStupidQuestions/comments/1b9t42v).
@@ -17,7 +17,7 @@ Research notes from December 2026. The checklists group ideas by suggested devel
 - [ ] **Text Diff**. Highlight changes in documents, configuration files and code.
 - [ ] **Video Size Compressor** (`/tools/video-compressor`, medium effort). Use FFmpeg to calculate bitrate from a target size, adjust resolution or audio and verify the output. Warn when quality or memory limits make the target impractical. See [fitting a clip under 10 MB](https://www.reddit.com/r/discordapp/comments/1haujp2/plz_help_me_find_a_good_video_compressor/) and [a DIY FFmpeg workflow](https://www.reddit.com/r/discordapp/comments/1l9q4wq).
 
-## Phase 2 — Work with sensitive files locally
+## Phase 2. Work with sensitive files locally
 
 - [ ] **Image to Text / OCR** (`/tools/image-to-text`, medium effort). Extract text from pasted screenshots, selected regions, photos and rendered PDF pages. Evaluate Tesseract.js and offer copy, download and handoff to Info Redactor. See [free OCR requests](https://www.reddit.com/r/software/comments/1ws85h6/looking_for_the_best_free_ocr_tool/) and [local OCR for photographed pages](https://www.reddit.com/r/software/comments/1yc9582/looking_for_local_opensource_ocr_software_for/).
 - [ ] **PDF Redactor** (`/tools/pdf-redactor`, high effort). Combine manual selections with suggested matches for review. Before release, test exported copies for recoverable text, embedded content and metadata. See [why covering text can fail](https://www.reddit.com/r/Acrobat/comments/1srjqa4/free_pdf_editor_that_actually_redacts_text_free/) and [sharing sensitive documents by email](https://www.reddit.com/r/ITSupport/comments/1x8srzw/what_program_to_blur_out_sensitive_information_in/).
@@ -25,7 +25,7 @@ Research notes from December 2026. The checklists group ideas by suggested devel
 - [ ] **Screenshot Redactor** (medium effort). Use OCR to suggest sensitive regions, let users adjust selections and export an image with those pixels removed.
 - [ ] **CSV Cleaner**. Remove duplicates, trim whitespace, normalize dates and flag malformed rows.
 
-## Phase 3 — Local AI and document processing
+## Phase 3. Local AI and document processing
 
 Evaluate model download size, memory use and device compatibility before committing to these features.
 

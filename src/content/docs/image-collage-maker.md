@@ -1,6 +1,6 @@
 ---
 title: "Image Collage Maker"
-description: "How the Image Collage Maker creates browser-only photo collages from multiple image aspect ratios."
+description: "Arrange photos of different sizes into a collage and adjust the layout before saving."
 tool: "image-collage-maker"
 accent: "purple"
 icon: "SquaresFour"
@@ -10,7 +10,7 @@ order: 2
 
 ## What It Does
 
-Image Collage Maker combines multiple local images into one exported collage. Drop images into the tool, choose an output ratio, adjust spacing and fit behavior, drag shared dividers when needed, then download the result as PNG, JPG, or WebP.
+Drop your photos into the tool and choose a shape for the collage. Adjust the spacing or drag a shared divider to give one photo more room. Save the result as PNG, JPG or WebP.
 
 ### Key Features
 
@@ -27,7 +27,7 @@ Image Collage Maker combines multiple local images into one exported collage. Dr
 
 ## Layout Algorithm
 
-The tool uses a row-partition layout scorer. It reads each image's dimensions, converts them into aspect ratios, and tries practical output ratios. For each candidate ratio, it groups images into rows, estimates how much each row would need to stretch or crop, and scores the result for crop pressure, row balance, and awkward single-image rows.
+The layout algorithm tries several canvas shapes and groups the photos into rows. It favors arrangements that crop less of each photo, balance row heights and avoid leaving a single photo on its own row.
 
 For Auto mode, the scorer tests common collage ratios plus ratios inferred from the input set. For fixed ratio modes, it keeps the requested output shape and chooses the best row grouping inside that shape.
 
@@ -48,7 +48,7 @@ src/components/image-collage/
 src/lib/image-collage.ts                      -> Layout scoring and geometry helpers
 ```
 
-## Privacy & Security
+## Privacy
 
 All images stay on your device. The browser reads files through the File API, creates local object URLs for preview, and renders the final collage to an in-memory canvas. Nothing is uploaded to a server.
 

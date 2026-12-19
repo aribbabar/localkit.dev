@@ -1,6 +1,6 @@
 ---
 title: "HTML to Markdown"
-description: "How the HTML to Markdown tool works — convert HTML to clean Markdown with configurable stripping and GFM support."
+description: "Convert HTML to Markdown and choose how to handle headings, links, styles and images."
 tool: "html-to-markdown"
 accent: "orange"
 icon: "FileCode"
@@ -8,34 +8,26 @@ lastUpdated: 2026-03-29
 order: 7
 ---
 
-## What It Does
+## Getting started
 
-The HTML to Markdown tool converts HTML source code into clean, readable Markdown. Paste raw HTML or upload an `.html` file and get well-formatted Markdown output — with full control over how the conversion handles styles, scripts, images, and formatting preferences.
+Open an `.html` or `.htm` file or paste a snippet. You can remove style tags, inline styles, scripts and images before conversion. Enable GitHub Flavored Markdown (GFM) for tables, strikethrough and task lists.
 
-### Key Features
+| Setting     | Options                                       |
+| ----------- | --------------------------------------------- |
+| Headings    | ATX (`# Heading`) or Setext (underlined)      |
+| Bullets     | `-`, `*` or `+`                               |
+| Code blocks | Fenced or indented                            |
+| Links       | Inline `[text](url)` or reference `[text][1]` |
 
-- **Configurable stripping** — Remove `<style>` tags and inline styles, `<script>` tags, or `<img>` elements before conversion
-- **GFM support** — Tables, strikethrough, and task lists via the GFM plugin
-- **Heading style** — Choose between ATX (`# Heading`) or Setext (underline) style headings
-- **Bullet markers** — Pick `-`, `*`, or `+` for unordered lists
-- **Code block style** — Fenced (triple backtick) or indented code blocks
-- **Link style** — Inline `[text](url)` or referenced `[text][1]` links
-- **File upload** — Load `.html` or `.htm` files directly from disk
-- **Export options** — Copy Markdown to clipboard or download as `.md`
+Copy the result or save it as a `.md` file.
 
-## Architecture
+## How it works
 
-The tool uses [Turndown](https://github.com/mixmark-io/turndown), a lightweight HTML-to-Markdown converter (~14KB gzipped), along with [turndown-plugin-gfm](https://github.com/mixmark-io/turndown-plugin-gfm) for GitHub Flavored Markdown extensions. No WASM is required — pure JavaScript handles all conversion.
+The tool uses [Turndown](https://github.com/mixmark-io/turndown), a lightweight HTML-to-Markdown converter (~14KB gzipped), along with [turndown-plugin-gfm](https://github.com/mixmark-io/turndown-plugin-gfm) for GitHub Flavored Markdown extensions. Both run in JavaScript.
 
-### Processing Pipeline
+The browser's `DOMParser` reads the HTML. The converter removes the elements you selected and strips inline `style` attributes if you chose to remove styles. It then passes the result to `TurndownService`, which applies your formatting and line break preferences. The output pane shows the Markdown you can copy or download.
 
-1. **Input** — User pastes HTML into the editor or uploads an `.html` file via the File API.
-2. **Preprocessing** — The HTML string is parsed using the browser's built-in `DOMParser`. Based on user options, `<style>`, `<script>`, and `<img>` elements are removed, and inline `style` attributes are stripped.
-3. **Conversion** — The cleaned HTML is passed to a `TurndownService` instance configured with the user's formatting preferences (heading style, bullet marker, code block style, link style, line break handling).
-4. **GFM plugin** — If GFM support is enabled, the `gfm` plugin is applied to handle tables, strikethrough, and task lists.
-5. **Output** — The resulting Markdown string is displayed in a read-only output pane.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/html-to-markdown.astro    → Page with SEO
@@ -58,15 +50,14 @@ src/lib/html-to-markdown.ts               → Turndown configuration and convers
 | Code Blocks          | Fenced  | Triple backtick (fenced) vs 4-space indent                     |
 | Link Style           | Inline  | `[text](url)` (inline) vs `[text][1]` (referenced)             |
 
-All options are persisted to `localStorage`, so your preferences are remembered between sessions.
+Your browser saves these options in `localStorage` for your next visit.
 
-## Privacy & Security
+## Privacy
 
-All HTML parsing and Markdown conversion happens locally in your browser. Your content is never sent to any server. The preprocessing step uses the browser's native `DOMParser`, and the output is plain-text Markdown — no risk of script execution from the input HTML.
+Your browser parses the HTML locally with `DOMParser` and produces plain Markdown. Review links and image URLs before publishing the result.
 
-## Technical Details
+## Technical details
 
-- **No WASM required** — Pure JavaScript conversion
 - **Parser**: Turndown (~14KB gzipped) + GFM plugin
 - **Preprocessing**: Browser-native `DOMParser` for robust HTML sanitization
 - **Supported output**: CommonMark + GitHub Flavored Markdown (tables, strikethrough, task lists)
@@ -76,7 +67,7 @@ All HTML parsing and Markdown conversion happens locally in your browser. Your c
 
 ### What HTML input works best?
 
-The tool handles any valid HTML — from simple snippets to full pages with `<html>`, `<head>`, and `<body>` tags. For best results, use well-structured semantic HTML. The preprocessor will strip away styles and scripts automatically if those options are enabled.
+You can convert a snippet or a full document with `<html>`, `<head>` and `<body>` tags. Headings and lists convert more reliably when the HTML uses the corresponding elements.
 
 ### How does it handle complex tables?
 
@@ -84,7 +75,7 @@ With GFM support enabled, HTML `<table>` elements are converted to Markdown pipe
 
 ### Can I convert a full webpage?
 
-Yes — you can paste the full HTML source of any webpage. Enable "Strip Styles" and "Strip Scripts" (both on by default) to get clean Markdown from the page content. You can also enable "Strip Images" if you only want the text.
+Paste the page source. Leave "Strip Styles" and "Strip Scripts" enabled to remove CSS and JavaScript. Turn on "Strip Images" to omit images too.
 
 ### How is this different from Markdown Preview?
 

@@ -1,6 +1,6 @@
 ---
 title: "Title Formatter"
-description: "How the Title Formatter works — convert titles and headings between common case styles."
+description: "Switch between title case, sentence case and other capitalization styles."
 tool: "title-formatter"
 accent: "teal"
 icon: "TextT"
@@ -8,32 +8,24 @@ lastUpdated: 2026-05-02
 order: 12
 ---
 
-## What It Does
+## Getting started
 
-The Title Formatter converts pasted titles, headings, and short text snippets between common capitalization styles.
+Paste a heading and choose a style. The result updates as you type.
 
-### Key Features
+| Style                  | What changes                                                                         |
+| ---------------------- | ------------------------------------------------------------------------------------ |
+| Title case             | Capitalizes major words and keeps short connecting words lowercase where appropriate |
+| Sentence case          | Capitalizes sentence starts and lowercases the remaining letters                     |
+| Uppercase or lowercase | Changes every letter to the chosen case                                              |
+| First letter           | Capitalizes the first letter of each word                                            |
+| Alt case               | Alternates case, starting with uppercase                                             |
+| Toggle case            | Alternates case, starting with lowercase                                             |
 
-- **Title case** — Capitalizes headline-style words while keeping short connector words lowercase when appropriate
-- **Sentence case** — Lowercases text and capitalizes sentence starts
-- **Uppercase and lowercase** — Converts all letters in one step
-- **First letter** — Capitalizes the first letter of each word
-- **Alt case** — Alternates letter case across the text starting uppercase
-- **Toggle case** — Alternates letter case across the text starting lowercase
-- **Saved preference** — Remembers the selected format in local storage
+## How it works
 
-## Architecture
+The formatter reads your last choice from local storage and applies it to the text as you type. Switching styles updates the result and saves your new choice.
 
-The formatter uses small string utilities that run entirely in the browser. The React component handles input, output, copy state, and preference persistence.
-
-### Processing Pipeline
-
-1. **Input** — User pastes or types text.
-2. **Mode selection** — The selected case mode is loaded from local storage and saved when changed.
-3. **Formatting** — The shared formatter transforms the input immediately.
-4. **Output** — The result is displayed and can be copied.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/title-formatter.astro             -> Page with SEO
@@ -43,11 +35,11 @@ src/components/title-formatter/
 src/lib/title-formatting.ts                       -> Case conversion utilities
 ```
 
-## Privacy & Security
+## Privacy
 
-All formatting happens locally in the browser. Input text is never uploaded or sent to a server. The only stored data is the selected formatting mode.
+Your browser saves the format you chose. The text you paste stays in the current tab.
 
-## Technical Details
+## Technical details
 
 - **Persistence**: `localStorage`
 - **Dependencies**: No formatter dependencies

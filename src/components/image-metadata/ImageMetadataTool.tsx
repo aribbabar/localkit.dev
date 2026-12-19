@@ -330,10 +330,10 @@ export default function ImageMetadataTool() {
                       <p className={shared.fileName}>{entry.file.name}</p>
                       <p className={shared.microcopy}>
                         {formatSize(entry.file.size)}
-                        {entry.loading && " — parsing..."}
-                        {entry.error && " — error"}
+                        {entry.loading && " (reading metadata...)"}
+                        {entry.error && " (error)"}
                         {entry.metadata &&
-                          ` — ${entry.metadata.categories.reduce((s, c) => s + c.fields.length, 0)} fields`}
+                          ` · ${entry.metadata.categories.reduce((s, c) => s + c.fields.length, 0)} fields`}
                       </p>
                     </div>
                     <button

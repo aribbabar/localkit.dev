@@ -1,6 +1,6 @@
 ---
 title: "Image Metadata"
-description: "How the Image Metadata tool works — view, edit, and strip EXIF data from images locally."
+description: "Check photos for GPS coordinates and camera details, then download copies without the original metadata."
 tool: "image-metadata"
 accent: "purple"
 icon: "FileMagnifyingGlass"
@@ -8,60 +8,29 @@ lastUpdated: 2026-03-10
 order: 2
 ---
 
-## What It Does
+## Check a photo before sharing it
 
-The Image Metadata tool lets you inspect and manage the hidden data embedded in your images — EXIF camera settings, GPS coordinates, IPTC captions, XMP metadata, and more. You can view all metadata fields, see GPS locations on a map, and strip sensitive data before sharing.
+A photo can reveal where and when you took it. Open the image and look for **Contains GPS data**. Expand the location category to check the coordinates. You can also search the fields for a camera model, timestamp or author.
 
-### Key Features
+For a batch, select each file to see its details. You can download a clean copy of one image or save the batch as a ZIP. The original files stay on your device.
 
-- **Full metadata display** — EXIF, GPS, IPTC, XMP, and ICC profile data
-- **GPS visualization** — See photo locations on an interactive map
-- **Metadata stripping** — Remove all or selected metadata fields
-- **Multiple formats** — Works with JPEG, TIFF, PNG, HEIC, and WebP
+## What happens when I strip metadata?
 
-## Architecture
+The browser draws the decoded image on a canvas and saves a new file without copying the original metadata. A photo named `beach.jpg` becomes `beach_clean.jpg`.
 
-The tool uses [exifr](https://github.com/nicolo-ribaudo/exifr), a fast JavaScript library for parsing image metadata. Unlike the image converter, this tool doesn't require WASM — pure JavaScript handles all parsing.
+- JPEG files are encoded again at a quality setting of 0.95. You may notice a small change in quality or file size.
+- Other images that your browser can decode are saved as PNG. The output can be larger than the original.
 
-### Processing Pipeline
+Check the downloaded image before sharing it. Removing GPS coordinates won't hide a street sign or address visible in the photo.
 
-1. **File input** — User selects an image. The file is read as an `ArrayBuffer`.
-2. **Metadata parsing** — exifr extracts all metadata segments (EXIF, GPS, IPTC, XMP, ICC).
-3. **Display** — Metadata fields are grouped by category and rendered in a structured table.
-4. **GPS mapping** — If GPS coordinates exist, they are plotted on an embedded map.
-5. **Stripping** — To remove metadata, the raw image bytes are rewritten with metadata segments stripped.
+### Can I edit individual fields?
 
-### Code Structure
+You can change some values in the preview. **Export JSON** saves the original metadata, including any GPS coordinates. The clean image download strips the metadata. Neither download includes your preview edits.
 
-```
-src/pages/tools/image-metadata.astro   → Page with SEO
-src/components/image-metadata/
-  ImageMetadataTool.tsx                → Main React component
-src/lib/image-metadata.ts             → Parsing logic using exifr
-```
+### Which files can I inspect?
 
-## Privacy & Security
+The tool uses [exifr](https://github.com/MikeKovarik/exifr) to read metadata such as EXIF, GPS, IPTC, XMP and ICC profiles from formats including JPEG, TIFF, PNG, HEIC and WebP. Reading metadata and decoding pixels are separate steps. You may be able to inspect a file even if your browser can't export a clean copy.
 
-This tool is especially privacy-relevant — photos from smartphones often contain GPS coordinates, device info, and timestamps that you may not want to share. All processing happens in your browser. Your images and their metadata never leave your device.
+## Where to find the code
 
-## Technical Details
-
-- **No WASM required** — Pure JavaScript metadata parsing
-- **Supported formats**: JPEG, TIFF, PNG, HEIC, WebP
-- **Metadata types**: EXIF, GPS, IPTC, XMP, ICC Profile
-- **Library**: exifr (~45KB gzipped)
-- **Browser support**: All modern browsers
-
-## FAQs
-
-### Why do my photos have GPS data?
-
-Most smartphones embed GPS coordinates in photo metadata by default. This is useful for organizing photos by location, but can reveal your exact location when sharing images online. Use this tool to check and strip GPS data before sharing.
-
-### Can I edit individual metadata fields?
-
-Currently, the tool supports viewing all metadata and stripping it entirely. Selective field editing is planned for a future update.
-
-### Does stripping metadata reduce image quality?
-
-No. Metadata stripping only removes the non-pixel data segments from the file. The actual image pixels remain untouched and identical.
+The page lives in `src/pages/tools/image-metadata.astro`. The table and batch controls are in `src/components/image-metadata/ImageMetadataTool.tsx`. The parsing and canvas export functions are in `src/lib/image-metadata.ts`.

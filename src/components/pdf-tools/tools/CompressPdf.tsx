@@ -98,7 +98,7 @@ export default function CompressPdf() {
             <h3 className={shared.panelTitle}>Compression</h3>
             <p className={shared.caption}>
               Removes unused objects, compresses streams, and linearizes the PDF
-              for faster web loading. Lossless — no quality reduction.
+              for faster web loading. Compression is lossless.
             </p>
 
             {!result && (

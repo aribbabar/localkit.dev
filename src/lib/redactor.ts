@@ -501,7 +501,7 @@ export async function extractTextFromFile(file: File): Promise<string> {
     return extractTextFromPdf(file);
   }
 
-  // txt, md — read as text
+  // Read TXT and Markdown files as text.
   return file.text();
 }
 

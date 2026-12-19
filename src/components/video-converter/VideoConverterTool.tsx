@@ -659,7 +659,7 @@ export default function VideoConverterTool() {
                 File {Math.min(progress.fileIndex + 1, progress.total)} of{" "}
                 {progress.total}
                 {progress.fileProgress > 0 &&
-                  ` — ${Math.round(progress.fileProgress * 100)}%`}
+                  ` · ${Math.round(progress.fileProgress * 100)}%`}
               </p>
             )}
           </div>

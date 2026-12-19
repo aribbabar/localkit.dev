@@ -348,13 +348,13 @@ export default function InfoRedactorApp() {
             </div>
           </div>
 
-          {/* Redaction style — only for text/md files; PDFs always use black box */}
+          {/* PDFs always use black boxes. */}
           {isPdf ? (
             <div className={shared.panel}>
               <h3 className={styles.title}>Redaction Style</h3>
               <p className={shared.caption}>
-                PDF redactions use black box overlay — the original text is
-                permanently removed and replaced with an opaque rectangle.
+                The tool removes matched text from the PDF and covers each
+                redacted area with a black rectangle.
               </p>
             </div>
           ) : (

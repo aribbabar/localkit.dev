@@ -1,6 +1,6 @@
 ---
 title: "PDF Tools"
-description: "How the PDF Tools suite works — merge, split, compress, convert to images, text, or Word using MuPDF WASM."
+description: "Merge, split or compress PDFs, extract pages and export to images, text or Word."
 tool: "pdf-tools"
 accent: "red"
 icon: "FilePdf"
@@ -8,39 +8,29 @@ lastUpdated: 2026-03-12
 order: 5
 ---
 
-## What It Does
+## Getting started
 
-The PDF Tools suite provides seven operations for working with PDF files — all running locally in your browser:
+Choose the operation you need. All seven run in your browser.
 
-- **Merge** — Combine multiple PDF files into one
-- **Split** — Split a PDF into individual single-page files
-- **Extract Pages** — Pull specific pages out of a PDF
-- **PDF to Images** — Convert pages to PNG or JPEG
-- **PDF to Text** — Extract text or HTML content from pages
-- **PDF to Word** — Convert PDF to editable Word document (.docx)
-- **Compress** — Reduce PDF file size by optimizing content
+| Tool      | Result                                         |
+| --------- | ---------------------------------------------- |
+| Merge     | One PDF with the files in the order you choose |
+| Split     | A separate PDF for each page                   |
+| Extract   | A PDF containing selected pages                |
+| To Images | PNG or JPEG files                              |
+| To Text   | Plain text or HTML                             |
+| To Word   | An editable Word document (`.docx`)            |
+| Compress  | A PDF optimized for file size                  |
 
-### Key Features
+When merging, drag files into the order you want before you start. To keep just part of a document, use Extract and enter the page range.
 
-- **Tabbed interface** — Switch between all seven tools without leaving the page
-- **Drag-and-drop reordering** — Rearrange files and pages visually (merge tool)
-- **Page range selection** — Specify exact pages to extract or convert
-- **Multiple output formats** — PNG, JPEG for images; plain text, HTML for text extraction; Word (.docx) for editable documents
-- **Batch processing** — Process multiple PDFs in sequence
+## How it works
 
-## Architecture
+[MuPDF](https://mupdf.com/) runs in WebAssembly to read and process PDFs. The Word exporter uses [docx](https://docx.js.org/) to build the document.
 
-The entire suite is powered by [MuPDF](https://mupdf.com/), a lightweight PDF/XPS/EPUB rendering library compiled to WebAssembly, combined with the [docx](https://docx.js.org/) library for Word document generation.
+When you add a file, the browser reads it as a `Uint8Array` and loads MuPDF (about 12 MB) on demand. MuPDF opens the document in memory with `mupdf.Document.openDocument()`. PDF exports use `saveToBuffer()`, while image exports use a canvas. Your browser creates a temporary download link for each result.
 
-### Processing Pipeline
-
-1. **File input** — User drops PDF files. Each file is read as a `Uint8Array`.
-2. **WASM init** — MuPDF WASM (~12MB) loads lazily on first interaction.
-3. **Document open** — PDFs are opened in memory via `mupdf.Document.openDocument()`.
-4. **Operation** — The selected tool runs its operation (merge pages, render to image, extract text, etc.).
-5. **Output** — Results are generated using `saveToBuffer()` for PDFs, or canvas rendering for images. Downloads are offered as Blob URLs.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/pdf-tools.astro         → Page with SEO
@@ -58,15 +48,15 @@ src/components/pdf-tools/
 src/lib/mupdf.ts                        → MuPDF WASM singleton
 ```
 
-### Tab Architecture
+### Switching tools
 
-Unlike other tools that each get their own page, the PDF suite uses a single-page tabbed interface. `PdfToolsApp.tsx` manages tab state and renders the active tool component. All seven tools share the same MuPDF WASM instance through the singleton in `mupdf.ts`.
+Choose a tool in the sidebar to switch operations. `PdfToolsApp.tsx` renders the selected component. All seven tools share the MuPDF instance from `mupdf.ts`.
 
-## Privacy & Security
+## Privacy
 
-PDFs often contain sensitive information — contracts, financial documents, personal records. All processing happens entirely in your browser. Your PDFs are never uploaded anywhere. The MuPDF WASM module processes documents in memory and results are generated as downloadable Blob URLs.
+Your browser processes the PDF in memory. LocalKit never uploads it.
 
-## Technical Details
+## Technical details
 
 - **WASM module size**: ~12MB (loaded on demand, cached by browser)
 - **PDF engine**: MuPDF (the same engine behind SumatraPDF)
@@ -84,7 +74,7 @@ Yes. MuPDF preserves each page's original dimensions when merging. The resulting
 
 ### How does PDF compression work?
 
-The compress tool re-processes the PDF through MuPDF, which can optimize object streams, remove redundant data, and recompress images. The level of compression depends on how the original PDF was created — already-optimized PDFs may see minimal size reduction.
+MuPDF can reduce redundant data and optimize how the PDF stores its contents. If the original is already compressed, the file size may barely change.
 
 ### Is there a page limit?
 
@@ -100,4 +90,4 @@ The HTML output mode preserves basic formatting (paragraphs, headings, font styl
 
 ### How accurate is the PDF to Word conversion?
 
-The converter preserves text content, font styles (bold, italic), font sizes, and embedded images. It maps PDF fonts to standard Word fonts (Arial, Times New Roman, Courier New) and detects headings based on font size. Complex layouts like multi-column text or precise positioning will be approximated — PDF is a fixed-layout format while Word is flow-layout. For best results, use it with text-heavy documents like reports, articles, and letters.
+Reports and letters usually convert better than multi-column layouts. PDF fixes each item in place, while Word reflows text. The converter maps fonts to Arial, Times New Roman or Courier New and uses font size to identify headings. It also carries over embedded images, font sizes, bold and italic text. Check the layout in Word before sharing.

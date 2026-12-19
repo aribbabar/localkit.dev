@@ -1,6 +1,6 @@
 ---
 title: "SVG Optimizer"
-description: "How the SVG Optimizer works — clean SVG markup locally with svgtidy in the browser."
+description: "Reduce the size of SVG files in your browser with svgtidy."
 tool: "svg-optimizer"
 accent: "cyan"
 icon: "ArrowsInSimple"
@@ -8,35 +8,19 @@ lastUpdated: 2026-04-18
 order: 4
 ---
 
-## What It Does
+## Getting started
 
-The SVG Optimizer cleans existing `.svg` files and removes redundant markup without changing how the artwork renders. You can drop in one SVG or a whole batch, inspect the original and optimized markup, and download each cleaned file individually or as a ZIP.
+Drop in one or more SVG files. Compare the original markup with the optimized version, then download each file or save the batch as a ZIP.
 
-This is useful when an SVG contains comments, metadata, hidden elements, or extra grouping and attribute noise from design tools or export pipelines.
+Design tools often leave comments, metadata and extra groups in exported SVGs. Check the result before replacing an original, especially if you rely on hidden elements.
 
-### Key Features
+Check the size comparison to see how many bytes you saved and the percentage change for each file.
 
-- **Batch optimization**: Clean multiple SVG files in one run
-- **Code inspection**: Compare original and optimized SVG markup in the browser
-- **Size reporting**: See the before and after file sizes plus percentage saved
-- **ZIP export**: Download all successful optimizations together
-- **Local-only processing**: No upload step, no server round-trip
+## How it works
 
-## Architecture
+The browser reads each SVG as text. When you start optimization, it loads the WebAssembly build of `svgtidy` to remove redundant markup. For batch downloads, `jszip` packages the results into a single archive.
 
-The tool uses **svgtidy**, a Rust-based SVG optimizer compiled for browser use through WebAssembly.
-
-The `svgtidy` package is loaded lazily. The WASM bundle is only fetched when optimization actually starts, which keeps the initial page load lighter.
-
-### Processing Pipeline
-
-1. **File input**: The user drops one or more SVG files into the tool.
-2. **Local read**: Each file is read into memory as plain text with the File API.
-3. **Optimization**: `svgtidy` removes redundant markup such as comments, metadata, hidden nodes, and unnecessary grouping.
-4. **Code inspection**: The tool keeps both the original and optimized SVG strings available so you can compare the cleanup directly.
-5. **Download**: Cleaned SVGs are saved one by one or packed into a ZIP with `jszip`.
-
-### Code Structure
+### Source files
 
 ```
 src/pages/tools/svg-optimizer.astro     → Page with SEO
@@ -47,11 +31,11 @@ src/lib/svg-optimizer.ts                → svgtidy loader, optimization helpers
 
 The shared `svg-optimizer.ts` library also powers SVG cleanup for downloads produced by the [Image to SVG](/tools/image-to-svg/) tool.
 
-## Privacy & Security
+## Privacy
 
-All processing happens locally in your browser. Uploaded SVG files are read from disk, optimized in memory, and returned as downloads. Nothing is sent to a server.
+Your SVG files stay in the browser while you inspect, optimize and download them.
 
-## Technical Details
+## Technical details
 
 - **Optimization engine**: svgtidy via WebAssembly
 - **Input format**: SVG
