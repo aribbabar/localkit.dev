@@ -55,6 +55,7 @@
     "metadata-remover": "^0.1.0",
     "mupdf": "^1.28.6",
     "qr-code-styling": "^1.9.2",
+    "qr-scanner": "^1.4.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "rehype-parse": "^9.0.1",

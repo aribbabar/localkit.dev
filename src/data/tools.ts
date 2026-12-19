@@ -117,6 +117,16 @@ const catalog: Tool[] = [
     socialCategory: "Tools",
   },
   {
+    title: "QR Code Scanner",
+    description:
+      "Scan a QR code from an image, screenshot or camera and inspect its contents locally.",
+    icon: "Scan",
+    accentColor: "teal",
+    category: "tool",
+    slug: "qr-code-scanner",
+    socialCategory: "Tools",
+  },
+  {
     title: "SVG Viewer",
     description:
       "Open an SVG file or paste code to preview, zoom, pan and edit it locally.",
@@ -184,8 +194,7 @@ const catalog: Tool[] = [
   },
   {
     title: "HTML to Markdown",
-    description:
-      "Convert HTML to Markdown with tables, links and task lists.",
+    description: "Convert HTML to Markdown with tables, links and task lists.",
     icon: "FileCode",
     accentColor: "orange",
     category: "document",

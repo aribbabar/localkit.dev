@@ -4,31 +4,21 @@
 .header {
   margin-bottom: var(--space-5);
 }
-.titleRow,
 .startHeader,
 .line,
 .toolbar,
 .actions,
-.privacy,
 .primary,
 .status {
   display: flex;
   align-items: center;
   gap: var(--space-2);
 }
-.titleRow,
 .startHeader,
 .line,
 .toolbar,
 .status {
   justify-content: space-between;
-}
-.titleRow {
-  flex-wrap: wrap;
-}
-.privacy {
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
 }
 .tool {
   font-size: var(--text-sm);
@@ -294,12 +284,6 @@
   }
 }
 @media (max-width: 42rem) {
-  .titleRow h1 {
-    font-size: var(--text-xl);
-  }
-  .titleRow {
-    gap: var(--space-3);
-  }
   .start {
     --pattern-gap: var(--space-2);
     --pattern-padding: var(--space-3);

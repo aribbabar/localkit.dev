@@ -1,0 +1,78 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ScanIcon } from "@phosphor-icons/react/dist/ssr/Scan";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import styles from "../../layouts/ToolPage.module.css";
+import shared from "../../components/ui/Shared.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import QrCodeScannerApp from "../../components/qr-code-scanner/QrCodeScannerApp";
+
+const pageTitle = "QR Code Scanner – Scan Images or Use Your Camera | LocalKit";
+const pageDescription =
+  "Scan a QR code from an image, screenshot or camera. Inspect links, Wi-Fi details and contact cards locally in your browser.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "QR Code Scanner",
+  url: "https://localkit.dev/tools/qr-code-scanner/",
+  description: pageDescription,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  featureList: [
+    "Scan uploaded or pasted images",
+    "Scan with a camera",
+    "Preview decoded content",
+    "100% client-side processing",
+  ],
+  isPartOf: {
+    "@type": "WebSite",
+    name: "LocalKit",
+    url: "https://localkit.dev",
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="https://localkit.dev/og/qr-code-scanner.png"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Navbar />
+
+  <main class={styles.compactPage}>
+    <div class={shared.container}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={shared.tealBadge}>
+              <ScanIcon aria-hidden="true" className={shared.tealIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>QR Code Scanner</h1>
+          </div>
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>Scans stay on this device</span>
+          </div>
+        </div>
+      </div>
+
+      <QrCodeScannerApp client:load />
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
