@@ -1,33 +1,22 @@
 ---
+import styles from "./Navbar.module.css";
+import shared from "./ui/Shared.module.css";
 // Navbar component — top navigation bar with logo and links
 ---
 
-<nav
-  class="fixed top-0 left-0 right-0 z-50 border-b border-border-card bg-bg-primary/80 backdrop-blur-xl"
->
-  <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
+<nav class={styles.navbar}>
+  <div class={styles.container}>
     <!-- Logo -->
-    <a href="/" class="flex items-center gap-2.5 group">
-      <div class="relative flex h-8 w-8 items-center justify-center">
-        <img
-          src="/favicon.svg"
-          alt="LocalKit logo"
-          class="h-8 w-8 transition-transform duration-300 group-hover:scale-110"
-        />
+    <a href="/" class={styles.brand}>
+      <div class={styles.logoFrame}>
+        <img src="/favicon.svg" alt="LocalKit logo" class={styles.logo} />
       </div>
-      <span
-        class="font-display text-lg font-semibold tracking-tight text-text-primary"
-      >
-        LocalKit
-      </span>
+      <span class={styles.name}>LocalKit</span>
     </a>
 
     <!-- Right Links -->
-    <div class="flex items-center gap-4 sm:gap-6">
-      <a
-        href="/docs/"
-        class="hidden sm:block text-sm text-text-secondary transition-colors hover:text-text-primary"
-      >
+    <div class={styles.links}>
+      <a href="/docs/" class={styles.link}>
         Documentation
       </a>
       <a
@@ -35,14 +24,12 @@
         target="_blank"
         rel="noopener noreferrer"
         aria-label="GitHub"
-        class="flex items-center gap-1.5 text-sm text-text-secondary transition-colors hover:text-text-primary"
+        class={styles.externalLink}
       >
-        <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24">
-          <path
-            d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
-          ></path>
+        <svg class={shared.icon} fill="currentColor" viewBox="0 0 24 24">
+          <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"></path>
         </svg>
-        <span class="hidden sm:inline">GitHub</span>
+        <span class={styles.linkText}>GitHub</span>
       </a>
       <!-- Theme Toggle -->
       <button
@@ -50,7 +37,7 @@
         type="button"
         title="Toggle theme"
         aria-label="Toggle theme"
-        class="flex items-center justify-center h-8 w-8 rounded-lg border border-border-card text-text-secondary transition-all hover:border-border-card-hover hover:text-text-primary hover:bg-bg-secondary"
+        class={styles.toggle}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -59,7 +46,7 @@
           height="1em"
           fill="currentColor"
           stroke-linecap="round"
-          class="theme-toggle__classic"
+          class={styles.toggleIcon}
           viewBox="0 0 32 32"
         >
           <clipPath id="theme-toggle__classic__cutout">

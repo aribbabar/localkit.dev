@@ -1,0 +1,93 @@
+.dragging {
+  border-color: var(--color-accent-red);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 5%,
+    transparent
+  );
+}
+.uploadBadge {
+  margin-bottom: var(--space-4);
+  display: flex;
+  height: var(--space-14);
+  width: var(--space-14);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-red) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 10%,
+    transparent
+  );
+}
+.uploadIcon {
+  height: var(--space-7);
+  width: var(--space-7);
+  color: var(--color-accent-red);
+}
+.accent {
+  color: var(--color-accent-red);
+}
+.draggable {
+  cursor: grab;
+}
+.draggable:active {
+  cursor: grabbing;
+}
+.faded {
+  opacity: 50%;
+}
+.fileBadge {
+  display: flex;
+  height: var(--space-8);
+  width: var(--space-8);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 10%,
+    transparent
+  );
+}
+.progress {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-accent-red);
+  transition: all 300ms var(--default-transition-timing-function);
+}
+.process {
+  margin-top: var(--space-6);
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-accent-red);
+  padding-inline: var(--space-5);
+  padding-block: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-white);
+  transition: all var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+@media (hover: hover) {
+  .process:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-red) 80%,
+      transparent
+    );
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.25);
+  }
+}
+.process:disabled {
+  pointer-events: none;
+  opacity: 50%;
+}

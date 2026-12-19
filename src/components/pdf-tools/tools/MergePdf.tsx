@@ -1,3 +1,4 @@
+import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { useToolError } from "../../../hooks/useToolError";
@@ -67,7 +68,7 @@ export default function MergePdf() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -76,12 +77,10 @@ export default function MergePdf() {
         label="Drop PDF files here"
         hint="or click to browse"
       >
-        <p className="mt-1.5 text-xs text-text-muted">
+        <p className={shared.fileHint}>
           Upload 2 or more PDFs to merge them into one
         </p>
-        <p className="mt-1 text-xs text-text-muted">
-          Drag files in the list below to reorder
-        </p>
+        <p className={shared.hint}>Drag files in the list below to reorder</p>
       </PdfDropZone>
 
       {files.length > 0 && (

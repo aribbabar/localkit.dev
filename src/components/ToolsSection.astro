@@ -1,4 +1,6 @@
 ---
+import styles from "./ToolsSection.module.css";
+import shared from "./ui/Shared.module.css";
 // ToolsSection — filter tabs + tool cards grid
 import { tools } from "../data/tools";
 import ToolCard from "./ToolCard.astro";
@@ -31,46 +33,37 @@ const categoryIconMap: Record<string, any> = {
 };
 ---
 
-<section id="tools" class="relative py-16 md:py-24">
-  <div class="mx-auto max-w-7xl px-6">
-    <h2 class="sr-only">Tools</h2>
+<section id="tools" class={styles.catalog}>
+  <div class={styles.container}>
+    <h2 class={shared.visuallyHidden}>Tools</h2>
 
     <!-- Search and category filters -->
-    <div class="mb-10 flex flex-col gap-4">
-      <div class="relative w-full group">
-        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
-          <Search
-            size={16}
-            class="text-text-muted transition-colors group-focus-within:text-text-secondary"
-          />
+    <div class={styles.filters}>
+      <div class={styles.search}>
+        <div class={styles.iconContainer}>
+          <Search size={16} class={styles.searchIcon} />
         </div>
         <input
           id="search-input"
           type="text"
           aria-label="Search tools"
           placeholder="Search tools and features..."
-          class="w-full rounded-lg border border-border-card bg-bg-secondary py-3 pl-10 pr-20 text-sm text-text-primary placeholder:text-text-muted outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+          class={styles.input}
         />
-        <div class="pointer-events-none absolute inset-y-0 right-0 hidden items-center pr-3 sm:flex">
-          <kbd class="rounded border border-border-card bg-bg-primary px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
-            Ctrl K
-          </kbd>
+        <div class={styles.shortcut}>
+          <kbd class={styles.key}>Ctrl K</kbd>
         </div>
       </div>
 
       <!-- Category Filter Tabs -->
-      <div class="flex flex-wrap items-center gap-2" id="filter-tabs">
+      <div class={styles.categories} id="filter-tabs">
         {categories.map((cat, i) => {
           const CatIcon = categoryIconMap[cat.icon];
           return (
             <button
               data-category={cat.id}
-              class:list={[
-                "filter-tab inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-sm font-medium transition-all duration-200",
-                i === 0
-                  ? "bg-bg-card border border-border-card-hover text-text-primary"
-                  : "border border-transparent text-text-muted hover:text-text-secondary hover:border-border-card",
-              ]}
+              aria-pressed={i === 0}
+              class={styles.filterButton}
             >
               {CatIcon && <CatIcon size={14} />}
               {cat.label}
@@ -81,7 +74,7 @@ const categoryIconMap: Record<string, any> = {
     </div>
 
     <!-- Tools Grid -->
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" id="tools-grid">
+    <div class={styles.grid} id="tools-grid">
       {tools.map((tool) => (
         <div
           data-category={tool.category}
@@ -103,11 +96,11 @@ const categoryIconMap: Record<string, any> = {
         href="https://github.com/aribbabar/localkit.dev/issues/new?template=tool-request.yml"
         target="_blank"
         rel="noreferrer"
-        class="group flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border-card p-5 text-center transition-all duration-300 hover:border-border-card-hover hover:bg-bg-card/50"
+        class={styles.requestCard}
       >
-        <div class="mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-border-card bg-bg-secondary transition-colors group-hover:border-border-card-hover">
+        <div class={styles.requestBadge}>
           <svg
-            class="h-5 w-5 text-text-muted transition-colors group-hover:text-text-secondary"
+            class={styles.requestIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -120,12 +113,8 @@ const categoryIconMap: Record<string, any> = {
             ></path>
           </svg>
         </div>
-        <span class="font-display text-sm font-semibold text-text-secondary">
-          Request a Tool
-        </span>
-        <span class="mt-1 text-xs text-text-muted">
-          Suggest what we should build next
-        </span>
+        <span class={styles.requestTitle}>Request a Tool</span>
+        <span class={shared.hint}>Suggest what we should build next</span>
       </a>
     </div>
   </div>
@@ -133,7 +122,9 @@ const categoryIconMap: Record<string, any> = {
 
 <script>
   document.addEventListener("DOMContentLoaded", () => {
-    const tabs = document.querySelectorAll<HTMLButtonElement>(".filter-tab");
+    const tabs = document.querySelectorAll<HTMLButtonElement>(
+      "button[data-category]",
+    );
     const cards = document.querySelectorAll<HTMLElement>(
       "#tools-grid > [data-category]",
     );
@@ -161,22 +152,9 @@ const categoryIconMap: Record<string, any> = {
       tab.addEventListener("click", () => {
         activeCategory = tab.dataset.category ?? "all";
 
-        // Update active tab styles
-        tabs.forEach((t) => {
-          t.classList.remove(
-            "bg-bg-card",
-            "border-border-card-hover",
-            "text-text-primary",
-          );
-          t.classList.add("border-transparent", "text-text-muted");
-        });
-        tab.classList.add(
-          "bg-bg-card",
-          "border-border-card-hover",
-          "text-text-primary",
+        tabs.forEach((item) =>
+          item.setAttribute("aria-pressed", String(item === tab)),
         );
-        tab.classList.remove("border-transparent", "text-text-muted");
-
         filterCards();
       });
     });

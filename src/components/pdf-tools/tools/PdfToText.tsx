@@ -1,3 +1,5 @@
+import shared from "../../ui/Shared.module.css";
+import styles from "./PdfToText.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { usePdfFile } from "../usePdfFile";
 import { useToolError } from "../../../hooks/useToolError";
@@ -88,7 +90,7 @@ export default function PdfToText() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -99,20 +101,16 @@ export default function PdfToText() {
           label="Drop a PDF file here"
           hint="or click to browse"
         >
-          <p className="mt-1.5 text-xs text-text-muted">
-            Extract text or HTML from PDF pages
-          </p>
+          <p className={shared.fileHint}>Extract text or HTML from PDF pages</p>
         </PdfDropZone>
       ) : (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
               <div>
-                <p className="text-sm font-medium text-text-primary">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={shared.title}>{file.name}</p>
+                <p className={shared.caption}>
                   {formatSize(file.size)} &middot; {pageCount} page
                   {pageCount !== 1 ? "s" : ""}
                 </p>
@@ -121,7 +119,7 @@ export default function PdfToText() {
                 type="button"
                 disabled={isProcessing}
                 onClick={clearAll}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Change file
               </button>
@@ -129,24 +127,19 @@ export default function PdfToText() {
           </div>
 
           {/* Settings */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Extraction Settings
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Extraction Settings</h3>
 
-            <div className="space-y-4">
+            <div className={shared.stack}>
               <div>
-                <label
-                  htmlFor="output-mode"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
+                <label htmlFor="output-mode" className={shared.fieldLabel}>
                   Output Format
                 </label>
                 <select
                   id="output-mode"
                   value={outputMode}
                   onChange={(e) => setOutputMode(e.target.value as OutputMode)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.select}
                 >
                   <option value="text">Plain Text</option>
                   <option value="html">HTML</option>
@@ -154,11 +147,8 @@ export default function PdfToText() {
               </div>
 
               <div>
-                <label
-                  htmlFor="text-page-range"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
-                  Page Range <span className="text-text-muted">(optional)</span>
+                <label htmlFor="text-page-range" className={shared.fieldLabel}>
+                  Page Range <span className={shared.muted}>(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -166,7 +156,7 @@ export default function PdfToText() {
                   placeholder={`e.g. 1-3, 5  (all ${pageCount} pages if empty)`}
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.input}
                 />
               </div>
             </div>
@@ -184,30 +174,28 @@ export default function PdfToText() {
       )}
 
       {extractedText !== null && (
-        <div className="rounded-xl border border-border-card bg-bg-card p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <h3 className="font-display text-sm font-semibold text-accent-green">
-              Extracted Content
-            </h3>
-            <div className="flex gap-2">
+        <div className={shared.panel}>
+          <div className={shared.panelHeader}>
+            <h3 className={shared.successTitle}>Extracted Content</h3>
+            <div className={shared.actions}>
               <button
                 type="button"
                 onClick={copyToClipboard}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border-card bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-all hover:border-border-card-hover"
+                className={styles.copy}
               >
                 {copied ? "Copied!" : "Copy"}
               </button>
               <button
                 type="button"
                 onClick={downloadText}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20"
+                className={styles.download}
               >
                 Download .{outputMode === "html" ? "html" : "txt"}
               </button>
             </div>
           </div>
 
-          <pre className="max-h-96 overflow-auto rounded-lg bg-bg-secondary p-4 text-xs leading-relaxed text-text-secondary">
+          <pre className={styles.output}>
             {extractedText || "(No text content found)"}
           </pre>
         </div>

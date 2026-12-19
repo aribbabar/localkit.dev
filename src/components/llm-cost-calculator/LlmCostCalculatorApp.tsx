@@ -1,3 +1,5 @@
+import styles from "./LlmCostCalculatorApp.module.css";
+import shared from "../ui/Shared.module.css";
 import { useEffect, useMemo, useState } from "react";
 import Autocomplete, { type AutocompleteOption } from "../ui/Autocomplete";
 import Modal from "../ui/Modal";
@@ -52,11 +54,9 @@ const EMPTY_MODEL_FORM: ModelFormState = {
   outputCostPerMillion: "",
 };
 
-const panelClass = "rounded-lg border border-border-card bg-bg-card";
-const fieldClass =
-  "w-full rounded-md border border-border-card bg-bg-secondary px-3 py-2.5 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted/50 focus:border-accent-teal/45 focus:ring-1 focus:ring-accent-teal/20";
-const quietButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded-md border border-border-card bg-bg-secondary px-3 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-45";
+const panelClass = styles.panel;
+const fieldClass = styles.field;
+const quietButtonClass = styles.quietButton;
 
 function formatCost(value: number) {
   if (value > 0 && value < 0.000001) return "<$0.000001";
@@ -270,19 +270,15 @@ export default function LlmCostCalculatorApp() {
   }
 
   return (
-    <div className="space-y-5">
-      <section className={`${panelClass} overflow-visible`}>
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_22rem]">
-          <div className="space-y-6 p-5 sm:p-6">
-            <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <div className={shared.fields}>
+      <section className={`${panelClass} ${styles.calculator}`}>
+        <div className={styles.layout}>
+          <div className={styles.inputs}>
+            <div className={styles.header}>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-700 [[data-theme=dark]_&]:text-teal-300">
-                  Cost estimate
-                </p>
-                <h2 className="mt-2 font-display text-xl font-semibold text-text-primary">
-                  Model usage
-                </h2>
-                <p className="mt-1 max-w-2xl text-sm leading-relaxed text-text-muted">
+                <p className={styles.eyebrow}>Cost estimate</p>
+                <h2 className={styles.title}>Model usage</h2>
+                <p className={styles.summary}>
                   Pricing is USD per 1 million tokens. Counts and custom pricing
                   stay in this browser.
                 </p>
@@ -296,7 +292,7 @@ export default function LlmCostCalculatorApp() {
               )}
             </div>
 
-            <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_18rem]">
+            <div className={styles.models}>
               <Autocomplete
                 id="llm-model"
                 label="Model"
@@ -310,7 +306,7 @@ export default function LlmCostCalculatorApp() {
               {selectedModel && <SelectedModelRates model={selectedModel} />}
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
+            <div className={styles.fields}>
               <TokenField
                 label="Input tokens"
                 value={preferences.inputTokens}
@@ -341,40 +337,30 @@ export default function LlmCostCalculatorApp() {
         </div>
       </section>
 
-      <section className={`${panelClass} p-5 sm:p-6`}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <section className={`${panelClass} ${styles.comparison}`}>
+        <div className={styles.comparisonHeader}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-muted">
-              Pricing
-            </p>
-            <h3 className="mt-2 font-display text-lg font-semibold text-text-primary">
-              Model pricing
-            </h3>
-            <p className="mt-2 text-sm leading-relaxed text-text-muted">
+            <p className={styles.comparisonLabel}>Pricing</p>
+            <h3 className={styles.comparisonTitle}>Model pricing</h3>
+            <p className={styles.description}>
               Add a custom model or edit pricing for the selected model in a
               focused dialog.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={openAddModel}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-md border border-accent-teal/30 bg-accent-teal/10 px-3 py-2 text-sm font-medium text-teal-700 [[data-theme=dark]_&]:text-teal-300 transition-colors hover:bg-accent-teal/15"
-          >
+          <button type="button" onClick={openAddModel} className={styles.save}>
             <PlusIcon />
             Add model
           </button>
         </div>
 
-        <div className="mt-5 flex flex-col gap-4 rounded-md border border-border-card bg-bg-secondary/45 p-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-text-muted">
-              Selected model
-            </p>
-            <p className="mt-1 font-display text-base font-semibold text-text-primary">
+        <div className={styles.results}>
+          <div className={styles.result}>
+            <p className={styles.label}>Selected model</p>
+            <p className={styles.total}>
               {selectedModel?.name ?? "No model selected"}
             </p>
             {selectedModel && (
-              <p className="mt-1 text-xs text-text-muted">
+              <p className={shared.hint}>
                 {selectedModel.provider} ·{" "}
                 {formatRate(selectedModel.inputCostPerMillion)} input /{" "}
                 {formatRate(selectedModel.outputCostPerMillion)} output per 1M
@@ -385,17 +371,13 @@ export default function LlmCostCalculatorApp() {
             type="button"
             onClick={openEditModel}
             disabled={!selectedModel}
-            className={`${quietButtonClass} shrink-0`}
+            className={`${quietButtonClass} ${styles.action}`}
           >
             Edit model
           </button>
         </div>
 
-        {notice && (
-          <p className="mt-4 rounded-md border border-accent-green/20 bg-accent-green/10 px-3 py-2 text-sm text-accent-green">
-            {notice}
-          </p>
-        )}
+        {notice && <p className={styles.warning}>{notice}</p>}
       </section>
 
       <ModelPricingModal
@@ -448,8 +430,8 @@ function ModelPricingModal({
       onClose={onClose}
     >
       {editor && (
-        <div className="space-y-4 px-5 py-5">
-          <div className="grid gap-4 md:grid-cols-2">
+        <div className={styles.dialogBody}>
+          <div className={styles.fields}>
             <TextField
               label="Model name"
               value={editor.form.name}
@@ -463,7 +445,7 @@ function ModelPricingModal({
             />
           </div>
 
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={styles.fields}>
             <TextField
               label="Input $ / 1M"
               inputMode="decimal"
@@ -480,17 +462,13 @@ function ModelPricingModal({
             />
           </div>
 
-          {editorError && (
-            <p className="rounded-md border border-accent-red/20 bg-accent-red/5 px-3 py-2 text-sm leading-relaxed text-accent-red">
-              {editorError}
-            </p>
-          )}
+          {editorError && <p className={styles.notice}>{editorError}</p>}
 
-          <div className="flex flex-wrap gap-2 border-t border-border-card pt-4">
+          <div className={styles.actions}>
             <button
               type="button"
               onClick={onSave}
-              className="inline-flex items-center justify-center rounded-md border border-accent-teal/30 bg-accent-teal/10 px-4 py-2 text-sm font-medium text-teal-700 [[data-theme=dark]_&]:text-teal-300 transition-colors hover:bg-accent-teal/15"
+              className={styles.primaryButton}
             >
               {isEditing ? "Save pricing" : "Add model"}
             </button>
@@ -508,7 +486,7 @@ function ModelPricingModal({
               <button
                 type="button"
                 onClick={onDelete}
-                className="inline-flex items-center justify-center rounded-md border border-accent-red/25 bg-accent-red/5 px-4 py-2 text-sm font-medium text-accent-red transition-colors hover:bg-accent-red/10"
+                className={styles.secondaryButton}
               >
                 Delete model
               </button>
@@ -529,7 +507,7 @@ function ModelPricingModal({
 
 function SelectedModelRates({ model }: { model: LlmModel }) {
   return (
-    <div className="grid h-[42px] grid-cols-2 self-end overflow-hidden rounded-lg border border-border-card bg-bg-secondary/45">
+    <div className={styles.tabs}>
       <RateStat
         label="Input / 1M"
         value={formatRate(model.inputCostPerMillion)}
@@ -550,16 +528,14 @@ function ResultPanel({
   hasSelectedModel: boolean;
 }) {
   return (
-    <aside className="border-t border-border-card bg-bg-secondary/55 p-5 sm:p-6 lg:border-l lg:border-t-0">
-      <p className="text-xs font-semibold uppercase tracking-[0.16em] text-text-muted">
-        Estimated total
-      </p>
+    <aside className={styles.sidebar}>
+      <p className={styles.comparisonLabel}>Estimated total</p>
       {costBreakdown ? (
         <>
-          <p className="mt-3 font-display text-4xl font-semibold text-text-primary">
+          <p className={styles.estimate}>
             {formatCost(costBreakdown.totalCost)}
           </p>
-          <div className="mt-6 space-y-3">
+          <div className={styles.breakdown}>
             <CostRow
               label="Input"
               value={formatCost(costBreakdown.inputCost)}
@@ -571,7 +547,7 @@ function ResultPanel({
           </div>
         </>
       ) : (
-        <p className="mt-3 rounded-md border border-border-card bg-bg-card px-3 py-2 text-sm leading-relaxed text-text-secondary">
+        <p className={styles.hint}>
           {hasSelectedModel
             ? "Enter non-negative token counts to calculate the estimate."
             : "Select a model to calculate the estimate."}
@@ -591,17 +567,15 @@ function TokenField({
   onChange: (value: string) => void;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-text-secondary">
-        {label}
-      </span>
+    <label className={shared.block}>
+      <span className={shared.fieldLabel}>{label}</span>
       <input
         type="text"
         inputMode="numeric"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="0"
-        className="w-full rounded-md border border-border-card bg-bg-secondary px-3 py-3 font-mono text-lg font-semibold text-text-primary outline-none transition-colors placeholder:text-text-muted/40 focus:border-accent-teal/45 focus:ring-1 focus:ring-accent-teal/20"
+        className={styles.numeric}
       />
     </label>
   );
@@ -623,10 +597,8 @@ function TextField({
   autoFocus?: boolean;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-text-secondary">
-        {label}
-      </span>
+    <label className={shared.block}>
+      <span className={shared.fieldLabel}>{label}</span>
       <input
         type="text"
         inputMode={inputMode}
@@ -642,20 +614,18 @@ function TextField({
 
 function RateStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col justify-center border-r border-border-card px-3 py-1.5 last:border-r-0">
-      <p className="text-[11px] leading-none text-text-muted">{label}</p>
-      <p className="mt-1 font-mono text-sm font-semibold leading-none text-text-primary">
-        {value}
-      </p>
+    <div className={styles.metric}>
+      <p className={styles.metricLabel}>{label}</p>
+      <p className={styles.metricValue}>{value}</p>
     </div>
   );
 }
 
 function CostRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between border-t border-border-card pt-3 text-sm">
-      <span className="text-text-muted">{label}</span>
-      <span className="font-mono font-semibold text-text-primary">{value}</span>
+    <div className={styles.row}>
+      <span className={shared.muted}>{label}</span>
+      <span className={styles.value}>{value}</span>
     </div>
   );
 }
@@ -668,15 +638,9 @@ function ModelBadge({
   hasOverride: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs">
-      <span className="rounded-md border border-border-card bg-bg-secondary px-2.5 py-1 font-medium text-text-secondary">
-        {label}
-      </span>
-      {hasOverride && (
-        <span className="rounded-md border border-accent-orange/25 bg-accent-orange/10 px-2.5 py-1 font-medium text-accent-orange">
-          Local override
-        </span>
-      )}
+    <div className={styles.badges}>
+      <span className={styles.badge}>{label}</span>
+      {hasOverride && <span className={styles.status}>Local override</span>}
     </div>
   );
 }
@@ -684,7 +648,7 @@ function ModelBadge({
 function PlusIcon() {
   return (
     <svg
-      className="h-3.5 w-3.5"
+      className={shared.actionIcon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

@@ -33,16 +33,16 @@ LocalKit has two main goals: performance & search engine optimization (SEO); hen
 
 ### Tech Stack
 
-| Layer            | Technology                                         |
-| ---------------- | -------------------------------------------------- |
-| Framework        | Astro 5 (static site generation)                   |
-| UI Components    | React 19 (interactive islands)                     |
-| Styling          | Tailwind CSS 4 (utility-first) (AI is your friend) |
-| Image Processing | ImageMagick WASM                                   |
-| Video Processing | FFmpeg WASM                                        |
-| PDF Processing   | MuPDF WASM                                         |
-| Code Formatting  | Prettier + Clang-format WASM                       |
-| Bundler          | Vite (via Astro)                                   |
+| Layer            | Technology                            |
+| ---------------- | ------------------------------------- |
+| Framework        | Astro 5 (static site generation)      |
+| UI Components    | React 19 (interactive islands)        |
+| Styling          | CSS Modules and CSS custom properties |
+| Image Processing | ImageMagick WASM                      |
+| Video Processing | FFmpeg WASM                           |
+| PDF Processing   | MuPDF WASM                            |
+| Code Formatting  | Prettier + Clang-format WASM          |
+| Bundler          | Vite (via Astro)                      |
 
 ### File Organization
 

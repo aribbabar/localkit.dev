@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./SvgOptimizerTool.module.css";
 import CancelProcessing from "../CancelProcessing";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
@@ -148,16 +150,14 @@ export default function SvgOptimizerTool() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+    <div className={shared.toolGrid}>
       {errorNotice}
       {isOptimizing && <CancelProcessing cancel={cancel} />}
 
-      <div className="space-y-6">
+      <div className={shared.sections}>
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-cyan bg-accent-cyan/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? styles.dragging : shared.dragIdle
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -167,13 +167,13 @@ export default function SvgOptimizerTool() {
             type="file"
             multiple
             accept=".svg,image/svg+xml"
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={handleFileInputChange}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-cyan/20 bg-accent-cyan/10">
+          <div className={styles.uploadBadge}>
             <svg
-              className="h-7 w-7 text-accent-cyan"
+              className={styles.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -187,39 +187,34 @@ export default function SvgOptimizerTool() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
-            Drop SVG files here or{" "}
-            <span className="text-accent-cyan">browse</span>
+          <p className={shared.heading}>
+            Drop SVG files here or <span className={styles.accent}>browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             Optimize one file or batch-process a whole set locally
           </p>
         </div>
 
         {hasFiles && previewFile && (
-          <div className="overflow-hidden rounded-xl border border-border-card bg-bg-card">
-            <div className="flex items-center justify-between border-b border-border-card px-4 py-2">
-              <div className="flex items-center gap-2">
+          <div className={shared.card}>
+            <div className={styles.toolbar}>
+              <div className={shared.inline}>
                 {(["optimized", "original"] as ViewMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => setViewMode(mode)}
-                    className={`rounded-md px-2 py-1 text-[10px] font-medium transition-colors ${
-                      viewMode === mode
-                        ? "border border-accent-cyan/25 bg-accent-cyan/15 text-accent-cyan"
-                        : "text-text-muted hover:text-text-secondary"
+                    className={`${styles.tab} ${
+                      viewMode === mode ? styles.active : shared.quiet
                     }`}
                   >
                     {mode === "optimized" ? "Optimized" : "Original"}
                   </button>
                 ))}
               </div>
-              <div className="text-right">
-                <p className="max-w-44 truncate text-[10px] font-medium text-text-secondary">
-                  {previewFile.name}
-                </p>
-                <p className="text-[10px] text-text-muted">
+              <div className={styles.details}>
+                <p className={styles.fileName}>{previewFile.name}</p>
+                <p className={shared.microcopy}>
                   {previewResult?.error
                     ? "Optimization failed"
                     : previewResult
@@ -229,11 +224,11 @@ export default function SvgOptimizerTool() {
               </div>
             </div>
 
-            <div className="bg-bg-primary/40 p-4">
+            <div className={styles.canvas}>
               {previewResult?.error ? (
-                <div className="flex max-w-sm flex-col items-center gap-2 p-6 text-center">
+                <div className={styles.error}>
                   <svg
-                    className="h-8 w-8 text-accent-red"
+                    className={styles.errorIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -245,25 +240,17 @@ export default function SvgOptimizerTool() {
                       d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
                     />
                   </svg>
-                  <p className="text-xs font-medium text-accent-red">
-                    Optimization failed
-                  </p>
-                  <p className="text-[10px] text-text-muted">
-                    {previewResult.error}
-                  </p>
+                  <p className={styles.errorTitle}>Optimization failed</p>
+                  <p className={shared.microcopy}>{previewResult.error}</p>
                 </div>
               ) : viewMode === "original" ? (
-                <div className="space-y-2">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted">
-                    Original
-                  </p>
+                <div className={shared.stackSmall}>
+                  <p className={styles.message}>Original</p>
                   <CodePanel code={previewResult?.originalSvgString ?? ""} />
                 </div>
               ) : (
-                <div className="space-y-2">
-                  <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-cyan">
-                    Optimized
-                  </p>
+                <div className={shared.stackSmall}>
+                  <p className={styles.hint}>Optimized</p>
                   <CodePanel code={previewResult?.svgString ?? ""} />
                 </div>
               )}
@@ -272,19 +259,17 @@ export default function SvgOptimizerTool() {
         )}
 
         {isOptimizing && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-text-secondary">
-                Optimizing...
-              </span>
-              <span className="font-mono text-xs text-text-muted">
+          <div className={shared.panel}>
+            <div className={shared.progressHeader}>
+              <span className={shared.label}>Optimizing...</span>
+              <span className={shared.fileSize}>
                 {Math.min(progress.fileIndex + 1, progress.total)}/
                 {progress.total}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+            <div className={shared.progressTrack}>
               <div
-                className="h-full rounded-full bg-accent-cyan transition-all duration-300"
+                className={styles.progress}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -292,13 +277,11 @@ export default function SvgOptimizerTool() {
         )}
 
         {hasResults && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between gap-4">
+          <div className={shared.panel}>
+            <div className={styles.header}>
               <div>
-                <h3 className="font-display text-sm font-semibold text-accent-cyan">
-                  Optimization complete
-                </h3>
-                <p className="mt-0.5 text-[10px] text-text-muted">
+                <h3 className={styles.title}>Optimization complete</h3>
+                <p className={styles.summary}>
                   Saved {formatSize(totalBytesSaved)} across {successCount} file
                   {successCount === 1 ? "" : "s"}
                   {successCount > 0
@@ -306,7 +289,7 @@ export default function SvgOptimizerTool() {
                     : ""}
                 </p>
                 {failCount > 0 && (
-                  <p className="mt-0.5 text-[10px] text-accent-red">
+                  <p className={styles.status}>
                     {failCount} file{failCount === 1 ? "" : "s"} failed
                   </p>
                 )}
@@ -316,10 +299,10 @@ export default function SvgOptimizerTool() {
                   type="button"
                   onClick={downloadAll}
                   disabled={isZipping}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-accent-cyan/30 bg-accent-cyan/10 px-3 py-1.5 text-xs font-medium text-accent-cyan transition-all hover:bg-accent-cyan/20 disabled:pointer-events-none disabled:opacity-50"
+                  className={styles.action}
                 >
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -340,29 +323,29 @@ export default function SvgOptimizerTool() {
               )}
             </div>
 
-            <div className="space-y-2">
+            <div className={shared.stackSmall}>
               {optimizedResults.map((result, index) => (
                 <div
                   key={`${result.name}-${index}`}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
+                  className={`${styles.file} ${
                     result.error
                       ? previewIndex === index
-                        ? "border-accent-red/30 bg-accent-red/5"
-                        : "border-accent-red/20 bg-accent-red/5 hover:bg-accent-red/10"
+                        ? styles.failedSelected
+                        : styles.failed
                       : previewIndex === index
-                        ? "border-accent-cyan/30 bg-accent-cyan/5"
-                        : "border-accent-cyan/20 bg-accent-cyan/5 hover:bg-accent-cyan/10"
+                        ? styles.selected
+                        : styles.unselected
                   }`}
                   onClick={() => setPreviewIndex(index)}
                 >
                   <div
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded ${
-                      result.error ? "bg-accent-red/10" : "bg-accent-cyan/10"
+                    className={`${styles.badge} ${
+                      result.error ? styles.errorBadge : styles.successBadge
                     }`}
                   >
                     {result.error ? (
                       <svg
-                        className="h-4 w-4 text-accent-red"
+                        className={shared.errorIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -376,7 +359,7 @@ export default function SvgOptimizerTool() {
                       </svg>
                     ) : (
                       <svg
-                        className="h-4 w-4 text-accent-cyan"
+                        className={styles.fileIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -390,23 +373,18 @@ export default function SvgOptimizerTool() {
                       </svg>
                     )}
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-text-primary">
-                      {result.name}
-                    </p>
+                  <div className={shared.fileDetails}>
+                    <p className={shared.fileName}>{result.name}</p>
                     {result.error ? (
-                      <p
-                        className="truncate text-[10px] text-accent-red"
-                        title={result.error}
-                      >
+                      <p className={styles.fileStatus} title={result.error}>
                         Failed
                       </p>
                     ) : (
-                      <p className="text-[10px] text-text-muted">
+                      <p className={shared.microcopy}>
                         {formatSize(result.originalBytes)}
-                        <span className="mx-1 text-text-muted/60">&rarr;</span>
+                        <span className={shared.separator}>&rarr;</span>
                         {formatSize(result.optimizedBytes)}
-                        <span className="mx-1 text-text-muted/60">•</span>
+                        <span className={shared.separator}>•</span>
                         saved {formatPercent(result.savedPercent)}%
                       </p>
                     )}
@@ -418,7 +396,7 @@ export default function SvgOptimizerTool() {
                         event.stopPropagation();
                         downloadFile(result);
                       }}
-                      className="shrink-0 rounded-md border border-accent-cyan/30 bg-accent-cyan/10 px-2 py-1 text-[10px] font-medium text-accent-cyan transition-colors hover:bg-accent-cyan/20"
+                      className={styles.retry}
                     >
                       Save
                     </button>
@@ -430,43 +408,41 @@ export default function SvgOptimizerTool() {
         )}
       </div>
 
-      <div className="space-y-4">
-        <div className="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2 className="font-display text-sm font-semibold text-text-primary">
+      <div className={shared.stack}>
+        <div className={shared.panel}>
+          <h2 className={shared.heading}>
             Clean SVG markup without changing the artwork
           </h2>
-          <p className="mt-2 text-xs leading-relaxed text-text-muted">
+          <p className={styles.description}>
             This tool runs <code>svgtidy</code> locally in your browser to strip
             comments, metadata, hidden elements, and other redundant markup.
           </p>
-          <ul className="mt-4 space-y-2 text-[11px] text-text-secondary">
+          <ul className={styles.notes}>
             <li>Batch optimize multiple SVG files in one pass.</li>
             <li>Inspect the cleaned SVG code before downloading.</li>
             <li>Download one file or package the whole batch as a ZIP.</li>
           </ul>
         </div>
 
-        <div className="rounded-xl border border-border-card bg-bg-card p-5">
-          <div className="mb-4">
-            <p className="text-xs font-medium text-text-secondary">
-              Selected files
-            </p>
-            <p className="mt-0.5 text-[10px] text-text-muted">
+        <div className={shared.panel}>
+          <div className={shared.fieldGroup}>
+            <p className={shared.label}>Selected files</p>
+            <p className={styles.summary}>
               {selectedFiles.length
                 ? `${selectedFiles.length} file${selectedFiles.length === 1 ? "" : "s"} ready`
                 : "Add SVG files to begin"}
             </p>
           </div>
 
-          <div className="space-y-2">
+          <div className={shared.stackSmall}>
             <button
               type="button"
               onClick={optimizeFiles}
               disabled={!selectedFiles.length || isOptimizing}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-accent-cyan/30 bg-accent-cyan/10 px-4 py-2.5 text-sm font-semibold text-accent-cyan transition-all hover:bg-accent-cyan/20 disabled:pointer-events-none disabled:opacity-50"
+              className={styles.optimize}
             >
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -485,33 +461,31 @@ export default function SvgOptimizerTool() {
               type="button"
               onClick={clearFiles}
               disabled={!selectedFiles.length}
-              className="w-full rounded-lg border border-border-card bg-bg-secondary px-4 py-2 text-sm text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary disabled:pointer-events-none disabled:opacity-50"
+              className={styles.reset}
             >
               Clear files
             </button>
           </div>
 
           {previewResult && !previewResult.error && (
-            <div className="mt-5 rounded-lg border border-accent-cyan/20 bg-accent-cyan/5 p-4">
-              <p className="text-[10px] font-medium uppercase tracking-[0.18em] text-accent-cyan">
-                Selected Result
-              </p>
-              <div className="mt-3 space-y-2 text-xs text-text-secondary">
-                <div className="flex items-center justify-between gap-3">
+            <div className={styles.metrics}>
+              <p className={styles.hint}>Selected Result</p>
+              <div className={styles.stats}>
+                <div className={shared.toolbar}>
                   <span>Original size</span>
-                  <span className="font-mono text-text-primary">
+                  <span className={styles.original}>
                     {formatSize(previewResult.originalBytes)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className={shared.toolbar}>
                   <span>Optimized size</span>
-                  <span className="font-mono text-text-primary">
+                  <span className={styles.original}>
                     {formatSize(previewResult.optimizedBytes)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-3">
+                <div className={shared.toolbar}>
                   <span>Saved</span>
-                  <span className="font-mono text-accent-cyan">
+                  <span className={styles.saved}>
                     {formatSize(previewResult.bytesSaved)} (
                     {formatPercent(previewResult.savedPercent)}%)
                   </span>
@@ -521,36 +495,30 @@ export default function SvgOptimizerTool() {
           )}
 
           {selectedFiles.length > 0 && (
-            <div className="mt-5 space-y-1.5">
+            <div className={styles.options}>
               {selectedFiles.map((file, index) => (
                 <div
                   key={`${file.name}-${index}`}
-                  className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 ${
-                    previewIndex === index
-                      ? "border-accent-cyan/30 bg-accent-cyan/5"
-                      : "border-border-card bg-bg-secondary"
+                  className={`${styles.option} ${
+                    previewIndex === index ? styles.selected : shared.inactive
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setPreviewIndex(index)}
-                    className="min-w-0 flex-1 text-left"
+                    className={styles.optionLabel}
                   >
-                    <p className="truncate text-xs font-medium text-text-primary">
-                      {file.name}
-                    </p>
-                    <p className="text-[10px] text-text-muted">
-                      {formatSize(file.size)}
-                    </p>
+                    <p className={shared.fileName}>{file.name}</p>
+                    <p className={shared.microcopy}>{formatSize(file.size)}</p>
                   </button>
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
-                    className="rounded-md p-1 text-text-muted transition-colors hover:bg-bg-card hover:text-text-primary"
+                    className={styles.help}
                     aria-label={`Remove ${file.name}`}
                   >
                     <svg
-                      className="h-3.5 w-3.5"
+                      className={shared.actionIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -574,9 +542,5 @@ export default function SvgOptimizerTool() {
 }
 
 function CodePanel({ code }: { code: string }) {
-  return (
-    <pre className="max-h-[520px] overflow-auto rounded-lg border border-border-card bg-bg-secondary p-4 font-mono text-[11px] leading-relaxed text-text-primary whitespace-pre-wrap break-all">
-      {code}
-    </pre>
-  );
+  return <pre className={styles.code}>{code}</pre>;
 }

@@ -1,7 +1,6 @@
 // @ts-check
 import { defineConfig } from "astro/config";
 
-import tailwindcss from "@tailwindcss/vite";
 import wasm from "vite-plugin-wasm";
 
 import react from "@astrojs/react";
@@ -52,7 +51,7 @@ export default defineConfig({
   vite: {
     // Redaction runs on CPU inside its own worker. Skip the larger WebGPU runtime.
     resolve: { alias: { "onnxruntime-web/webgpu": "onnxruntime-web/wasm" } },
-    plugins: [mupdfBrowserNodeShim(), tailwindcss(), wasm()],
+    plugins: [mupdfBrowserNodeShim(), wasm()],
     worker: { format: "es", plugins: () => [mupdfBrowserNodeShim(), wasm()] },
     optimizeDeps: {
       include: ["jszip", "compromise", "docx"],

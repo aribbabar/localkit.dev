@@ -1,0 +1,131 @@
+.label {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-secondary);
+}
+.selected {
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-teal) 25%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-teal) 15%,
+    transparent
+  );
+  color: var(--color-accent-teal);
+}
+.idle {
+  border: 1px solid transparent;
+  color: var(--color-text-muted);
+}
+@media (hover: hover) {
+  .idle:hover {
+    color: var(--color-text-secondary);
+  }
+}
+.option {
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-1-5);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  transition: all var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+.example {
+  margin-left: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  opacity: 75%;
+}
+.separator {
+  margin-left: var(--space-2);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-muted);
+}
+.input {
+  width: 100%;
+  resize: vertical;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-primary);
+  transition: var(--transition-colors);
+}
+.input::placeholder {
+  color: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
+}
+.input:focus {
+  border-color: color-mix(in oklab, var(--color-accent-teal) 40%, transparent);
+  outline-style: none;
+  box-shadow: 0 0 0 1px
+    color-mix(in oklab, var(--color-accent-teal) 20%, transparent);
+}
+.convert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .convert:hover {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-secondary);
+  }
+}
+.convert:disabled {
+  pointer-events: none;
+  opacity: 40%;
+}
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .copy:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-teal) 10%,
+      transparent
+    );
+    color: var(--color-accent-teal);
+  }
+}
+.copy:disabled {
+  pointer-events: none;
+  opacity: 40%;
+}
+.output {
+  min-height: 4.5rem;
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: color-mix(in oklab, var(--color-bg-card) 60%, transparent);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  word-break: break-all;
+  white-space: pre-wrap;
+  color: var(--color-text-primary);
+}

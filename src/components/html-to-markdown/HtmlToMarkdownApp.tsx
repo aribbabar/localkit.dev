@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./HtmlToMarkdownApp.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -148,14 +150,14 @@ export default function HtmlToMarkdownApp() {
   /* ── Render ───────────────────────────────────────────────────── */
 
   return (
-    <div className="space-y-5">
+    <div className={shared.fields}>
       {/* ── Options toggle ────────────────────────────────────────── */}
       <button
         onClick={() => setShowOptions((v) => !v)}
-        className="inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
+        className={styles.optionsButton}
       >
         <svg
-          className={`h-3.5 w-3.5 transition-transform ${showOptions ? "rotate-90" : ""}`}
+          className={`${styles.chevron} ${showOptions ? styles.expanded : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -168,14 +170,12 @@ export default function HtmlToMarkdownApp() {
           />
         </svg>
         Conversion options
-        <span className="rounded bg-bg-card px-1.5 py-0.5 text-[10px] text-text-muted">
-          Turndown
-        </span>
+        <span className={styles.badge}>Turndown</span>
       </button>
 
       {showOptions && (
-        <div className="rounded-lg border border-border-card bg-bg-card/60 p-4">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+        <div className={styles.panel}>
+          <div className={styles.settings}>
             {/* Toggle options */}
             <ToggleOption
               label="Strip Styles"
@@ -264,16 +264,14 @@ export default function HtmlToMarkdownApp() {
 
       {/* ── Input ─────────────────────────────────────────────────── */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label className="text-xs font-medium text-text-secondary">
-            HTML Input
-          </label>
+        <div className={shared.fieldHeader}>
+          <label className={shared.label}>HTML Input</label>
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="inline-flex items-center gap-1 rounded-md border border-border-card bg-bg-secondary px-2 py-1 text-[10px] text-text-muted transition-colors hover:text-text-secondary hover:border-border-card-hover"
+            className={styles.sample}
           >
             <svg
-              className="h-3 w-3"
+              className={shared.smallIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -292,7 +290,7 @@ export default function HtmlToMarkdownApp() {
             type="file"
             accept=".html,.htm"
             onChange={handleFileUpload}
-            className="hidden"
+            className={shared.hidden}
           />
         </div>
         <textarea
@@ -305,7 +303,7 @@ export default function HtmlToMarkdownApp() {
           onKeyDown={handleKeyDown}
           placeholder={SAMPLE_HTML}
           rows={12}
-          className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-orange/40 focus:outline-none focus:ring-1 focus:ring-accent-orange/20 transition-colors resize-y leading-relaxed"
+          className={styles.editor}
         />
       </div>
 
@@ -313,10 +311,10 @@ export default function HtmlToMarkdownApp() {
       <button
         onClick={handleConvert}
         disabled={!input.trim()}
-        className="inline-flex items-center gap-2 rounded-lg border border-accent-orange/25 bg-accent-orange/15 px-4 py-2 text-sm font-medium text-accent-orange transition-all hover:bg-accent-orange/25 disabled:opacity-40 disabled:cursor-not-allowed"
+        className={styles.convert}
       >
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -329,32 +327,23 @@ export default function HtmlToMarkdownApp() {
           />
         </svg>
         Convert to Markdown
-        <span className="text-[10px] opacity-60">Ctrl+Enter</span>
+        <span className={styles.shortcut}>Ctrl+Enter</span>
       </button>
 
       {/* ── Error ─────────────────────────────────────────────────── */}
-      {error && (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400">
-          {error}
-        </div>
-      )}
+      {error && <div className={styles.error}>{error}</div>}
 
       {/* ── Output ────────────────────────────────────────────────── */}
       {output && (
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-medium text-text-secondary">
-              Markdown Output
-            </label>
-            <div className="flex items-center gap-1.5">
-              <button
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-md border border-border-card bg-bg-secondary px-2 py-1 text-[10px] text-text-muted transition-colors hover:text-text-secondary hover:border-border-card-hover"
-              >
+          <div className={shared.fieldHeader}>
+            <label className={shared.label}>Markdown Output</label>
+            <div className={styles.toolbar}>
+              <button onClick={handleCopy} className={styles.sample}>
                 {copied ? (
                   <>
                     <svg
-                      className="h-3 w-3 text-accent-green"
+                      className={styles.icon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -371,7 +360,7 @@ export default function HtmlToMarkdownApp() {
                 ) : (
                   <>
                     <svg
-                      className="h-3 w-3"
+                      className={shared.smallIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -387,12 +376,9 @@ export default function HtmlToMarkdownApp() {
                   </>
                 )}
               </button>
-              <button
-                onClick={handleDownload}
-                className="inline-flex items-center gap-1 rounded-md border border-border-card bg-bg-secondary px-2 py-1 text-[10px] text-text-muted transition-colors hover:text-text-secondary hover:border-border-card-hover"
-              >
+              <button onClick={handleDownload} className={styles.sample}>
                 <svg
-                  className="h-3 w-3"
+                  className={shared.smallIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -408,9 +394,7 @@ export default function HtmlToMarkdownApp() {
               </button>
             </div>
           </div>
-          <pre className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 font-mono text-sm text-text-primary overflow-x-auto leading-relaxed max-h-[500px] overflow-y-auto whitespace-pre-wrap">
-            {output}
-          </pre>
+          <pre className={styles.output}>{output}</pre>
         </div>
       )}
     </div>
@@ -431,24 +415,20 @@ function ToggleOption({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-text-secondary cursor-pointer">
+    <label className={styles.switchLabel}>
       <span>{label}</span>
       <button
         type="button"
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors ${
-          checked
-            ? "border-accent-orange/40 bg-accent-orange/20"
-            : "border-border-card bg-bg-secondary"
+        className={`${styles.switch} ${
+          checked ? styles.enabled : shared.inactive
         }`}
       >
         <span
-          className={`inline-block h-3.5 w-3.5 rounded-full transition-transform ${
-            checked
-              ? "translate-x-4 bg-accent-orange"
-              : "translate-x-0.5 bg-text-muted"
+          className={`${styles.thumb} ${
+            checked ? styles.thumbOn : shared.thumbOff
           }`}
         />
       </button>
@@ -469,11 +449,11 @@ function SelectOption({
 }) {
   return (
     <div>
-      <label className="mb-1 block text-xs text-text-secondary">{label}</label>
+      <label className={styles.label}>{label}</label>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-border-card bg-bg-secondary px-2 py-1 text-xs text-text-primary focus:border-accent-orange/40 focus:outline-none focus:ring-1 focus:ring-accent-orange/20 transition-colors"
+        className={styles.select}
       >
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>

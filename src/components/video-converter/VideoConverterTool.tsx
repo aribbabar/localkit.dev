@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./VideoConverterTool.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
 import { useToolError } from "../../hooks/useToolError";
@@ -296,16 +298,14 @@ export default function VideoConverterTool() {
       : 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+    <div className={shared.toolGrid}>
       {errorNotice}
 
-      <div className="space-y-6">
+      <div className={shared.sections}>
         {/* Drop zone */}
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-blue bg-accent-blue/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? styles.dragging : shared.dragIdle
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -315,13 +315,13 @@ export default function VideoConverterTool() {
             type="file"
             multiple
             accept="video/*,.mp4,.webm,.avi,.mkv,.mov,.flv,.ogv,.ts,.mpeg,.mpg,.3gp,.wmv,.m4v"
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={handleFileInputChange}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-blue/20 bg-accent-blue/10">
+          <div className={styles.uploadBadge}>
             <svg
-              className="h-7 w-7 text-accent-blue"
+              className={styles.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -335,28 +335,28 @@ export default function VideoConverterTool() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
-            Drop videos here or <span className="text-accent-blue">browse</span>
+          <p className={shared.heading}>
+            Drop videos here or <span className={styles.accent}>browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             MP4, WebM, AVI, MKV, MOV, FLV, OGV, TS, and more
           </p>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className={shared.hint}>
             Multiple files supported for batch conversion
           </p>
         </div>
 
         {/* FFmpeg log viewer */}
         {(isConverting || logs.length > 0) && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-4">
+          <div className={styles.logPanel}>
             <button
               type="button"
               onClick={() => setShowLogs(!showLogs)}
-              className="flex w-full items-center justify-between text-xs font-medium text-text-secondary"
+              className={styles.toggle}
             >
               <span>FFmpeg Output</span>
               <svg
-                className={`h-4 w-4 transition-transform ${showLogs ? "rotate-180" : ""}`}
+                className={`${styles.chevron} ${showLogs ? shared.expanded : ""}`}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -370,7 +370,7 @@ export default function VideoConverterTool() {
               </svg>
             </button>
             {showLogs && (
-              <pre className="mt-3 max-h-48 overflow-auto rounded-lg bg-bg-primary p-3 font-mono text-[10px] leading-relaxed text-text-muted">
+              <pre className={styles.logs}>
                 {logs.length ? logs.join("\n") : "Waiting for output..."}
               </pre>
             )}
@@ -379,35 +379,33 @@ export default function VideoConverterTool() {
       </div>
 
       {/* Right sidebar */}
-      <div className="space-y-4">
+      <div className={shared.stack}>
         {/* Selected files panel */}
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.heading}>
                 Selected Files{" "}
-                <span className="text-text-muted">
-                  ({selectedFiles.length})
-                </span>
+                <span className={shared.muted}>({selectedFiles.length})</span>
               </h3>
               <button
                 type="button"
                 onClick={clearFiles}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Clear all
               </button>
             </div>
 
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div className={shared.fileList}>
               {selectedFiles.map((file, index) => (
                 <div
                   key={`${file.name}-${file.size}-${index}`}
-                  className="flex items-center gap-3 rounded-lg border border-border-card bg-bg-secondary px-3 py-2"
+                  className={shared.fileRow}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-blue/10">
+                  <div className={styles.fileBadge}>
                     <svg
-                      className="h-4 w-4 text-accent-blue"
+                      className={styles.fileIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -420,22 +418,18 @@ export default function VideoConverterTool() {
                       />
                     </svg>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-text-primary">
-                      {file.name}
-                    </p>
-                    <p className="text-[10px] text-text-muted">
-                      {formatSize(file.size)}
-                    </p>
+                  <div className={shared.fileDetails}>
+                    <p className={shared.fileName}>{file.name}</p>
+                    <p className={shared.microcopy}>{formatSize(file.size)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
-                    className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
+                    className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
                     <svg
-                      className="h-4 w-4"
+                      className={shared.icon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -456,25 +450,20 @@ export default function VideoConverterTool() {
 
         {/* Conversion settings */}
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Conversion Settings
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Conversion Settings</h3>
 
-            <div className="space-y-4">
+            <div className={shared.stack}>
               {/* Output format */}
               <div>
-                <label
-                  htmlFor="output-format"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
+                <label htmlFor="output-format" className={shared.fieldLabel}>
                   Output Format
                 </label>
                 <select
                   id="output-format"
                   value={outputFormat}
                   onChange={(e) => setOutputFormat(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.select}
                 >
                   <optgroup label="Video">
                     {VIDEO_FORMATS.filter(
@@ -499,10 +488,8 @@ export default function VideoConverterTool() {
 
               {/* Conversion mode */}
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-text-secondary">
-                  Conversion Mode
-                </label>
-                <div className="grid grid-cols-3 gap-1 rounded-lg border border-border-card bg-bg-secondary p-1">
+                <label className={shared.fieldLabel}>Conversion Mode</label>
+                <div className={styles.choices}>
                   {CONVERSION_MODE_OPTIONS.map((mode) => (
                     <button
                       key={mode.value}
@@ -510,16 +497,14 @@ export default function VideoConverterTool() {
                       onClick={() =>
                         setConversionMode(mode.value as ConversionMode)
                       }
-                      className={`rounded-md px-2 py-1.5 text-center transition-colors ${
+                      className={`${styles.option} ${
                         conversionMode === mode.value
-                          ? "bg-accent-blue text-white"
-                          : "text-text-muted hover:bg-bg-card hover:text-text-secondary"
+                          ? styles.active
+                          : styles.idle
                       }`}
                       title={mode.description}
                     >
-                      <span className="block text-xs font-semibold">
-                        {mode.label}
-                      </span>
+                      <span className={styles.label}>{mode.label}</span>
                     </button>
                   ))}
                 </div>
@@ -530,17 +515,14 @@ export default function VideoConverterTool() {
                 <>
                   {/* Quality */}
                   <div>
-                    <label
-                      htmlFor="quality"
-                      className="mb-1.5 block text-xs font-medium text-text-secondary"
-                    >
+                    <label htmlFor="quality" className={shared.fieldLabel}>
                       Quality
                     </label>
                     <select
                       id="quality"
                       value={quality}
                       onChange={(e) => setQuality(e.target.value)}
-                      className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                      className={shared.select}
                     >
                       {QUALITY_PRESETS.map((p) => (
                         <option key={p.value} value={p.value}>
@@ -552,17 +534,14 @@ export default function VideoConverterTool() {
 
                   {/* Resolution */}
                   <div>
-                    <label
-                      htmlFor="resolution"
-                      className="mb-1.5 block text-xs font-medium text-text-secondary"
-                    >
+                    <label htmlFor="resolution" className={shared.fieldLabel}>
                       Resolution
                     </label>
                     <select
                       id="resolution"
                       value={resolution}
                       onChange={(e) => setResolution(e.target.value)}
-                      className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                      className={shared.select}
                     >
                       {RESOLUTION_OPTIONS.map((r) => (
                         <option key={r.value} value={r.value}>
@@ -574,17 +553,14 @@ export default function VideoConverterTool() {
 
                   {/* Frame rate */}
                   <div>
-                    <label
-                      htmlFor="framerate"
-                      className="mb-1.5 block text-xs font-medium text-text-secondary"
-                    >
+                    <label htmlFor="framerate" className={shared.fieldLabel}>
                       Frame Rate
                     </label>
                     <select
                       id="framerate"
                       value={frameRate}
                       onChange={(e) => setFrameRate(Number(e.target.value))}
-                      className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                      className={shared.select}
                     >
                       {FRAMERATE_OPTIONS.map((fr) => (
                         <option key={fr.value} value={fr.value}>
@@ -597,17 +573,14 @@ export default function VideoConverterTool() {
                   {/* Encoding preset */}
                   {outputFormat !== "gif" && outputFormat !== "webm" && (
                     <div>
-                      <label
-                        htmlFor="preset"
-                        className="mb-1.5 block text-xs font-medium text-text-secondary"
-                      >
+                      <label htmlFor="preset" className={shared.fieldLabel}>
                         Encoding Speed
                       </label>
                       <select
                         id="preset"
                         value={preset}
                         onChange={(e) => setPreset(e.target.value)}
-                        className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                        className={shared.select}
                       >
                         {PRESET_OPTIONS.map((p) => (
                           <option key={p.value} value={p.value}>
@@ -619,22 +592,20 @@ export default function VideoConverterTool() {
                   )}
 
                   {/* Mute audio */}
-                  <label className="flex cursor-pointer items-center gap-2.5">
+                  <label className={shared.checkboxLabel}>
                     <input
                       type="checkbox"
                       checked={muteAudio}
                       onChange={(e) => setMuteAudio(e.target.checked)}
-                      className="sr-only"
+                      className={shared.visuallyHidden}
                     />
                     <div
-                      className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
-                        muteAudio
-                          ? "border-accent-blue bg-accent-blue/20"
-                          : "border-border-card bg-bg-secondary"
+                      className={`${shared.checkbox} ${
+                        muteAudio ? styles.checked : shared.inactive
                       }`}
                     >
                       <svg
-                        className={`h-3 w-3 text-accent-blue ${muteAudio ? "block" : "hidden"}`}
+                        className={`${styles.checkIcon} ${muteAudio ? shared.block : shared.hidden}`}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -647,7 +618,7 @@ export default function VideoConverterTool() {
                         />
                       </svg>
                     </div>
-                    <span className="text-xs text-text-secondary">
+                    <span className={shared.description}>
                       Remove audio track
                     </span>
                   </label>
@@ -657,18 +628,15 @@ export default function VideoConverterTool() {
               {/* Audio bitrate (shown for all except muted) */}
               {!muteAudio && (
                 <div>
-                  <label
-                    htmlFor="audio-bitrate"
-                    className="mb-1.5 block text-xs font-medium text-text-secondary"
-                  >
+                  <label htmlFor="audio-bitrate" className={shared.fieldLabel}>
                     Audio Bitrate{" "}
-                    <span className="text-text-muted">(optional)</span>
+                    <span className={shared.muted}>(optional)</span>
                   </label>
                   <select
                     id="audio-bitrate"
                     value={audioBitrate}
                     onChange={(e) => setAudioBitrate(e.target.value)}
-                    className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                    className={shared.select}
                   >
                     {AUDIO_BITRATE_OPTIONS.map((ab) => (
                       <option key={ab.value} value={ab.value}>
@@ -685,10 +653,10 @@ export default function VideoConverterTool() {
               type="button"
               onClick={convertFiles}
               disabled={isConverting}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-blue px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-blue/80 hover:shadow-[0_0_24px_rgba(59,130,246,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+              className={styles.convert}
             >
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -709,40 +677,38 @@ export default function VideoConverterTool() {
                   : "Convert"}
             </button>
             {hasFiles && !canUseThreads && (
-              <p className="mt-3 text-[10px] leading-relaxed text-text-muted">
+              <p className={styles.hint}>
                 Running single-threaded because cross-origin isolation is not
                 available in this browser session.
               </p>
             )}
             {ffmpegEngine && (
-              <p className="mt-2 text-[10px] text-text-muted">
-                Engine ready: {ffmpegEngine}
-              </p>
+              <p className={styles.note}>Engine ready: {ffmpegEngine}</p>
             )}
           </div>
         )}
 
         {/* Progress */}
         {isConverting && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-text-secondary">
+          <div className={shared.panel}>
+            <div className={shared.progressHeader}>
+              <span className={shared.label}>
                 {loadingFFmpeg ? "Loading FFmpeg WASM..." : "Converting..."}
               </span>
-              <span className="font-mono text-xs text-text-muted">
+              <span className={shared.fileSize}>
                 {progress.fileIndex}/{progress.total}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+            <div className={shared.progressTrack}>
               <div
-                className="h-full rounded-full bg-accent-blue transition-all duration-300"
+                className={styles.progress}
                 style={{
                   width: `${Math.round(overallProgress)}%`,
                 }}
               />
             </div>
             {!loadingFFmpeg && (
-              <p className="mt-2 text-[10px] text-text-muted">
+              <p className={styles.note}>
                 File {Math.min(progress.fileIndex + 1, progress.total)} of{" "}
                 {progress.total}
                 {progress.fileProgress > 0 &&
@@ -754,19 +720,17 @@ export default function VideoConverterTool() {
 
         {/* Converted files */}
         {convertedFiles.length > 0 && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-accent-green">
-                Conversion Complete
-              </h3>
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.successTitle}>Conversion Complete</h3>
               <button
                 type="button"
                 onClick={downloadAll}
                 disabled={isZipping}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20 disabled:pointer-events-none disabled:opacity-50"
+                className={shared.secondaryButton}
               >
                 <svg
-                  className="h-3.5 w-3.5"
+                  className={shared.actionIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -786,15 +750,15 @@ export default function VideoConverterTool() {
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className={shared.stackSmall}>
               {convertedFiles.map((file, index) => (
                 <div
                   key={`${file.name}-${getConvertedFileSize(file)}-${index}`}
-                  className="flex items-center gap-3 rounded-lg border border-accent-green/20 bg-accent-green/5 px-3 py-2"
+                  className={shared.resultRow}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-green/10">
+                  <div className={shared.resultBadge}>
                     <svg
-                      className="h-4 w-4 text-accent-green"
+                      className={shared.successIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -807,11 +771,9 @@ export default function VideoConverterTool() {
                       />
                     </svg>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-text-primary">
-                      {file.name}
-                    </p>
-                    <p className="text-[10px] text-text-muted">
+                  <div className={shared.fileDetails}>
+                    <p className={shared.fileName}>{file.name}</p>
+                    <p className={shared.microcopy}>
                       {formatSize(getConvertedFileSize(file))} ·{" "}
                       {formatStrategy(file)}
                       {file.timings.totalMs
@@ -822,7 +784,7 @@ export default function VideoConverterTool() {
                   <button
                     type="button"
                     onClick={() => downloadFile(convertedFiles[index])}
-                    className="shrink-0 rounded-md border border-accent-green/30 bg-accent-green/10 px-2 py-1 text-[10px] font-medium text-accent-green transition-colors hover:bg-accent-green/20"
+                    className={shared.downloadButton}
                   >
                     Save
                   </button>

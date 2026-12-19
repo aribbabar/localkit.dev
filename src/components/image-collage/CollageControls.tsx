@@ -1,3 +1,5 @@
+import localStyles from "./CollageControls.module.css";
+import shared from "../ui/Shared.module.css";
 import styles from "./ImageCollageMakerTool.module.css";
 export function IconButton({
   label,
@@ -15,12 +17,12 @@ export function IconButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border-card bg-bg-secondary text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary disabled:pointer-events-none disabled:opacity-40"
+      className={localStyles.button}
       aria-label={label}
       title={label}
     >
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -45,17 +47,15 @@ export function SegmentedControl({
 }) {
   return (
     <div>
-      <p className="mb-1.5 text-xs font-medium text-text-secondary">{label}</p>
-      <div className="grid grid-cols-2 gap-1 rounded-lg border border-border-card bg-bg-secondary p-1">
+      <p className={localStyles.label}>{label}</p>
+      <div className={localStyles.options}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-              value === option.value
-                ? "bg-accent-purple/20 text-accent-purple"
-                : "text-text-muted hover:text-text-secondary"
+            className={`${localStyles.option} ${
+              value === option.value ? localStyles.selected : shared.quiet
             }`}
           >
             {option.label}
@@ -85,9 +85,9 @@ export function SliderField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary">
+      <label className={shared.labelRow}>
         <span>{label}</span>
-        <span className="font-mono text-text-muted">
+        <span className={shared.value}>
           {value}
           {unit}
         </span>
@@ -99,7 +99,7 @@ export function SliderField({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className={`${styles.range} w-full`}
+        className={`${styles.range} ${shared.control}`}
       />
     </div>
   );

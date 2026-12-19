@@ -1,9 +1,5 @@
 export type CollageRatioPreset =
-  | "auto"
-  | "square"
-  | "portrait"
-  | "landscape"
-  | "photo";
+  "auto" | "square" | "portrait" | "landscape" | "photo";
 
 export interface CollageImageInput {
   id: string;

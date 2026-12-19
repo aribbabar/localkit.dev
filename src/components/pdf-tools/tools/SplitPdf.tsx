@@ -1,3 +1,5 @@
+import shared from "../../ui/Shared.module.css";
+import styles from "./SplitPdf.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { usePdfFile } from "../usePdfFile";
@@ -97,7 +99,7 @@ export default function SplitPdf() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -108,20 +110,16 @@ export default function SplitPdf() {
           label="Drop a PDF file here"
           hint="or click to browse"
         >
-          <p className="mt-1.5 text-xs text-text-muted">
-            Split a PDF into multiple files
-          </p>
+          <p className={shared.fileHint}>Split a PDF into multiple files</p>
         </PdfDropZone>
       ) : (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
               <div>
-                <p className="text-sm font-medium text-text-primary">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={shared.title}>{file.name}</p>
+                <p className={shared.caption}>
                   {formatSize(file.size)} &middot; {pageCount} page
                   {pageCount !== 1 ? "s" : ""}
                 </p>
@@ -130,7 +128,7 @@ export default function SplitPdf() {
                 type="button"
                 disabled={isProcessing}
                 onClick={clearAll}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Change file
               </button>
@@ -138,36 +136,34 @@ export default function SplitPdf() {
           </div>
 
           {/* Split mode selector */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Split Mode
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Split Mode</h3>
 
-            <div className="space-y-3">
-              <label className="flex cursor-pointer items-center gap-3">
+            <div className={styles.options}>
+              <label className={styles.option}>
                 <input
                   type="radio"
                   name="splitMode"
                   value="each"
                   checked={splitMode === "each"}
                   onChange={() => setSplitMode("each")}
-                  className="accent-accent-red"
+                  className={styles.radio}
                 />
-                <span className="text-xs text-text-secondary">
+                <span className={shared.description}>
                   Split into individual pages
                 </span>
               </label>
 
-              <label className="flex cursor-pointer items-center gap-3">
+              <label className={styles.option}>
                 <input
                   type="radio"
                   name="splitMode"
                   value="every"
                   checked={splitMode === "every"}
                   onChange={() => setSplitMode("every")}
-                  className="accent-accent-red"
+                  className={styles.radio}
                 />
-                <span className="text-xs text-text-secondary">Split every</span>
+                <span className={shared.description}>Split every</span>
                 {splitMode === "every" && (
                   <input
                     type="number"
@@ -177,26 +173,24 @@ export default function SplitPdf() {
                     onChange={(e) =>
                       setEveryN(Math.max(1, parseInt(e.target.value, 10) || 1))
                     }
-                    className="w-16 rounded-lg border border-border-card bg-bg-secondary px-2 py-1 text-xs text-text-primary outline-none focus:border-border-card-hover"
+                    className={styles.count}
                   />
                 )}
                 {splitMode === "every" && (
-                  <span className="text-xs text-text-secondary">page(s)</span>
+                  <span className={shared.description}>page(s)</span>
                 )}
               </label>
 
-              <label className="flex cursor-pointer items-center gap-3">
+              <label className={styles.option}>
                 <input
                   type="radio"
                   name="splitMode"
                   value="range"
                   checked={splitMode === "range"}
                   onChange={() => setSplitMode("range")}
-                  className="accent-accent-red"
+                  className={styles.radio}
                 />
-                <span className="text-xs text-text-secondary">
-                  Extract page range
-                </span>
+                <span className={shared.description}>Extract page range</span>
               </label>
 
               {splitMode === "range" && (
@@ -205,7 +199,7 @@ export default function SplitPdf() {
                   placeholder="e.g. 1-3, 5, 7-10"
                   value={rangeInput}
                   onChange={(e) => setRangeInput(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.input}
                 />
               )}
             </div>

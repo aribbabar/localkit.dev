@@ -1,4 +1,5 @@
 ---
+import styles from "./DocSidebar.module.css";
 import { getCollection } from "astro:content";
 
 import DocIcon from "./DocIcon.astro";
@@ -17,21 +18,17 @@ const overviewDoc = sortedDocs.find((d) => d.id === "index");
 const toolDocs = sortedDocs.filter((d) => d.id !== "index");
 ---
 
-<aside class="hidden lg:block">
-  <div class="sticky top-28 w-56">
-    <h4 class="mb-3 font-display text-xs font-semibold uppercase tracking-wider text-text-secondary">
-      Documentation
-    </h4>
-    <nav class="space-y-1" aria-label="Documentation navigation">
+<aside class={styles.sidebar}>
+  <div class={styles.sticky}>
+    <h4 class={styles.title}>Documentation</h4>
+    <nav class={styles.links} aria-label="Documentation navigation">
       {/* Overview link */}
       {overviewDoc && (
         <a
           href="/docs/"
           class:list={[
-            "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-            !currentSlug
-              ? "bg-bg-card border border-border-card-hover text-text-primary"
-              : "text-text-muted hover:text-text-secondary hover:bg-bg-card/50",
+            styles.link,
+            !currentSlug ? styles.current : styles.inactive,
           ]}
         >
           <DocIcon name={overviewDoc.data.icon} size={14} />
@@ -40,7 +37,7 @@ const toolDocs = sortedDocs.filter((d) => d.id !== "index");
       )}
 
       {/* Divider */}
-      <div class="!my-3 border-t border-border-card"></div>
+      <div class={styles.divider}></div>
 
       {/* Tool docs */}
       {toolDocs.map((doc) => {
@@ -49,10 +46,8 @@ const toolDocs = sortedDocs.filter((d) => d.id !== "index");
           <a
             href={`/docs/${doc.id}/`}
             class:list={[
-              "flex items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors",
-              isActive
-                ? "bg-bg-card border border-border-card-hover text-text-primary"
-                : "text-text-muted hover:text-text-secondary hover:bg-bg-card/50",
+              styles.link,
+              isActive ? styles.current : styles.inactive,
             ]}
           >
             <DocIcon name={doc.data.icon} size={14} />

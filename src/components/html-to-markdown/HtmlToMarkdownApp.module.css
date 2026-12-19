@@ -1,0 +1,244 @@
+.optionsButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .optionsButton:hover {
+    color: var(--color-text-secondary);
+  }
+}
+.expanded {
+  rotate: 90deg;
+}
+.chevron {
+  height: var(--space-3-5);
+  width: var(--space-3-5);
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+}
+.badge {
+  border-radius: 0.25rem;
+  background-color: var(--color-bg-card);
+  padding-inline: var(--space-1-5);
+  padding-block: var(--space-0-5);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+.panel {
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: color-mix(in oklab, var(--color-bg-card) 60%, transparent);
+  padding: var(--space-4);
+}
+.settings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-6);
+  row-gap: var(--space-3);
+}
+@media (min-width: 40rem) {
+  .settings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.sample {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: 10px;
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .sample:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-secondary);
+  }
+}
+.editor {
+  width: 100%;
+  resize: vertical;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-primary);
+  transition: var(--transition-colors);
+}
+.editor::placeholder {
+  color: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
+}
+.editor:focus {
+  border-color: color-mix(
+    in oklab,
+    var(--color-accent-orange) 40%,
+    transparent
+  );
+  outline-style: none;
+  box-shadow: 0 0 0 1px
+    color-mix(in oklab, var(--color-accent-orange) 20%, transparent);
+}
+.convert {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-orange) 25%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-orange) 15%,
+    transparent
+  );
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-orange);
+  transition: all var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+@media (hover: hover) {
+  .convert:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-orange) 25%,
+      transparent
+    );
+  }
+}
+.convert:disabled {
+  cursor: not-allowed;
+  opacity: 40%;
+}
+.shortcut {
+  font-size: 10px;
+  opacity: 60%;
+}
+.error {
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in oklab, var(--color-red-500) 30%, transparent);
+  background-color: color-mix(in oklab, var(--color-red-500) 10%, transparent);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-red-400);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1-5);
+}
+.icon {
+  height: var(--space-3);
+  width: var(--space-3);
+  color: var(--color-accent-green);
+}
+.output {
+  max-height: 500px;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  white-space: pre-wrap;
+  color: var(--color-text-primary);
+}
+.switchLabel {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-secondary);
+}
+.enabled {
+  border-color: color-mix(
+    in oklab,
+    var(--color-accent-orange) 40%,
+    transparent
+  );
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-orange) 20%,
+    transparent
+  );
+}
+.switch {
+  position: relative;
+  display: inline-flex;
+  height: var(--space-5);
+  width: var(--space-9);
+  flex-shrink: 0;
+  align-items: center;
+  border-radius: 9999px;
+  border-width: 1px;
+  transition: var(--transition-colors);
+}
+.thumbOn {
+  translate: var(--space-4);
+  background-color: var(--color-accent-orange);
+}
+.thumb {
+  display: inline-block;
+  height: var(--space-3-5);
+  width: var(--space-3-5);
+  border-radius: 9999px;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+}
+.label {
+  margin-bottom: var(--space-1);
+  display: block;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-secondary);
+}
+.select {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-primary);
+  transition: var(--transition-colors);
+}
+.select:focus {
+  border-color: color-mix(
+    in oklab,
+    var(--color-accent-orange) 40%,
+    transparent
+  );
+  outline-style: none;
+  box-shadow: 0 0 0 1px
+    color-mix(in oklab, var(--color-accent-orange) 20%, transparent);
+}

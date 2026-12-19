@@ -1,4 +1,6 @@
 ---
+import styles from "./DocPage.module.css";
+import shared from "../../components/ui/Shared.module.css";
 import { getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
@@ -75,29 +77,6 @@ const jsonLd = [
     ],
   },
 ];
-
-// Accent color mapping
-const accentBg: Record<string, string> = {
-  purple: "bg-accent-purple/6",
-  blue: "bg-accent-blue/6",
-  red: "bg-accent-red/6",
-  cyan: "bg-accent-cyan/6",
-  indigo: "bg-accent-indigo/6",
-  teal: "bg-accent-teal/6",
-  orange: "bg-accent-orange/6",
-};
-const accentBg2: Record<string, string> = {
-  purple: "bg-accent-purple/5",
-  blue: "bg-accent-blue/5",
-  red: "bg-accent-red/5",
-  cyan: "bg-accent-cyan/5",
-  indigo: "bg-accent-indigo/5",
-  teal: "bg-accent-teal/5",
-  orange: "bg-accent-orange/5",
-};
-
-const bg1 = accentBg[entry.data.accent] || "bg-accent-indigo/6";
-const bg2 = accentBg2[entry.data.accent] || "bg-accent-indigo/5";
 ---
 
 <Layout title={pageTitle} description={pageDescription} ogType="article">
@@ -106,79 +85,61 @@ const bg2 = accentBg2[entry.data.accent] || "bg-accent-indigo/5";
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
+  <main class={shared.page}>
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class={`absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full ${bg1} blur-[120px]`}
-      >
-      </div>
-      <div
-        class={`absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full ${bg2} blur-[100px]`}
-      >
-      </div>
+    <div
+      class={shared.backdrop}
+      style={`--accent:var(--color-accent-${entry.data.accent}, var(--color-accent-indigo))`}
+    >
+      <div class={styles.upperGlow}></div>
+      <div class={styles.lowerGlow}></div>
     </div>
 
-    <div class="relative mx-auto max-w-7xl px-6">
+    <div class={shared.container}>
       <!-- Breadcrumb -->
-      <div class="mb-8">
-        <nav
-          class="flex items-center gap-1.5 text-xs text-text-muted"
-          aria-label="Breadcrumb"
-        >
-          <a href="/" class="transition-colors hover:text-text-secondary"
-            >Home</a
-          >
-          <ChevronRight class="h-3 w-3" />
-          <a href="/docs/" class="transition-colors hover:text-text-secondary"
-            >Docs</a
-          >
-          <ChevronRight class="h-3 w-3" />
-          <span class="text-text-secondary">{entry.data.title}</span>
+      <div class={shared.pageHeader}>
+        <nav class={styles.breadcrumbs} aria-label="Breadcrumb">
+          <a href="/" class={styles.link}>
+            Home
+          </a>
+          <ChevronRight class={shared.smallIcon} />
+          <a href="/docs/" class={styles.link}>
+            Docs
+          </a>
+          <ChevronRight class={shared.smallIcon} />
+          <span class={styles.current}>{entry.data.title}</span>
         </nav>
       </div>
 
-      <div class="flex gap-10">
+      <div class={styles.layout}>
         <!-- Left sidebar -->
         <DocSidebar currentSlug={entry.id} />
 
         <!-- Main content -->
-        <div class="min-w-0 flex-1">
-          <header class="mb-10">
-            <div class="mb-2 flex items-center gap-3">
+        <div class={shared.fileDetails}>
+          <header class={styles.header}>
+            <div class={styles.heading}>
               <DocIcon name={entry.data.icon} size={28} />
-              <h1 class="font-display text-3xl font-bold text-text-primary">
-                {entry.data.title}
-              </h1>
+              <h1 class={styles.title}>{entry.data.title}</h1>
             </div>
-            <p class="text-text-secondary">{entry.data.description}</p>
-            <div class="mt-3 flex items-center gap-4">
-              <span class="text-xs text-text-muted">
-                Last updated: {
-                  entry.data.lastUpdated.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })
-                }
+            <p class={styles.current}>{entry.data.description}</p>
+            <div class={styles.actions}>
+              <span class={shared.caption}>
+                Last updated:{" "}
+                {entry.data.lastUpdated.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
               </span>
-              {
-                entry.data.tool && (
-                  <a
-                    href={`/tools/${entry.data.tool}/`}
-                    class="inline-flex items-center gap-1.5 rounded-full border border-border-card bg-bg-secondary px-3 py-1 text-xs text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
-                  >
-                    <ExternalLink class="h-3 w-3" />
-                    Try this tool
-                  </a>
-                )
-              }
-              <button
-                id="copy-page-btn"
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border border-border-card bg-bg-secondary px-3 py-1 text-xs text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
-              >
-                <ClipboardCopy class="h-3 w-3" />
+              {entry.data.tool && (
+                <a href={`/tools/${entry.data.tool}/`} class={styles.button}>
+                  <ExternalLink class={shared.smallIcon} />
+                  Try this tool
+                </a>
+              )}
+              <button id="copy-page-btn" type="button" class={styles.button}>
+                <ClipboardCopy class={shared.smallIcon} />
                 <span id="copy-page-label">Copy page</span>
               </button>
             </div>
@@ -189,29 +150,17 @@ const bg2 = accentBg2[entry.data.accent] || "bg-accent-indigo/5";
           </article>
 
           <!-- Prev/Next navigation -->
-          <nav
-            class="mt-16 flex items-center justify-between border-t border-border-card pt-8"
-          >
-            <a
-              href="/docs/"
-              class="group flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-primary"
-            >
-              <ArrowLeft
-                class="h-4 w-4 transition-transform group-hover:-translate-x-0.5"
-              />
+          <nav class={styles.pagination}>
+            <a href="/docs/" class={styles.pageLink}>
+              <ArrowLeft class={styles.previous} />
               All docs
             </a>
-            {
-              entry.data.tool && (
-                <a
-                  href={`/tools/${entry.data.tool}/`}
-                  class="group flex items-center gap-2 text-sm text-text-muted transition-colors hover:text-text-primary"
-                >
-                  Open tool
-                  <ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
-                </a>
-              )
-            }
+            {entry.data.tool && (
+              <a href={`/tools/${entry.data.tool}/`} class={styles.pageLink}>
+                Open tool
+                <ArrowRight class={styles.next} />
+              </a>
+            )}
           </nav>
         </div>
 

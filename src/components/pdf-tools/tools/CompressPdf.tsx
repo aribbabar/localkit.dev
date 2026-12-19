@@ -1,3 +1,5 @@
+import shared from "../../ui/Shared.module.css";
+import styles from "./CompressPdf.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { useToolError } from "../../../hooks/useToolError";
@@ -56,7 +58,7 @@ export default function CompressPdf() {
       : null;
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -67,20 +69,16 @@ export default function CompressPdf() {
           label="Drop a PDF file here"
           hint="or click to browse"
         >
-          <p className="mt-1.5 text-xs text-text-muted">
-            Compress and optimize PDF file size
-          </p>
+          <p className={shared.fileHint}>Compress and optimize PDF file size</p>
         </PdfDropZone>
       ) : (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
               <div>
-                <p className="text-sm font-medium text-text-primary">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={shared.title}>{file.name}</p>
+                <p className={shared.caption}>
                   Original size: {formatSize(file.size)}
                 </p>
               </div>
@@ -88,7 +86,7 @@ export default function CompressPdf() {
                 type="button"
                 disabled={isProcessing}
                 onClick={clearAll}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Change file
               </button>
@@ -96,11 +94,9 @@ export default function CompressPdf() {
           </div>
 
           {/* Compress info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-3 text-sm font-semibold text-text-primary">
-              Compression
-            </h3>
-            <p className="text-xs text-text-muted">
+          <div className={shared.panel}>
+            <h3 className={shared.panelTitle}>Compression</h3>
+            <p className={shared.caption}>
               Removes unused objects, compresses streams, and linearizes the PDF
               for faster web loading. Lossless — no quality reduction.
             </p>
@@ -120,27 +116,21 @@ export default function CompressPdf() {
       {result && (
         <>
           {/* Size comparison */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="grid grid-cols-3 gap-4 text-center">
+          <div className={shared.panel}>
+            <div className={styles.metrics}>
               <div>
-                <p className="text-xs text-text-muted">Original</p>
-                <p className="font-mono text-sm font-semibold text-text-primary">
-                  {formatSize(file!.size)}
-                </p>
+                <p className={shared.caption}>Original</p>
+                <p className={styles.before}>{formatSize(file!.size)}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted">Compressed</p>
-                <p className="font-mono text-sm font-semibold text-accent-green">
-                  {formatSize(result.blob.size)}
-                </p>
+                <p className={shared.caption}>Compressed</p>
+                <p className={styles.after}>{formatSize(result.blob.size)}</p>
               </div>
               <div>
-                <p className="text-xs text-text-muted">Savings</p>
+                <p className={shared.caption}>Savings</p>
                 <p
-                  className={`font-mono text-sm font-semibold ${
-                    Number(savings) > 0
-                      ? "text-accent-green"
-                      : "text-text-muted"
+                  className={`${styles.change} ${
+                    Number(savings) > 0 ? shared.success : shared.muted
                   }`}
                 >
                   {Number(savings) > 0 ? `${savings}%` : "No reduction"}

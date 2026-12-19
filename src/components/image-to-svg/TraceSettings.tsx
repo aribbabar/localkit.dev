@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import localStyles from "./TraceSettings.module.css";
 import type { ChangeEvent } from "react";
 import styles from "./ImageToSvgTool.module.css";
 import {
@@ -57,20 +59,18 @@ export default function TraceSettings({
   return (
     <>
       {" "}
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-sm font-semibold text-text-primary">
-          Vectorization Settings
-        </h3>
+      <div className={shared.sectionHeader}>
+        <h3 className={shared.heading}>Vectorization Settings</h3>
         <button
           type="button"
           onClick={resetSettings}
-          className="text-[10px] text-text-muted transition-colors hover:text-accent-purple"
+          className={localStyles.reset}
           title="Reset to default values"
         >
           Reset
         </button>
       </div>
-      <div className="mb-4">
+      <div className={shared.fieldGroup}>
         <SelectField
           label="Preset"
           value={currentPotracePreset}
@@ -91,15 +91,15 @@ export default function TraceSettings({
           <option value="custom">Custom</option>
         </SelectField>
 
-        <p className="mt-2 text-[10px] leading-relaxed text-text-muted">
+        <p className={localStyles.description}>
           {currentPotracePreset === "custom"
             ? "Custom Potrace tuning. Choose a preset to quickly reapply a starting profile."
             : POTRACE_PRESETS[currentPotracePreset].description}
         </p>
 
-        <p className="flex items-center gap-1 text-[10px] text-text-muted">
+        <p className={localStyles.warning}>
           <svg
-            className="h-3 w-3 shrink-0"
+            className={localStyles.warningIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -115,7 +115,7 @@ export default function TraceSettings({
           output.
         </p>
       </div>
-      <div className="space-y-3">
+      <div className={localStyles.settings}>
         <>
           <SliderField
             label="Noise Filter"
@@ -199,7 +199,7 @@ export default function TraceSettings({
           </SelectField>
         </>
       </div>
-      <p className="mt-4 text-[10px] leading-relaxed text-text-muted">
+      <p className={localStyles.footnote}>
         Live preview updates the selected file after a short pause and uses a
         reduced {POTRACE_PREVIEW_MAX_DIM}px source for speed. Use the full
         convert action to refresh downloadable SVGs for every file.
@@ -209,9 +209,9 @@ export default function TraceSettings({
 }
 function InfoTooltip({ text }: { text: string }) {
   return (
-    <span className="group relative ml-1 inline-flex">
+    <span className={localStyles.tooltip}>
       <svg
-        className="h-3 w-3 text-text-muted/60 transition-colors group-hover:text-text-secondary cursor-help"
+        className={localStyles.help}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -223,9 +223,7 @@ function InfoTooltip({ text }: { text: string }) {
           d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z"
         />
       </svg>
-      <span className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-1.5 w-48 -translate-x-1/2 rounded-lg border border-border-card bg-bg-card px-2.5 py-1.5 text-[10px] leading-relaxed text-text-secondary opacity-0 shadow-lg transition-opacity group-hover:opacity-100">
-        {text}
-      </span>
+      <span className={localStyles.tooltipText}>{text}</span>
     </span>
   );
 }
@@ -251,12 +249,12 @@ function SliderField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary">
-        <span className="flex items-center">
+      <label className={shared.labelRow}>
+        <span className={localStyles.label}>
           {label}
           {tooltip && <InfoTooltip text={tooltip} />}
         </span>
-        <span className="font-mono text-text-muted">
+        <span className={shared.value}>
           {step < 1 ? value.toFixed(step < 0.1 ? 2 : 1) : value}
           {unit}
         </span>
@@ -268,7 +266,7 @@ function SliderField({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className={`${styles.sliderRange} w-full`}
+        className={`${styles.sliderRange} ${shared.control}`}
       />
     </div>
   );
@@ -286,22 +284,20 @@ function CheckboxField({
   tooltip?: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5">
+    <label className={shared.checkboxLabel}>
       <input
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="sr-only"
+        className={shared.visuallyHidden}
       />
       <div
-        className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
-          checked
-            ? "border-accent-purple bg-accent-purple/20"
-            : "border-border-card bg-bg-secondary"
+        className={`${shared.checkbox} ${
+          checked ? localStyles.checked : shared.inactive
         }`}
       >
         <svg
-          className={`h-3 w-3 text-accent-purple ${checked ? "block" : "hidden"}`}
+          className={`${shared.checkIcon} ${checked ? shared.block : shared.hidden}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -314,7 +310,7 @@ function CheckboxField({
           />
         </svg>
       </div>
-      <span className="flex items-center text-xs text-text-secondary">
+      <span className={localStyles.check}>
         {label}
         {tooltip && <InfoTooltip text={tooltip} />}
       </span>
@@ -337,15 +333,11 @@ function SelectField({
 }) {
   return (
     <div>
-      <label className="mb-1.5 flex items-center text-xs font-medium text-text-secondary">
+      <label className={localStyles.fieldLabel}>
         {label}
         {tooltip && <InfoTooltip text={tooltip} />}
       </label>
-      <select
-        value={value}
-        onChange={onChange}
-        className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
-      >
+      <select value={value} onChange={onChange} className={shared.select}>
         {children}
       </select>
     </div>

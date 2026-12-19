@@ -1,0 +1,111 @@
+.reset {
+  font-size: 10px;
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .reset:hover {
+    color: var(--color-accent-purple);
+  }
+}
+.description {
+  margin-top: var(--space-2);
+  font-size: 10px;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.warning {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+.warningIcon {
+  height: var(--space-3);
+  width: var(--space-3);
+  flex-shrink: 0;
+}
+:where(.settings > :not(:last-child)) {
+  margin-block-end: var(--space-3);
+}
+.footnote {
+  margin-top: var(--space-4);
+  font-size: 10px;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.tooltip {
+  position: relative;
+  margin-left: var(--space-1);
+  display: inline-flex;
+}
+.help {
+  height: var(--space-3);
+  width: var(--space-3);
+  cursor: help;
+  color: color-mix(in oklab, var(--color-text-muted) 60%, transparent);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .tooltip:hover .help {
+    color: var(--color-text-secondary);
+  }
+}
+.tooltipText {
+  pointer-events: none;
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  z-index: 50;
+  margin-bottom: var(--space-1-5);
+  width: var(--space-48);
+  translate: calc(calc(1 / 2 * 100%) * -1);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-card);
+  padding-inline: var(--space-2-5);
+  padding-block: var(--space-1-5);
+  font-size: 10px;
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-secondary);
+  opacity: 0%;
+  transition: opacity var(--default-transition-duration)
+    var(--default-transition-timing-function);
+  box-shadow:
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+@media (hover: hover) {
+  .tooltip:hover .tooltipText {
+    opacity: 100%;
+  }
+}
+.label {
+  display: flex;
+  align-items: center;
+}
+.checked {
+  border-color: var(--color-accent-purple);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-purple) 20%,
+    transparent
+  );
+}
+.check {
+  display: flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-secondary);
+}
+.fieldLabel {
+  margin-bottom: var(--space-1-5);
+  display: flex;
+  align-items: center;
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}

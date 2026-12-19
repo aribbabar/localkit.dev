@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./PathConverterApp.module.css";
 import { useState, useCallback } from "react";
 
 type SlashDirection = "forward" | "backward";
@@ -46,40 +48,36 @@ export default function PathConverterApp() {
   }, [output]);
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {/* Direction toggle */}
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-text-secondary">Convert to:</span>
-        <div className="inline-flex rounded-lg border border-border-card bg-bg-secondary p-0.5">
+      <div className={shared.row}>
+        <span className={styles.label}>Convert to:</span>
+        <div className={shared.segments}>
           <button
             onClick={() => setDirection("forward")}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
-              direction === "forward"
-                ? "bg-accent-teal/15 text-accent-teal border border-accent-teal/25"
-                : "text-text-muted hover:text-text-secondary border border-transparent"
+            className={`${styles.option} ${
+              direction === "forward" ? styles.selected : styles.idle
             }`}
           >
-            Forward slash <code className="ml-1 text-xs opacity-75">/</code>
+            Forward slash <code className={styles.example}>/</code>
           </button>
           <button
             onClick={() => setDirection("backward")}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium transition-all ${
-              direction === "backward"
-                ? "bg-accent-teal/15 text-accent-teal border border-accent-teal/25"
-                : "text-text-muted hover:text-text-secondary border border-transparent"
+            className={`${styles.option} ${
+              direction === "backward" ? styles.selected : styles.idle
             }`}
           >
-            Backslash <code className="ml-1 text-xs opacity-75">\</code>
+            Backslash <code className={styles.example}>\</code>
           </button>
         </div>
       </div>
 
       {/* Input */}
       <div>
-        <label className="mb-1.5 block text-xs font-medium text-text-secondary">
+        <label className={shared.fieldLabel}>
           Input path
           {detected && (
-            <span className="ml-2 text-text-muted font-normal">
+            <span className={styles.separator}>
               (detected: {detected === "forward" ? "/" : "\\"} slashes)
             </span>
           )}
@@ -89,26 +87,24 @@ export default function PathConverterApp() {
           onChange={(e) => handleInput(e.target.value)}
           placeholder="C:\Users\me\project\src\index.ts"
           rows={3}
-          className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20 transition-colors resize-y"
+          className={styles.input}
           spellCheck={false}
         />
       </div>
 
       {/* Output */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label className="text-xs font-medium text-text-secondary">
-            Output
-          </label>
-          <div className="flex gap-2">
+        <div className={shared.fieldHeader}>
+          <label className={shared.label}>Output</label>
+          <div className={shared.actions}>
             <button
               onClick={handleSwap}
               disabled={!input}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary disabled:opacity-40 disabled:pointer-events-none"
+              className={styles.convert}
               title="Swap input and output"
             >
               <svg
-                className="h-3.5 w-3.5"
+                className={shared.actionIcon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -125,12 +121,12 @@ export default function PathConverterApp() {
             <button
               onClick={handleCopy}
               disabled={!output}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-teal hover:bg-accent-teal/10 disabled:opacity-40 disabled:pointer-events-none"
+              className={styles.copy}
             >
               {copied ? (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -147,7 +143,7 @@ export default function PathConverterApp() {
               ) : (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -165,9 +161,9 @@ export default function PathConverterApp() {
             </button>
           </div>
         </div>
-        <div className="w-full rounded-lg border border-border-card bg-bg-card/60 px-3 py-2.5 font-mono text-sm text-text-primary min-h-[4.5rem] whitespace-pre-wrap break-all">
+        <div className={styles.output}>
           {output || (
-            <span className="text-text-muted/50">
+            <span className={shared.faint}>
               Converted path will appear here...
             </span>
           )}

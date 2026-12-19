@@ -1,3 +1,4 @@
+import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { usePdfFile } from "../usePdfFile";
@@ -62,7 +63,7 @@ export default function ExtractPages() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -73,20 +74,18 @@ export default function ExtractPages() {
           label="Drop a PDF file here"
           hint="or click to browse"
         >
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             Extract specific pages into a new PDF
           </p>
         </PdfDropZone>
       ) : (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
               <div>
-                <p className="text-sm font-medium text-text-primary">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={shared.title}>{file.name}</p>
+                <p className={shared.caption}>
                   {formatSize(file.size)} &middot; {pageCount} page
                   {pageCount !== 1 ? "s" : ""}
                 </p>
@@ -95,7 +94,7 @@ export default function ExtractPages() {
                 type="button"
                 disabled={isProcessing}
                 onClick={clearAll}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Change file
               </button>
@@ -103,16 +102,11 @@ export default function ExtractPages() {
           </div>
 
           {/* Page range input */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Pages to Extract
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Pages to Extract</h3>
 
             <div>
-              <label
-                htmlFor="extract-range"
-                className="mb-1.5 block text-xs font-medium text-text-secondary"
-              >
+              <label htmlFor="extract-range" className={shared.fieldLabel}>
                 Page Range
               </label>
               <input
@@ -121,7 +115,7 @@ export default function ExtractPages() {
                 placeholder={`e.g. 1-3, 5, 7-10  (total: ${pageCount} pages)`}
                 value={rangeInput}
                 onChange={(e) => setRangeInput(e.target.value)}
-                className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                className={shared.input}
               />
             </div>
 

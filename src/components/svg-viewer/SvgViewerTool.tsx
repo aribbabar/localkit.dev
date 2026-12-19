@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./SvgViewerTool.module.css";
 import { useState, useCallback, useEffect, useMemo } from "react";
 import { validateSvg, hasAnimation } from "../../lib/svg";
 
@@ -81,21 +83,19 @@ export default function SvgViewerTool() {
   }, []);
 
   return (
-    <div className="space-y-5">
+    <div className={shared.fields}>
       {/* Controls bar */}
-      <div className="flex flex-wrap items-center gap-3">
+      <div className={styles.toolbar}>
         {/* Background toggle */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-text-secondary">Background:</span>
-          <div className="inline-flex rounded-lg border border-border-card bg-bg-secondary p-0.5">
+        <div className={shared.inline}>
+          <span className={shared.description}>Background:</span>
+          <div className={shared.segments}>
             {(["dark", "light", "checker"] as BgMode[]).map((mode) => (
               <button
                 key={mode}
                 onClick={() => setBgMode(mode)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition-all ${
-                  bgMode === mode
-                    ? "bg-accent-cyan/15 text-accent-cyan border border-accent-cyan/25"
-                    : "text-text-muted hover:text-text-secondary border border-transparent"
+                className={`${styles.option} ${
+                  bgMode === mode ? styles.active : styles.idle
                 }`}
               >
                 {mode === "checker"
@@ -107,27 +107,22 @@ export default function SvgViewerTool() {
         </div>
 
         {/* Zoom */}
-        <div className="flex items-center gap-2">
-          <span className="text-xs text-text-secondary">Zoom:</span>
+        <div className={shared.inline}>
+          <span className={shared.description}>Zoom:</span>
           <button
             onClick={() => setZoom((z) => Math.max(25, z - 25))}
-            className="flex h-6 w-6 items-center justify-center rounded border border-border-card bg-bg-secondary text-xs text-text-muted transition-colors hover:text-text-secondary hover:border-border-card-hover"
+            className={styles.zoomButton}
           >
             -
           </button>
-          <span className="min-w-[3rem] text-center text-xs font-mono text-text-secondary">
-            {zoom}%
-          </span>
+          <span className={styles.zoom}>{zoom}%</span>
           <button
             onClick={() => setZoom((z) => Math.min(400, z + 25))}
-            className="flex h-6 w-6 items-center justify-center rounded border border-border-card bg-bg-secondary text-xs text-text-muted transition-colors hover:text-text-secondary hover:border-border-card-hover"
+            className={styles.zoomButton}
           >
             +
           </button>
-          <button
-            onClick={() => setZoom(100)}
-            className="rounded px-1.5 py-0.5 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
-          >
+          <button onClick={() => setZoom(100)} className={styles.reset}>
             Reset
           </button>
         </div>
@@ -135,13 +130,13 @@ export default function SvgViewerTool() {
 
       {/* Preview area */}
       <div
-        className="relative overflow-hidden rounded-xl border border-border-card"
+        className={styles.preview}
         style={{ minHeight: "300px", maxHeight: "500px" }}
       >
         {isPlaceholder && !blobUrl && (
-          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-bg-primary/80 backdrop-blur-sm">
+          <div className={styles.overlay}>
             <svg
-              className="h-10 w-10 text-text-muted/40"
+              className={styles.icon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -153,20 +148,15 @@ export default function SvgViewerTool() {
                 d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
               />
             </svg>
-            <p className="text-sm text-text-muted">
-              Paste SVG code below to preview
-            </p>
-            <button
-              onClick={handleLoadSample}
-              className="text-xs text-accent-cyan/70 transition-colors hover:text-accent-cyan"
-            >
+            <p className={shared.helper}>Paste SVG code below to preview</p>
+            <button onClick={handleLoadSample} className={styles.browse}>
               or try a sample SVG
             </button>
           </div>
         )}
         {/* Background container behind the preview image */}
         <div
-          className="flex items-center justify-center overflow-auto"
+          className={styles.viewport}
           style={{
             ...BG_STYLES[bgMode],
             minHeight: "300px",
@@ -177,7 +167,7 @@ export default function SvgViewerTool() {
             <img
               src={blobUrl}
               alt="SVG preview"
-              className="block object-contain"
+              className={styles.image}
               style={{
                 maxWidth: "100%",
                 maxHeight: "300px",
@@ -188,23 +178,19 @@ export default function SvgViewerTool() {
           )}
         </div>
         {error && !isPlaceholder && (
-          <div className="absolute bottom-3 left-3 right-3 rounded-lg border border-accent-red/30 bg-accent-red/10 px-3 py-2 text-xs text-accent-red">
-            {error}
-          </div>
+          <div className={styles.footer}>{error}</div>
         )}
       </div>
 
       {/* SVG Code input */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label className="text-xs font-medium text-text-secondary">
-            SVG Code
-          </label>
-          <div className="flex gap-2">
+        <div className={shared.fieldHeader}>
+          <label className={shared.label}>SVG Code</label>
+          <div className={shared.actions}>
             {isAnimated && !isPlaceholder && (
-              <span className="inline-flex items-center gap-1 rounded-md bg-accent-cyan/10 px-2 py-0.5 text-xs text-accent-cyan">
+              <span className={styles.badge}>
                 <svg
-                  className="h-3 w-3"
+                  className={shared.smallIcon}
                   fill="currentColor"
                   viewBox="0 0 24 24"
                 >
@@ -216,12 +202,12 @@ export default function SvgViewerTool() {
             <button
               onClick={handleCopy}
               disabled={!svgCode}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-cyan hover:bg-accent-cyan/10 disabled:opacity-40 disabled:pointer-events-none"
+              className={styles.action}
             >
               {copied ? (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -238,7 +224,7 @@ export default function SvgViewerTool() {
               ) : (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -257,10 +243,10 @@ export default function SvgViewerTool() {
             <button
               onClick={handleDownload}
               disabled={!svgCode}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-cyan hover:bg-accent-cyan/10 disabled:opacity-40 disabled:pointer-events-none"
+              className={styles.action}
             >
               <svg
-                className="h-3.5 w-3.5"
+                className={shared.actionIcon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -283,7 +269,7 @@ export default function SvgViewerTool() {
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">...</svg>'
           }
           rows={10}
-          className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-cyan/40 focus:outline-none focus:ring-1 focus:ring-accent-cyan/20 transition-colors resize-y"
+          className={styles.editor}
           spellCheck={false}
         />
       </div>

@@ -11,6 +11,7 @@
     "format:check": "prettier . --check",
     "check": "astro check",
     "test": "vitest run",
+    "screenshots": "node tests/browser/screenshots.mjs",
     "test:e2e": "playwright test",
     "test:model": "vitest run tests/model.integration.ts --config vitest.model.config.ts"
   },
@@ -30,7 +31,6 @@
     "@imagemagick/magick-wasm": "^0.0.47",
     "@lucide/astro": "^1.94.0",
     "@resvg/resvg-js": "^2.6.2",
-    "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@wasm-fmt/clang-format": "^23.1.7",
@@ -53,7 +53,6 @@
     "satori": "^0.67.0",
     "shiki": "^4.6.1",
     "svgtidy": "^0.1.4",
-    "tailwindcss": "^4.3.5",
     "turndown": "^7.2.5",
     "turndown-plugin-gfm": "^1.0.2",
     "unist-util-visit": "^5.2.0",

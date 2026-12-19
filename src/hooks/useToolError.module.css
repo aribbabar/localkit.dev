@@ -1,0 +1,16 @@
+.error {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-accent-red);
+  padding: var(--space-3);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  overflow-wrap: break-word;
+}
+.retry {
+  text-decoration-line: underline;
+}

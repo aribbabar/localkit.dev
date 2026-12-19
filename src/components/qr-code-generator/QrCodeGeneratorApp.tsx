@@ -1,3 +1,4 @@
+import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -71,17 +72,8 @@ const EXPORT_OPTIONS: Array<{ value: QrExportExtension; label: string }> = [
   { value: "jpeg", label: "JPEG" },
 ];
 
-const segmentedButtonClass = (
-  active: boolean,
-  detail: boolean = false,
-): string =>
-  [
-    "flex flex-col items-start gap-0.5 rounded-lg border px-2.5 py-1.5 text-left text-xs font-medium transition-colors",
-    active
-      ? "border-accent-teal/35 bg-accent-teal/10 text-accent-teal"
-      : "border-border-card bg-bg-secondary text-text-secondary hover:border-border-card-hover hover:text-text-primary",
-    detail ? "" : "",
-  ].join(" ");
+const segmentedButtonClass = (active: boolean) =>
+  [styles.segment, active ? styles.active : styles.inactive].join(" ");
 
 export default function QrCodeGeneratorApp() {
   const savedPreferences = DEFAULT_QR_CODE_GENERATOR_PREFERENCES;
@@ -231,35 +223,25 @@ export default function QrCodeGeneratorApp() {
   }
 
   return (
-    <div className="grid min-h-[70vh] grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:grid-rows-[auto_minmax(0,1fr)_auto]">
+    <div className={styles.layout}>
       {/* Top bar: QR content + shape */}
-      <section
-        aria-label="QR content"
-        className="flex flex-col gap-3.5 rounded-2xl border border-border-card bg-bg-card/80 p-4 lg:col-span-3"
-      >
-        <header className="flex items-center justify-between gap-3">
+      <section aria-label="QR content" className={styles.content}>
+        <header className={shared.toolbar}>
           <div>
-            <p className="m-0 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent-teal">
-              QR content
-            </p>
-            <h2 className="mt-1 font-display text-base font-bold text-text-primary">
-              Encode text or a URL
-            </h2>
+            <p className={styles.eyebrow}>QR content</p>
+            <h2 className={styles.title}>Encode text or a URL</h2>
           </div>
           <button
             type="button"
             onClick={resetToDefaults}
-            className="inline-flex items-center gap-2 rounded-full border border-border-card bg-transparent px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+            className={styles.reset}
           >
             Reset
           </button>
         </header>
 
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="qr-data"
-            className="text-xs font-medium text-text-secondary"
-          >
+        <div className={styles.fields}>
+          <label htmlFor="qr-data" className={shared.label}>
             Data
           </label>
           <textarea
@@ -268,15 +250,13 @@ export default function QrCodeGeneratorApp() {
             onChange={(event) => setData(event.target.value)}
             spellCheck={false}
             placeholder="https://example.com or any text"
-            className="min-h-18 w-full resize-y rounded-xl border border-border-card bg-bg-secondary/70 px-3 py-2.5 font-mono text-[0.8125rem] leading-6 text-text-primary outline-none transition-colors placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:ring-1 focus:ring-accent-teal/20"
+            className={styles.editor}
           />
         </div>
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-xs font-medium text-text-secondary">
-            Shape
-          </legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+        <fieldset className={styles.fields}>
+          <legend className={shared.label}>Shape</legend>
+          <div className={styles.choices}>
             {(
               [
                 { value: "square", label: "Square" },
@@ -300,24 +280,15 @@ export default function QrCodeGeneratorApp() {
       </section>
 
       {/* Left panel: visual style */}
-      <section
-        aria-label="QR style"
-        className="flex flex-col gap-3.5 rounded-2xl border border-border-card bg-bg-card/80 p-4 lg:row-start-2"
-      >
+      <section aria-label="QR style" className={styles.settings}>
         <header>
-          <p className="m-0 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent-teal">
-            Style
-          </p>
-          <h2 className="mt-1 font-display text-base font-bold text-text-primary">
-            Dots, corners &amp; background
-          </h2>
+          <p className={styles.eyebrow}>Style</p>
+          <h2 className={styles.title}>Dots, corners &amp; background</h2>
         </header>
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-xs font-medium text-text-secondary">
-            Dots
-          </legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+        <fieldset className={styles.fields}>
+          <legend className={shared.label}>Dots</legend>
+          <div className={styles.choices}>
             {DOT_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -340,11 +311,9 @@ export default function QrCodeGeneratorApp() {
           onChange={(value) => updatePreference("dotColor", value)}
         />
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-xs font-medium text-text-secondary">
-            Corner square
-          </legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+        <fieldset className={styles.fields}>
+          <legend className={shared.label}>Corner square</legend>
+          <div className={styles.choices}>
             {CORNER_SQUARE_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -369,11 +338,9 @@ export default function QrCodeGeneratorApp() {
           onChange={(value) => updatePreference("cornerSquareColor", value)}
         />
 
-        <fieldset className="flex flex-col gap-1.5">
-          <legend className="text-xs font-medium text-text-secondary">
-            Corner dot
-          </legend>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+        <fieldset className={styles.fields}>
+          <legend className={shared.label}>Corner dot</legend>
+          <div className={styles.choices}>
             {CORNER_DOT_OPTIONS.map((option) => (
               <button
                 key={option.value}
@@ -404,21 +371,16 @@ export default function QrCodeGeneratorApp() {
       </section>
 
       {/* Center stage: preview + size/margin + error correction */}
-      <section
-        aria-label="QR preview"
-        className="flex min-w-0 items-center justify-center lg:row-start-2"
-      >
+      <section aria-label="QR preview" className={styles.preview}>
         <div>
           <div
             ref={previewRef}
             aria-live="polite"
-            className={`${styles.stageSurface} flex aspect-square w-[clamp(260px,38vw,460px)] items-center justify-center rounded-2xl border border-border-card p-5 [&>div]:flex [&>div]:h-full [&>div]:w-full [&>div]:items-center [&>div]:justify-center [&_svg]:block [&_svg]:h-auto [&_svg]:max-w-full [&_img]:block [&_img]:h-auto [&_img]:max-w-full [&_canvas]:block [&_canvas]:h-auto [&_canvas]:max-w-full`}
+            className={`${styles.stageSurface} ${styles.canvas}`}
           />
-          <p className="mt-3 min-h-4 text-center text-xs text-text-muted">
-            {status}
-          </p>
+          <p className={styles.status}>{status}</p>
 
-          <div className="mt-3.5 grid w-[clamp(260px,38vw,460px)] gap-3">
+          <div className={styles.downloads}>
             <NumberSlider
               label="Size"
               min={160}
@@ -435,11 +397,9 @@ export default function QrCodeGeneratorApp() {
               value={preferences.margin}
               onChange={(value) => updatePreference("margin", value)}
             />
-            <fieldset className="flex flex-col gap-1.5">
-              <legend className="text-xs font-medium text-text-secondary">
-                Error correction
-              </legend>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+            <fieldset className={styles.fields}>
+              <legend className={shared.label}>Error correction</legend>
+              <div className={styles.choices}>
                 {ERROR_CORRECTION_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -455,9 +415,7 @@ export default function QrCodeGeneratorApp() {
                     )}
                   >
                     <span>{option.label}</span>
-                    <span className="text-[0.625rem] opacity-75">
-                      {option.detail}
-                    </span>
+                    <span className={styles.hint}>{option.detail}</span>
                   </button>
                 ))}
               </div>
@@ -467,24 +425,14 @@ export default function QrCodeGeneratorApp() {
       </section>
 
       {/* Right panel: logo controls */}
-      <section
-        aria-label="Logo options"
-        className="flex flex-col gap-3.5 rounded-2xl border border-border-card bg-bg-card/80 p-4 lg:row-start-2"
-      >
+      <section aria-label="Logo options" className={styles.settings}>
         <header>
-          <p className="m-0 text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-accent-teal">
-            Logo
-          </p>
-          <h2 className="mt-1 font-display text-base font-bold text-text-primary">
-            Overlay a brand mark
-          </h2>
+          <p className={styles.eyebrow}>Logo</p>
+          <h2 className={styles.title}>Overlay a brand mark</h2>
         </header>
 
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="logo-url"
-            className="text-xs font-medium text-text-secondary"
-          >
+        <div className={styles.fields}>
+          <label htmlFor="logo-url" className={shared.label}>
             Logo URL
           </label>
           <input
@@ -495,15 +443,12 @@ export default function QrCodeGeneratorApp() {
               updatePreference("imageUrl", event.target.value)
             }
             placeholder="https://example.com/logo.svg"
-            className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-1.5 text-[0.8125rem] text-text-primary outline-none transition-colors placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:ring-1 focus:ring-accent-teal/20"
+            className={styles.input}
           />
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="logo-upload"
-            className="text-xs font-medium text-text-secondary"
-          >
+        <div className={styles.fields}>
+          <label htmlFor="logo-upload" className={shared.label}>
             Upload logo
           </label>
           <input
@@ -511,7 +456,7 @@ export default function QrCodeGeneratorApp() {
             type="file"
             accept="image/png,image/jpeg,image/webp,image/svg+xml"
             onChange={(event) => useUploadedLogo(event.target.files?.[0])}
-            className="w-full rounded-lg border border-border-card bg-bg-secondary px-2 py-1.5 text-xs text-text-secondary outline-none file:mr-2.5 file:rounded-full file:border-0 file:bg-accent-teal/10 file:px-3 file:py-1 file:text-[0.6875rem] file:font-medium file:text-accent-teal"
+            className={styles.select}
           />
         </div>
 
@@ -519,7 +464,7 @@ export default function QrCodeGeneratorApp() {
           <button
             type="button"
             onClick={removeUploadedLogo}
-            className="inline-flex w-fit items-center gap-2 rounded-full border border-border-card bg-transparent px-3.5 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+            className={styles.action}
           >
             Remove uploaded logo
           </button>
@@ -553,23 +498,18 @@ export default function QrCodeGeneratorApp() {
       </section>
 
       {/* Bottom bar: export + download */}
-      <section
-        aria-label="Export"
-        className="flex flex-col gap-3.5 rounded-2xl border border-border-card bg-bg-card/80 p-4 lg:col-span-3"
-      >
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <p className="m-0 min-w-48 flex-1 text-xs text-text-muted">
+      <section aria-label="Export" className={styles.content}>
+        <div className={styles.toolbar}>
+          <p className={styles.description}>
             {isReady
               ? `Ready to download as ${preferences.exportExtension.toUpperCase()}.`
               : "Rendering preview..."}
           </p>
 
-          <div className="flex flex-wrap items-end gap-3">
-            <fieldset className="flex min-w-64 flex-col gap-1.5">
-              <legend className="text-xs font-medium text-text-secondary">
-                File type
-              </legend>
-              <div className="grid grid-cols-[repeat(auto-fit,minmax(64px,1fr))] gap-1.5">
+          <div className={styles.controls}>
+            <fieldset className={styles.group}>
+              <legend className={shared.label}>File type</legend>
+              <div className={styles.choices}>
                 {EXPORT_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -592,7 +532,7 @@ export default function QrCodeGeneratorApp() {
               type="button"
               onClick={downloadQrCode}
               disabled={!isReady}
-              className="inline-flex items-center gap-2 rounded-full border border-accent-teal/25 bg-accent-teal/10 px-5 py-2 text-[0.8125rem] font-medium text-accent-teal transition-colors hover:bg-accent-teal/15 disabled:pointer-events-none disabled:opacity-50"
+              className={styles.button}
             >
               Download QR code
             </button>
@@ -619,12 +559,10 @@ function NumberSlider({
   value: number;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-3">
-        <label className="text-xs font-medium text-text-secondary">
-          {label}
-        </label>
-        <span className="rounded-md border border-border-card bg-bg-secondary px-2.5 py-0.5 font-mono text-xs text-text-primary">
+    <div className={styles.fields}>
+      <div className={shared.toolbar}>
+        <label className={shared.label}>{label}</label>
+        <span className={styles.badge}>
           {value}
           {suffix}
         </span>
@@ -637,7 +575,7 @@ function NumberSlider({
         onChange={(event) => onChange(Number(event.target.value))}
         className={styles.range}
       />
-      <div className="flex justify-between font-mono text-[0.625rem] text-text-muted">
+      <div className={styles.rangeHeader}>
         <span>
           {min}
           {suffix}
@@ -661,15 +599,15 @@ function ColorInput({
   value: string;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-medium text-text-secondary">{label}</label>
-      <span className="flex items-center gap-2 rounded-lg border border-border-card bg-bg-secondary px-2 py-1">
+    <div className={styles.fields}>
+      <label className={shared.label}>{label}</label>
+      <span className={styles.colorField}>
         <input
           type="color"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           aria-label={`${label} color picker`}
-          className="h-7 w-9 cursor-pointer rounded border-0 bg-transparent p-0"
+          className={styles.swatch}
         />
         <input
           type="text"
@@ -677,7 +615,7 @@ function ColorInput({
           onChange={(event) => onChange(event.target.value)}
           spellCheck={false}
           aria-label={`${label} hex value`}
-          className="min-w-0 flex-1 bg-transparent font-mono text-xs text-text-primary outline-none"
+          className={styles.hex}
         />
       </span>
     </div>
@@ -699,26 +637,18 @@ function ToggleRow({
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center justify-between gap-3 rounded-xl border px-3 py-2 text-left transition-colors ${
-        checked
-          ? "border-accent-teal/35 bg-accent-teal/10 text-accent-teal"
-          : "border-border-card bg-bg-secondary text-text-secondary hover:border-border-card-hover hover:text-text-primary"
+      className={`${styles.toggle} ${
+        checked ? styles.active : styles.inactive
       }`}
     >
-      <span className="text-xs font-medium">{label}</span>
+      <span className={styles.label}>{label}</span>
       <span
         aria-hidden="true"
-        className={`relative inline-flex h-[1.125rem] w-8 items-center rounded-full border ${
-          checked
-            ? "border-current bg-current/10"
-            : "border-border-card bg-bg-primary"
-        }`}
+        className={`${styles.track} ${checked ? shared.selected : styles.off}`}
       >
         <span
-          className={`absolute h-[0.8125rem] w-[0.8125rem] rounded-full transition-transform ${
-            checked
-              ? "translate-x-[calc(2rem-0.8125rem-2px)] bg-current"
-              : "translate-x-0.5 bg-text-muted"
+          className={`${styles.thumb} ${
+            checked ? styles.thumbOn : shared.thumbOff
           }`}
         />
       </span>

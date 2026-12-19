@@ -13,7 +13,7 @@ test("Markdown requires fresh image consent after edits", async ({ page }) => {
   await editor.fill(source);
   const consent = page.getByLabel(/Load HTTPS images/);
   await expect(consent).toBeVisible();
-  await expect(page.locator(".markdown-preview")).toContainText(
+  await expect(page.locator("[data-markdown-preview]")).toContainText(
     "[Image: Photo]",
   );
   expect(requests).toEqual([]);
@@ -23,7 +23,7 @@ test("Markdown requires fresh image consent after edits", async ({ page }) => {
     .toEqual(["https://image.invalid/photo.png"]);
   await editor.fill(source.replace("photo.png", "second.png"));
   await expect(consent).not.toBeChecked();
-  await expect(page.locator(".markdown-preview img")).toHaveCount(0);
+  await expect(page.locator("[data-markdown-preview] img")).toHaveCount(0);
   expect(requests).toHaveLength(1);
 });
 
@@ -94,4 +94,23 @@ test("changing QR content replaces the existing preview", async ({ page }) => {
   await page.locator("textarea").first().fill("LocalKit test");
   await first.waitForElementState("hidden");
   await expect(preview).toHaveCount(1);
+});
+
+test("catalog keeps the active category while searching", async ({ page }) => {
+  await page.goto("/");
+  const images = page.getByRole("button", { name: "Image", exact: true });
+  const all = page.getByRole("button", { name: "All Tools" });
+  const video = page.locator('#tools-grid [data-category="video"]').first();
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await images.click();
+  await expect(images).toHaveAttribute("aria-pressed", "true");
+  await expect(all).toHaveAttribute("aria-pressed", "false");
+  await expect(video).toBeHidden();
+  await page.locator("#search-input").fill("converter");
+  await expect(
+    page.locator('#tools-grid a[href="/tools/image-converter/"]'),
+  ).toBeVisible();
+  await expect(video).toBeHidden();
+  await all.click();
+  await expect(video).toBeVisible();
 });

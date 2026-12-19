@@ -1,4 +1,6 @@
 ---
+import styles from "../../layouts/ToolPage.module.css";
+import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -69,20 +71,17 @@ const breadcrumbJsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pb-16 pt-24 md:pb-24 md:pt-32">
-    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
-      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-cyan/6 blur-[120px]"></div>
-      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-blue/5 blur-[100px]"></div>
+  <main class={styles.payPage}>
+    <div class={shared.effects}>
+      <div class={shared.cyanGlow}></div>
+      <div class={styles.svgHalo}></div>
     </div>
 
-    <div class="relative mx-auto max-w-4xl px-6">
-      <div class="mb-8">
-        <a
-          href="/"
-          class="mb-4 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
+    <div class={shared.content}>
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
           <svg
-            class="h-3.5 w-3.5"
+            class={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -96,10 +95,10 @@ const breadcrumbJsonLd = {
           </svg>
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-cyan/20 bg-accent-cyan/10">
+        <div class={shared.row}>
+          <div class={shared.cyanBadge}>
             <svg
-              class="h-5 w-5 text-accent-cyan"
+              class={shared.cyanIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -113,19 +112,17 @@ const breadcrumbJsonLd = {
             </svg>
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              SVG Optimizer
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>SVG Optimizer</h1>
+            <p class={shared.helper}>
               Clean and minimize SVG markup with svgtidy
             </p>
           </div>
         </div>
       </div>
 
-      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
+      <div class={shared.privacyBadge}>
         <svg
-          class="h-3.5 w-3.5 text-accent-green"
+          class={shared.privacyIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -137,48 +134,37 @@ const breadcrumbJsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary">
+        <span class={shared.description}>
           100% client-side — your SVG files stay on your device
         </span>
       </div>
 
       <SvgOptimizerTool client:load />
 
-      <section
-        aria-labelledby="svg-optimizer-details"
-        class="mt-12 grid gap-4 md:grid-cols-2"
-      >
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2
-            id="svg-optimizer-details"
-            class="font-display text-sm font-semibold text-text-primary"
-          >
+      <section aria-labelledby="svg-optimizer-details" class={styles.guide}>
+        <div class={shared.panel}>
+          <h2 id="svg-optimizer-details" class={shared.heading}>
             Local SVG cleanup with svgtidy
           </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
+          <p class={styles.guideText}>
             SVG Optimizer uses the svgtidy WebAssembly package to remove
             comments, metadata, hidden elements, redundant grouping, and other
             export noise while preserving the visible artwork. Paste the result
             into the{" "}
-            <a class="text-text-primary underline" href="/tools/svg-viewer/">
+            <a class={styles.guideLink} href="/tools/svg-viewer/">
               SVG Viewer
             </a>{" "}
             to check fine lines and transparency against different backgrounds.
           </p>
         </div>
-        <div class="rounded-xl border border-border-card bg-bg-card p-5">
-          <h2 class="font-display text-sm font-semibold text-text-primary">
-            Batch optimization workflow
-          </h2>
-          <p class="mt-2 text-xs leading-relaxed text-text-muted">
+        <div class={shared.panel}>
+          <h2 class={shared.heading}>Batch optimization workflow</h2>
+          <p class={styles.guideText}>
             Process one SVG or a full batch, compare original and optimized
             markup, review file-size savings, then download individual files or
             a ZIP archive generated entirely in the browser.
           </p>
-          <a
-            href="/docs/svg-optimizer/"
-            class="mt-4 inline-flex text-xs font-medium text-accent-cyan transition-colors hover:text-text-primary"
-          >
+          <a href="/docs/svg-optimizer/" class={styles.learnMore}>
             Read the SVG Optimizer documentation
           </a>
         </div>

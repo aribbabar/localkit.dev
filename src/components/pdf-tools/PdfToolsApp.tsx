@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./PdfToolsApp.module.css";
 import { cancel } from "../../workers/pdf";
 import { useState } from "react";
 import MergePdf from "./tools/MergePdf";
@@ -15,7 +17,7 @@ const TOOLS = [
     description: "Combine multiple PDFs into one",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -35,7 +37,7 @@ const TOOLS = [
     description: "Split a PDF into multiple files",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -55,7 +57,7 @@ const TOOLS = [
     description: "Extract specific pages",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -75,7 +77,7 @@ const TOOLS = [
     description: "Convert pages to PNG or JPEG",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -95,7 +97,7 @@ const TOOLS = [
     description: "Extract text or HTML content",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -115,7 +117,7 @@ const TOOLS = [
     description: "Convert PDF to Word (.docx)",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -135,7 +137,7 @@ const TOOLS = [
     description: "Reduce PDF file size",
     icon: (
       <svg
-        className="h-4 w-4"
+        className={shared.icon}
         fill="none"
         viewBox="0 0 24 24"
         stroke="currentColor"
@@ -169,9 +171,9 @@ export default function PdfToolsApp() {
   const ActiveComponent = TOOL_COMPONENTS[activeTool];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[220px,1fr]">
+    <div className={styles.layout}>
       {/* Sidebar navigation */}
-      <nav className="space-y-1">
+      <nav className={styles.navigation}>
         {TOOLS.map((tool) => (
           <button
             key={tool.id}
@@ -182,33 +184,27 @@ export default function PdfToolsApp() {
                 setActiveTool(tool.id);
               }
             }}
-            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-all duration-200 ${
-              activeTool === tool.id
-                ? "border border-accent-red/20 bg-accent-red/10 text-text-primary"
-                : "border border-transparent text-text-muted hover:border-border-card hover:bg-bg-card/60 hover:text-text-secondary"
+            className={`${styles.tab} ${
+              activeTool === tool.id ? styles.active : styles.idle
             }`}
           >
             <div
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
-                activeTool === tool.id
-                  ? "bg-accent-red/20 text-accent-red"
-                  : "bg-bg-secondary text-text-muted"
+              className={`${styles.badge} ${
+                activeTool === tool.id ? styles.selectedBadge : styles.idleBadge
               }`}
             >
               {tool.icon}
             </div>
-            <div className="min-w-0">
-              <p className="text-xs font-semibold">{tool.label}</p>
-              <p className="truncate text-[10px] text-text-muted">
-                {tool.description}
-              </p>
+            <div className={styles.details}>
+              <p className={styles.title}>{tool.label}</p>
+              <p className={styles.description}>{tool.description}</p>
             </div>
           </button>
         ))}
       </nav>
 
       {/* Active tool content */}
-      <div className="min-w-0">
+      <div className={styles.details}>
         <ActiveComponent />
       </div>
     </div>

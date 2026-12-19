@@ -1,4 +1,6 @@
 ---
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -51,22 +53,19 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
+  <main class={shared.page}>
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
-      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-orange/6 blur-[120px]"></div>
-      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-teal/5 blur-[100px]"></div>
+    <div class={shared.effects}>
+      <div class={styles.markupGlow}></div>
+      <div class={styles.markupHalo}></div>
     </div>
 
-    <div class="relative mx-auto max-w-5xl px-6">
+    <div class={shared.wideContent}>
       <!-- Header -->
-      <div class="mb-8">
-        <a
-          href="/"
-          class="mb-4 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
           <svg
-            class="h-3.5 w-3.5"
+            class={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -80,10 +79,10 @@ const jsonLd = {
           </svg>
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-orange/20 bg-accent-orange/10">
+        <div class={shared.row}>
+          <div class={styles.orangeBadge}>
             <svg
-              class="h-5 w-5 text-accent-orange"
+              class={styles.orangeIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -97,10 +96,8 @@ const jsonLd = {
             </svg>
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              HTML to Markdown
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>HTML to Markdown</h1>
+            <p class={shared.helper}>
               Convert HTML to clean Markdown with configurable options
             </p>
           </div>
@@ -108,9 +105,9 @@ const jsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
+      <div class={shared.privacyBadge}>
         <svg
-          class="h-3.5 w-3.5 text-accent-green"
+          class={shared.privacyIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -122,7 +119,7 @@ const jsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary">
+        <span class={shared.description}>
           100% client-side — nothing leaves your browser
         </span>
       </div>
@@ -136,18 +133,16 @@ const jsonLd = {
       >
         <Fragment slot="example">
           With ATX headings selected,{" "}
-          <code class="break-words text-text-primary">
+          <code class={shared.inlineCode}>
             &lt;h2&gt;Installation&lt;/h2&gt;
           </code>{" "}
-          becomes{" "}
-          <code class="break-words text-text-primary">## Installation</code>. A
-          link such as{" "}
-          <code class="break-words text-text-primary">
+          becomes <code class={shared.inlineCode}>## Installation</code>. A link
+          such as{" "}
+          <code class={shared.inlineCode}>
             &lt;a href="/guide"&gt;Read more&lt;/a&gt;
           </code>{" "}
-          becomes{" "}
-          <code class="break-words text-text-primary">[Read more](/guide)</code>
-          . Check relative links if you plan to publish the Markdown in a
+          becomes <code class={shared.inlineCode}>[Read more](/guide)</code>.
+          Check relative links if you plan to publish the Markdown in a
           different folder.
         </Fragment>
         <Fragment slot="tip">

@@ -1,3 +1,5 @@
+import styles from "./PasswordGeneratorApp.module.css";
+import shared from "../ui/Shared.module.css";
 import { useEffect, useState, useCallback, useMemo } from "react";
 
 interface Options {
@@ -58,17 +60,17 @@ function evaluateStrength(opts: Options): {
 }
 
 const strengthColors: Record<Strength, { bar: string; text: string }> = {
-  weak: { bar: "bg-red-500", text: "text-red-400" },
-  medium: { bar: "bg-yellow-500", text: "text-yellow-400" },
-  strong: { bar: "bg-green-500", text: "text-green-400" },
-  "very-strong": { bar: "bg-emerald-400", text: "text-emerald-400" },
+  weak: { bar: styles.weakBar, text: styles.weakLabel },
+  medium: { bar: styles.mediumBar, text: styles.mediumLabel },
+  strong: { bar: styles.strongBar, text: styles.strongLabel },
+  "very-strong": { bar: styles.excellentBar, text: styles.excellentLabel },
 };
 
 const strengthWidth: Record<Strength, string> = {
-  weak: "w-1/4",
-  medium: "w-2/4",
-  strong: "w-3/4",
-  "very-strong": "w-full",
+  weak: styles.weakWidth,
+  medium: styles.mediumWidth,
+  strong: styles.strongWidth,
+  "very-strong": shared.control,
 };
 
 export default function PasswordGeneratorApp() {
@@ -124,21 +126,19 @@ export default function PasswordGeneratorApp() {
   }, [password]);
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {/* Generated password display */}
-      <div className="rounded-xl border border-border-card bg-bg-card/60 p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <label className="text-xs font-medium text-text-secondary">
-            Generated Password
-          </label>
-          <div className="flex gap-2">
+      <div className={styles.panel}>
+        <div className={shared.progressHeader}>
+          <label className={shared.label}>Generated Password</label>
+          <div className={shared.actions}>
             <button
               onClick={generate}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-indigo hover:bg-accent-indigo/10"
+              className={styles.generate}
               title="Regenerate"
             >
               <svg
-                className="h-3.5 w-3.5"
+                className={shared.actionIcon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -155,12 +155,12 @@ export default function PasswordGeneratorApp() {
             <button
               onClick={handleCopy}
               disabled={!password}
-              className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-indigo hover:bg-accent-indigo/10 disabled:opacity-40 disabled:pointer-events-none"
+              className={styles.copy}
             >
               {copied ? (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -177,7 +177,7 @@ export default function PasswordGeneratorApp() {
               ) : (
                 <>
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -195,38 +195,32 @@ export default function PasswordGeneratorApp() {
             </button>
           </div>
         </div>
-        <div className="w-full rounded-lg border border-border-card bg-bg-secondary px-4 py-3 font-mono text-base text-text-primary break-all select-all min-h-[2.75rem]">
+        <div data-password-output className={styles.password}>
           {password || (
-            <span className="text-text-muted/50">Generating password…</span>
+            <span className={shared.faint}>Generating password…</span>
           )}
         </div>
 
         {/* Strength indicator */}
-        <div className="mt-3 flex items-center gap-3">
-          <div className="h-1.5 flex-1 rounded-full bg-bg-secondary overflow-hidden">
+        <div className={styles.strength}>
+          <div className={styles.track}>
             <div
-              className={`h-full rounded-full transition-all duration-300 ${colors.bar} ${strengthWidth[strength]}`}
+              className={`${styles.fill} ${colors.bar} ${strengthWidth[strength]}`}
             />
           </div>
-          <span
-            className={`text-xs font-medium ${colors.text} min-w-[5rem] text-right`}
-          >
+          <span className={`${styles.label} ${colors.text} ${styles.score}`}>
             {label}
           </span>
         </div>
       </div>
 
       {/* Options */}
-      <div className="rounded-xl border border-border-card bg-bg-card/60 p-4 space-y-5">
+      <div className={styles.settings}>
         {/* Length slider */}
         <div>
-          <div className="mb-2 flex items-center justify-between">
-            <label className="text-sm font-medium text-text-secondary">
-              Password Length
-            </label>
-            <span className="rounded-md border border-border-card bg-bg-secondary px-2.5 py-0.5 font-mono text-sm text-text-primary">
-              {options.length}
-            </span>
+          <div className={shared.progressHeader}>
+            <label className={styles.lengthLabel}>Password Length</label>
+            <span className={styles.length}>{options.length}</span>
           </div>
           <input
             type="range"
@@ -234,9 +228,9 @@ export default function PasswordGeneratorApp() {
             max={128}
             value={options.length}
             onChange={(e) => updateOption("length", Number(e.target.value))}
-            className="w-full accent-[var(--color-accent-indigo)] cursor-pointer"
+            className={styles.range}
           />
-          <div className="mt-1 flex justify-between text-[10px] text-text-muted">
+          <div className={styles.limits}>
             <span>4</span>
             <span>32</span>
             <span>64</span>
@@ -246,11 +240,9 @@ export default function PasswordGeneratorApp() {
         </div>
 
         {/* Character type toggles */}
-        <div className="space-y-2">
-          <label className="text-sm font-medium text-text-secondary">
-            Character Types
-          </label>
-          <div className="grid grid-cols-2 gap-2">
+        <div className={shared.stackSmall}>
+          <label className={styles.lengthLabel}>Character Types</label>
+          <div className={styles.options}>
             {[
               { key: "uppercase" as const, label: "Uppercase", hint: "A–Z" },
               { key: "lowercase" as const, label: "Lowercase", hint: "a–z" },
@@ -260,14 +252,12 @@ export default function PasswordGeneratorApp() {
               <button
                 key={key}
                 onClick={() => updateOption(key, !options[key])}
-                className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-sm font-medium transition-all ${
-                  options[key]
-                    ? "bg-accent-indigo/10 border-accent-indigo/25 text-accent-indigo"
-                    : "border-border-card text-text-muted hover:text-text-secondary hover:border-border-card-hover"
+                className={`${styles.option} ${
+                  options[key] ? styles.enabled : styles.disabled
                 }`}
               >
                 <span>{label}</span>
-                <code className="text-xs opacity-70">{hint}</code>
+                <code className={styles.example}>{hint}</code>
               </button>
             ))}
           </div>

@@ -1,3 +1,4 @@
+import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { usePdfFile } from "../usePdfFile";
@@ -104,7 +105,7 @@ export default function PdfToImages() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
@@ -115,20 +116,18 @@ export default function PdfToImages() {
           label="Drop a PDF file here"
           hint="or click to browse"
         >
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             Convert PDF pages to PNG or JPEG images
           </p>
         </PdfDropZone>
       ) : (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
               <div>
-                <p className="text-sm font-medium text-text-primary">
-                  {file.name}
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={shared.title}>{file.name}</p>
+                <p className={shared.caption}>
                   {formatSize(file.size)} &middot; {pageCount} page
                   {pageCount !== 1 ? "s" : ""}
                 </p>
@@ -137,7 +136,7 @@ export default function PdfToImages() {
                 type="button"
                 disabled={isProcessing}
                 onClick={clearAll}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Change file
               </button>
@@ -145,25 +144,20 @@ export default function PdfToImages() {
           </div>
 
           {/* Settings */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Conversion Settings
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Conversion Settings</h3>
 
-            <div className="space-y-4">
+            <div className={shared.stack}>
               {/* Format */}
               <div>
-                <label
-                  htmlFor="img-format"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
+                <label htmlFor="img-format" className={shared.fieldLabel}>
                   Image Format
                 </label>
                 <select
                   id="img-format"
                   value={format}
                   onChange={(e) => setFormat(e.target.value as ImageFormat)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.select}
                 >
                   <option value="png">PNG (lossless)</option>
                   <option value="jpeg">JPEG (lossy, smaller)</option>
@@ -172,17 +166,14 @@ export default function PdfToImages() {
 
               {/* DPI */}
               <div>
-                <label
-                  htmlFor="dpi-select"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
+                <label htmlFor="dpi-select" className={shared.fieldLabel}>
                   Resolution (DPI)
                 </label>
                 <select
                   id="dpi-select"
                   value={dpi}
                   onChange={(e) => setDpi(Number(e.target.value))}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.select}
                 >
                   {DPI_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -195,14 +186,9 @@ export default function PdfToImages() {
               {/* JPEG quality */}
               {format === "jpeg" && (
                 <div>
-                  <label
-                    htmlFor="jpeg-quality"
-                    className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary"
-                  >
+                  <label htmlFor="jpeg-quality" className={shared.labelRow}>
                     <span>Quality</span>
-                    <span className="font-mono text-text-muted">
-                      {quality}%
-                    </span>
+                    <span className={shared.value}>{quality}%</span>
                   </label>
                   <input
                     type="range"
@@ -211,18 +197,15 @@ export default function PdfToImages() {
                     max="100"
                     value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
-                    className={`${styles.qualityRange} w-full`}
+                    className={`${styles.qualityRange} ${shared.control}`}
                   />
                 </div>
               )}
 
               {/* Page range */}
               <div>
-                <label
-                  htmlFor="page-range"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
-                  Page Range <span className="text-text-muted">(optional)</span>
+                <label htmlFor="page-range" className={shared.fieldLabel}>
+                  Page Range <span className={shared.muted}>(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -230,7 +213,7 @@ export default function PdfToImages() {
                   placeholder={`e.g. 1-3, 5  (all ${pageCount} pages if empty)`}
                   value={pageRange}
                   onChange={(e) => setPageRange(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.input}
                 />
               </div>
             </div>

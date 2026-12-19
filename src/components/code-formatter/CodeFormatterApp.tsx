@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./CodeFormatterApp.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
 import {
@@ -301,18 +303,16 @@ export default function CodeFormatterApp() {
   /* ── Render ───────────────────────────────────────────────────── */
 
   return (
-    <div className="space-y-5">
+    <div className={shared.fields}>
       {/* ── Language + Theme selectors ────────────────────────────── */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className={styles.settings}>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-secondary">
-            Language
-          </label>
+          <label className={shared.fieldLabel}>Language</label>
           <select
             value={langId}
             disabled={formatting}
             onChange={(e) => handleLangChange(e.target.value)}
-            className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20 transition-colors"
+            className={styles.select}
           >
             {[...grouped.entries()].map(([group, langs]) => (
               <optgroup key={group} label={group}>
@@ -326,13 +326,11 @@ export default function CodeFormatterApp() {
           </select>
         </div>
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-text-secondary">
-            Theme
-          </label>
+          <label className={shared.fieldLabel}>Theme</label>
           <select
             value={themeId}
             onChange={(e) => setThemeId(e.target.value)}
-            className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20 transition-colors"
+            className={styles.select}
           >
             <optgroup label="Dark">
               {THEMES.filter((t) => t.type === "dark").map((t) => (
@@ -355,10 +353,10 @@ export default function CodeFormatterApp() {
       {/* ── Options toggle ────────────────────────────────────────── */}
       <button
         onClick={() => setShowOptions((v) => !v)}
-        className="inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
+        className={styles.optionsButton}
       >
         <svg
-          className={`h-3.5 w-3.5 transition-transform ${showOptions ? "rotate-90" : ""}`}
+          className={`${styles.chevron} ${showOptions ? styles.expanded : ""}`}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -371,13 +369,13 @@ export default function CodeFormatterApp() {
           />
         </svg>
         Formatting options
-        <span className="rounded bg-bg-card px-1.5 py-0.5 text-[10px] text-text-muted">
+        <span className={styles.badge}>
           {lang.engine === "prettier" ? "Prettier" : "clang-format"}
         </span>
       </button>
 
       {showOptions && (
-        <div className="rounded-lg border border-border-card bg-bg-card/60 p-4">
+        <div className={styles.options}>
           {lang.engine === "prettier" ? (
             <PrettierOptionsPanel
               options={prettierOpts}
@@ -391,11 +389,9 @@ export default function CodeFormatterApp() {
 
       {/* ── Input ─────────────────────────────────────────────────── */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between">
-          <label className="text-xs font-medium text-text-secondary">
-            Input
-          </label>
-          <span className="text-[10px] text-text-muted">
+        <div className={shared.fieldHeader}>
+          <label className={shared.label}>Input</label>
+          <span className={shared.microcopy}>
             {lang.engine === "prettier" ? "Prettier" : "clang-format"} engine
           </span>
         </div>
@@ -409,27 +405,23 @@ export default function CodeFormatterApp() {
           onKeyDown={handleKeyDown}
           placeholder={lang.placeholder}
           rows={10}
-          className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20 transition-colors resize-y leading-relaxed"
+          className={styles.editor}
           spellCheck={false}
         />
       </div>
 
       {/* ── Format button ─────────────────────────────────────────── */}
-      <div className="flex items-center gap-3">
+      <div className={shared.row}>
         <button
           onClick={handleFormat}
           disabled={formatting || !input.trim()}
-          className="inline-flex items-center gap-2 rounded-lg bg-accent-teal/15 border border-accent-teal/25 px-4 py-2 text-sm font-medium text-accent-teal transition-all hover:bg-accent-teal/25 disabled:opacity-40 disabled:pointer-events-none"
+          className={styles.formatButton}
         >
           {formatting ? (
             <>
-              <svg
-                className="h-4 w-4 animate-spin"
-                fill="none"
-                viewBox="0 0 24 24"
-              >
+              <svg className={styles.spinner} fill="none" viewBox="0 0 24 24">
                 <circle
-                  className="opacity-25"
+                  className={styles.track}
                   cx="12"
                   cy="12"
                   r="10"
@@ -437,7 +429,7 @@ export default function CodeFormatterApp() {
                   strokeWidth="4"
                 />
                 <path
-                  className="opacity-75"
+                  className={styles.arc}
                   fill="currentColor"
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
                 />
@@ -447,7 +439,7 @@ export default function CodeFormatterApp() {
           ) : (
             <>
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -463,36 +455,30 @@ export default function CodeFormatterApp() {
             </>
           )}
         </button>
-        <span className="text-[10px] text-text-muted hidden sm:inline">
-          Ctrl + Enter
-        </span>
+        <span className={styles.shortcut}>Ctrl + Enter</span>
       </div>
 
       {/* ── Error ─────────────────────────────────────────────────── */}
       {error && (
-        <div className="rounded-lg border border-red-500/20 bg-red-500/5 px-4 py-3 text-sm text-red-400">
-          <p className="font-medium mb-1">Formatting error</p>
-          <pre className="whitespace-pre-wrap text-xs font-mono opacity-80">
-            {error}
-          </pre>
+        <div className={styles.error}>
+          <p className={styles.errorTitle}>Formatting error</p>
+          <pre className={styles.message}>{error}</pre>
         </div>
       )}
 
       {/* ── Output ────────────────────────────────────────────────── */}
       {output && (
         <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label className="text-xs font-medium text-text-secondary">
-              Formatted output
-            </label>
-            <div className="flex gap-2">
+          <div className={shared.fieldHeader}>
+            <label className={shared.label}>Formatted output</label>
+            <div className={shared.actions}>
               <button
                 onClick={handleDownloadImage}
                 disabled={exportingImage || !highlightedHtml}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-purple hover:bg-accent-purple/10 disabled:opacity-40"
+                className={styles.copyButton}
               >
                 <svg
-                  className="h-3.5 w-3.5"
+                  className={shared.actionIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -508,10 +494,10 @@ export default function CodeFormatterApp() {
               </button>
               <button
                 onClick={handleDownload}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
+                className={styles.downloadButton}
               >
                 <svg
-                  className="h-3.5 w-3.5"
+                  className={shared.actionIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -525,14 +511,11 @@ export default function CodeFormatterApp() {
                 </svg>
                 Download
               </button>
-              <button
-                onClick={handleCopy}
-                className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-teal hover:bg-accent-teal/10"
-              >
+              <button onClick={handleCopy} className={styles.imageButton}>
                 {copied ? (
                   <>
                     <svg
-                      className="h-3.5 w-3.5"
+                      className={shared.actionIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -549,7 +532,7 @@ export default function CodeFormatterApp() {
                 ) : (
                   <>
                     <svg
-                      className="h-3.5 w-3.5"
+                      className={shared.actionIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -569,7 +552,7 @@ export default function CodeFormatterApp() {
           </div>
 
           {/* Syntax-highlighted output */}
-          <div className="shiki-output w-full rounded-lg border border-border-card overflow-x-auto max-h-[500px] overflow-y-auto [&_pre]:!rounded-lg [&_pre]:!px-4 [&_pre]:!py-3 [&_pre]:!m-0 [&_code]:!text-sm [&_code]:!leading-relaxed [&_code]:!font-mono">
+          <div className={styles.output}>
             {highlightedHtml ? (
               <div dangerouslySetInnerHTML={{ __html: highlightedHtml }} />
             ) : (
@@ -578,11 +561,9 @@ export default function CodeFormatterApp() {
           </div>
 
           {/* ── Image Export Settings ─────────────────────────────── */}
-          <div className="mt-4 rounded-lg border border-border-card bg-bg-card/60 p-4 space-y-3">
-            <p className="text-xs font-medium text-text-secondary">
-              Image export settings
-            </p>
-            <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+          <div className={styles.imagePanel}>
+            <p className={shared.label}>Image export settings</p>
+            <div className={styles.imageSettings}>
               <ToggleOption
                 label="Line Numbers"
                 value={showLineNumbers}
@@ -595,13 +576,13 @@ export default function CodeFormatterApp() {
                 min={16}
                 max={96}
               />
-              <div className="col-span-2 sm:col-span-1">
-                <label className="flex items-center justify-between gap-2 text-xs text-text-secondary">
-                  <span className="shrink-0">Background</span>
+              <div className={styles.wideField}>
+                <label className={styles.setting}>
+                  <span className={styles.caption}>Background</span>
                   <select
                     value={imageBackground}
                     onChange={(e) => setImageBackground(e.target.value)}
-                    className="rounded border border-border-card bg-bg-secondary px-2 py-1 text-xs text-text-primary focus:border-accent-teal/40 focus:outline-none min-w-0"
+                    className={styles.choice}
                   >
                     {IMAGE_BACKGROUNDS.map((b) => (
                       <option key={b.id} value={b.id}>
@@ -614,7 +595,7 @@ export default function CodeFormatterApp() {
             </div>
 
             {/* ── Carbon-style Preview ──────────────────────────────── */}
-            <div className="mt-3 overflow-x-auto rounded-lg border border-border-card">
+            <div className={styles.preview}>
               <div
                 ref={imageRef}
                 style={{
@@ -624,21 +605,21 @@ export default function CodeFormatterApp() {
                 }}
               >
                 <div
-                  className="rounded-xl overflow-hidden shadow-2xl"
+                  className={styles.frame}
                   style={{ minWidth: "max-content" }}
                 >
                   {/* Title bar */}
                   <div
-                    className="flex items-center gap-2 px-4 py-3"
+                    className={styles.titleBar}
                     style={{ background: "rgba(0,0,0,0.3)" }}
                   >
-                    <span className="h-3 w-3 rounded-full bg-[#ff5f57]" />
-                    <span className="h-3 w-3 rounded-full bg-[#febc2e]" />
-                    <span className="h-3 w-3 rounded-full bg-[#28c840]" />
-                    <span className="flex-1 text-center text-xs text-white/40 font-mono">
+                    <span className={styles.closeDot} />
+                    <span className={styles.minimizeDot} />
+                    <span className={styles.expandDot} />
+                    <span className={styles.fileName}>
                       {lang.filename ?? `code.${lang.id}`}
                     </span>
-                    <span className="w-[52px]" />
+                    <span className={styles.spacer} />
                   </div>
 
                   {/* Code area */}
@@ -686,28 +667,13 @@ function CodeImageContent({
     ? injectLineNumbers(highlightedHtml)
     : highlightedHtml;
 
-  // CSS custom properties to control gutter width in the style block below
-  const lineNumStyles = showLineNumbers
-    ? `
-      .code-image-numbered .line[data-line]::before {
-        content: attr(data-line);
-        display: inline-block;
-        width: ${gutterChars}ch;
-        margin-right: 1.5ch;
-        text-align: right;
-        opacity: 0.25;
-        user-select: none;
-      }
-    `
-    : "";
-
   return (
-    <div className={showLineNumbers ? "code-image-numbered" : ""}>
-      {lineNumStyles && (
-        <style dangerouslySetInnerHTML={{ __html: lineNumStyles }} />
-      )}
+    <div
+      className={showLineNumbers ? styles.numbered : undefined}
+      style={{ "--gutter": gutterChars + "ch" } as React.CSSProperties}
+    >
       <div
-        className="[&_pre]:!m-0 [&_pre]:!rounded-none [&_pre]:!px-5 [&_pre]:!py-4 [&_code]:!text-sm [&_code]:!leading-relaxed [&_code]:!font-mono"
+        className={styles.source}
         dangerouslySetInnerHTML={{ __html: finalHtml }}
       />
     </div>
@@ -731,7 +697,7 @@ function PrettierOptionsPanel({
   ) => onChange({ ...options, [key]: val });
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+    <div className={styles.imageSettings}>
       <NumberOption
         label="Print Width"
         value={options.printWidth}
@@ -829,7 +795,7 @@ function ClangOptionsPanel({
   ) => onChange({ ...options, [key]: val });
 
   return (
-    <div className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3">
+    <div className={styles.imageSettings}>
       <SelectOption
         label="Base Style"
         value={options.preset}
@@ -868,17 +834,17 @@ function ToggleOption({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-text-secondary cursor-pointer">
+    <label className={styles.switchLabel}>
       <span>{label}</span>
       <button
         type="button"
         role="switch"
         aria-checked={value}
         onClick={() => onChange(!value)}
-        className={`relative h-5 w-9 rounded-full transition-colors ${value ? "bg-accent-teal/30" : "bg-bg-secondary border border-border-card"}`}
+        className={`${styles.switch} ${value ? styles.enabled : styles.disabled}`}
       >
         <span
-          className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full transition-transform ${value ? "translate-x-4 bg-accent-teal" : "bg-text-muted/50"}`}
+          className={`${styles.thumb} ${value ? styles.thumbOn : styles.thumbOff}`}
         />
       </button>
     </label>
@@ -899,7 +865,7 @@ function NumberOption({
   max: number;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-text-secondary">
+    <label className={styles.setting}>
       <span>{label}</span>
       <input
         type="number"
@@ -907,7 +873,7 @@ function NumberOption({
         min={min}
         max={max}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-16 rounded border border-border-card bg-bg-secondary px-2 py-1 text-xs text-text-primary text-right focus:border-accent-teal/40 focus:outline-none"
+        className={styles.numeric}
       />
     </label>
   );
@@ -925,12 +891,12 @@ function SelectOption({
   onChange: (v: string) => void;
 }) {
   return (
-    <label className="flex items-center justify-between gap-2 text-xs text-text-secondary">
-      <span className="shrink-0">{label}</span>
+    <label className={styles.setting}>
+      <span className={styles.caption}>{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="rounded border border-border-card bg-bg-secondary px-2 py-1 text-xs text-text-primary focus:border-accent-teal/40 focus:outline-none min-w-0"
+        className={styles.choice}
       >
         {options.map((o) => (
           <option key={o} value={o}>

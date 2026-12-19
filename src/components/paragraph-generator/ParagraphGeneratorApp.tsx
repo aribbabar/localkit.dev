@@ -1,3 +1,5 @@
+import styles from "./ParagraphGeneratorApp.module.css";
+import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 
 import { useEffect, useMemo, useState } from "react";
@@ -227,28 +229,24 @@ export default function ParagraphGeneratorApp() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(280px,360px)_minmax(0,1fr)]">
+    <div className={styles.layout}>
       {error && <p role="alert">{error}</p>}
-      <section className="rounded-2xl border border-border-card bg-bg-card/80 p-5">
-        <div className="flex items-start justify-between gap-4">
+      <section className={styles.settings}>
+        <div className={styles.header}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-cyan">
-              Configuration
-            </p>
-            <h2 className="mt-2 font-display text-xl font-bold text-text-primary">
-              Paragraph settings
-            </h2>
+            <p className={styles.eyebrow}>Configuration</p>
+            <h2 className={styles.title}>Paragraph settings</h2>
           </div>
           <button
             type="button"
             onClick={resetToDefaults}
-            className="rounded-full border border-border-card px-3 py-1.5 text-xs font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+            className={styles.reset}
           >
             Reset
           </button>
         </div>
 
-        <div className="mt-5 space-y-5">
+        <div className={styles.fields}>
           <SegmentedControl
             label="Source"
             options={SOURCE_OPTIONS}
@@ -283,9 +281,7 @@ export default function ParagraphGeneratorApp() {
           />
 
           <div>
-            <label className="mb-2 block text-sm font-medium text-text-secondary">
-              Separator
-            </label>
+            <label className={styles.label}>Separator</label>
             <select
               value={preferences.separator}
               onChange={(event) =>
@@ -295,7 +291,7 @@ export default function ParagraphGeneratorApp() {
                     .value as ParagraphGeneratorPreferences["separator"],
                 )
               }
-              className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-colors focus:border-accent-cyan/40 focus:ring-1 focus:ring-accent-cyan/20"
+              className={styles.select}
             >
               <option value="blank-line">Blank line</option>
               <option value="line-break">Single line break</option>
@@ -315,10 +311,8 @@ export default function ParagraphGeneratorApp() {
           />
 
           {preferences.useSeed && (
-            <label className="block">
-              <span className="mb-2 block text-sm font-medium text-text-secondary">
-                Seed
-              </span>
+            <label className={shared.block}>
+              <span className={styles.label}>Seed</span>
               <input
                 type="number"
                 min={1}
@@ -327,48 +321,40 @@ export default function ParagraphGeneratorApp() {
                 onChange={(event) =>
                   updatePreference("seed", Number(event.target.value))
                 }
-                className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-colors focus:border-accent-cyan/40 focus:ring-1 focus:ring-accent-cyan/20"
+                className={styles.select}
               />
             </label>
           )}
         </div>
       </section>
 
-      <section className="min-w-0 rounded-2xl border border-border-card bg-bg-card/80 p-5">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <section className={styles.output}>
+        <div className={styles.toolbar}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-cyan">
-              Output
-            </p>
-            <h2 className="mt-2 font-display text-xl font-bold text-text-primary">
-              Generated copy
-            </h2>
-            <p className="mt-1 text-sm text-text-muted">
+            <p className={styles.eyebrow}>Output</p>
+            <h2 className={styles.title}>Generated copy</h2>
+            <p className={styles.summary}>
               {wordCount} words · {characterCount} characters
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className={shared.options}>
             <button
               type="button"
               onClick={generate}
-              className="inline-flex items-center gap-2 rounded-full border border-accent-cyan/25 bg-accent-cyan/10 px-4 py-2 text-sm font-medium text-accent-cyan transition-colors hover:bg-accent-cyan/15"
+              className={styles.generate}
             >
               <RefreshIcon />
               Generate
             </button>
-            <button
-              type="button"
-              onClick={copyOutput}
-              className="inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
-            >
+            <button type="button" onClick={copyOutput} className={styles.copy}>
               {copied ? <CheckIcon /> : <CopyIcon />}
               {copied ? "Copied" : "Copy"}
             </button>
             <button
               type="button"
               onClick={downloadOutput}
-              className="inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+              className={styles.copy}
             >
               <DownloadIcon />
               Download
@@ -380,7 +366,7 @@ export default function ParagraphGeneratorApp() {
           value={output}
           onChange={(event) => setOutput(event.target.value)}
           spellCheck={false}
-          className="mt-5 min-h-[28rem] w-full resize-y rounded-xl border border-border-card bg-bg-secondary/70 p-4 font-mono text-sm leading-7 text-text-primary outline-none transition-colors placeholder:text-text-muted/50 focus:border-accent-cyan/40 focus:ring-1 focus:ring-accent-cyan/20"
+          className={styles.text}
         />
       </section>
     </div>
@@ -401,21 +387,17 @@ function SegmentedControl<T extends string>({
   value: T;
 }) {
   return (
-    <div className={disabled ? "opacity-45" : ""}>
-      <label className="mb-2 block text-sm font-medium text-text-secondary">
-        {label}
-      </label>
-      <div className="grid grid-cols-2 gap-2">
+    <div className={disabled ? styles.disabled : ""}>
+      <label className={styles.label}>{label}</label>
+      <div className={styles.options}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
             disabled={disabled}
             onClick={() => onChange(option.value)}
-            className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors disabled:pointer-events-none ${
-              value === option.value
-                ? "border-accent-cyan/35 bg-accent-cyan/10 text-accent-cyan"
-                : "border-border-card bg-bg-secondary text-text-secondary hover:border-border-card-hover hover:text-text-primary"
+            className={`${styles.option} ${
+              value === option.value ? styles.active : styles.idle
             }`}
           >
             {option.label}
@@ -441,13 +423,9 @@ function NumberSlider({
 }) {
   return (
     <div>
-      <div className="mb-2 flex items-center justify-between gap-3">
-        <label className="text-sm font-medium text-text-secondary">
-          {label}
-        </label>
-        <span className="rounded-md border border-border-card bg-bg-secondary px-2.5 py-0.5 font-mono text-sm text-text-primary">
-          {value}
-        </span>
+      <div className={styles.rangeHeader}>
+        <label className={styles.rangeLabel}>{label}</label>
+        <span className={styles.value}>{value}</span>
       </div>
       <input
         type="range"
@@ -455,9 +433,9 @@ function NumberSlider({
         max={max}
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
-        className="w-full cursor-pointer accent-[var(--color-accent-cyan)]"
+        className={styles.slider}
       />
-      <div className="mt-1 flex justify-between text-[10px] text-text-muted">
+      <div className={styles.limits}>
         <span>{min}</span>
         <span>{max}</span>
       </div>
@@ -478,25 +456,17 @@ function ToggleRow({
     <button
       type="button"
       onClick={() => onChange(!checked)}
-      className={`flex w-full items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors ${
-        checked
-          ? "border-accent-cyan/35 bg-accent-cyan/10 text-accent-cyan"
-          : "border-border-card bg-bg-secondary/60 text-text-secondary hover:border-border-card-hover hover:text-text-primary"
+      className={`${styles.toggle} ${
+        checked ? styles.active : styles.unselected
       }`}
     >
-      <span className="text-sm font-medium">{label}</span>
+      <span className={styles.name}>{label}</span>
       <span
-        className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-colors ${
-          checked
-            ? "border-current bg-current/10"
-            : "border-border-card bg-bg-primary"
-        }`}
+        className={`${styles.track} ${checked ? shared.selected : styles.off}`}
       >
         <span
-          className={`absolute h-3.5 w-3.5 rounded-full transition-transform ${
-            checked
-              ? "translate-x-4 bg-current"
-              : "translate-x-0.5 bg-text-muted"
+          className={`${styles.thumb} ${
+            checked ? styles.thumbOn : shared.thumbOff
           }`}
         />
       </span>
@@ -507,7 +477,7 @@ function ToggleRow({
 function RefreshIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className={shared.icon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -525,7 +495,7 @@ function RefreshIcon() {
 function CopyIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className={shared.icon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -543,7 +513,7 @@ function CopyIcon() {
 function CheckIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className={shared.icon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -561,7 +531,7 @@ function CheckIcon() {
 function DownloadIcon() {
   return (
     <svg
-      className="h-4 w-4"
+      className={shared.icon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

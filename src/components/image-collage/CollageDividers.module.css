@@ -1,0 +1,49 @@
+.vertical {
+  position: absolute;
+  z-index: 10;
+  translate: calc(calc(1 / 2 * 100%) * -1);
+  cursor: col-resize;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-white) 70%, transparent);
+  opacity: 0%;
+  transition: opacity var(--default-transition-duration)
+    var(--default-transition-timing-function);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-black) 15%, transparent),
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+@media (hover: hover) {
+  .vertical:hover {
+    opacity: 100%;
+  }
+}
+.vertical:focus {
+  opacity: 100%;
+  outline-style: none;
+}
+.horizontal {
+  position: absolute;
+  left: 0;
+  z-index: 10;
+  translate: 0 calc(calc(1 / 2 * 100%) * -1);
+  cursor: row-resize;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, var(--color-white) 70%, transparent);
+  opacity: 0%;
+  transition: opacity var(--default-transition-duration)
+    var(--default-transition-timing-function);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--color-black) 15%, transparent),
+    0 10px 15px -3px rgb(0 0 0 / 0.1),
+    0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+@media (hover: hover) {
+  .horizontal:hover {
+    opacity: 100%;
+  }
+}
+.horizontal:focus {
+  opacity: 100%;
+  outline-style: none;
+}

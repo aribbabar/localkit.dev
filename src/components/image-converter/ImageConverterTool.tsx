@@ -1,3 +1,4 @@
+import shared from "../ui/Shared.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import {
   type DownloadFile,
@@ -209,15 +210,13 @@ export default function ImageConverterTool() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+    <div className={shared.toolGrid}>
       {errorNotice}
 
-      <div className="space-y-6">
+      <div className={shared.sections}>
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-purple bg-accent-purple/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? shared.dragActive : shared.dragIdle
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -228,13 +227,13 @@ export default function ImageConverterTool() {
             aria-label="Choose images to convert"
             multiple
             accept={ACCEPTED_INPUTS}
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={handleFileInputChange}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-purple/20 bg-accent-purple/10">
+          <div className={shared.uploadBadge}>
             <svg
-              className="h-7 w-7 text-accent-purple"
+              className={shared.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -248,48 +247,41 @@ export default function ImageConverterTool() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
-            Drop images here or{" "}
-            <span className="text-accent-purple">browse</span>
+          <p className={shared.heading}>
+            Drop images here or <span className={shared.highlight}>browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
-            PNG, JPG, GIF, HEIC, TIFF and more
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
-            Convert multiple files at once
-          </p>
+          <p className={shared.fileHint}>PNG, JPG, GIF, HEIC, TIFF and more</p>
+          <p className={shared.hint}>Convert multiple files at once</p>
         </div>
       </div>
 
-      <div className="space-y-4">
+      <div className={shared.stack}>
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.heading}>
                 Selected Files{" "}
-                <span className="text-text-muted">
-                  ({selectedFiles.length})
-                </span>
+                <span className={shared.muted}>({selectedFiles.length})</span>
               </h3>
               <button
                 type="button"
                 disabled={isConverting}
                 onClick={clearFiles}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Clear all
               </button>
             </div>
 
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div className={shared.fileList}>
               {selectedFiles.map((file, index) => (
                 <div
                   key={`${file.name}-${file.size}-${index}`}
-                  className="flex items-center gap-3 rounded-lg border border-border-card bg-bg-secondary px-3 py-2"
+                  className={shared.fileRow}
                 >
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-purple/10">
+                  <div className={styles.badge}>
                     <svg
-                      className="h-4 w-4 text-accent-purple"
+                      className={styles.fileIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -302,23 +294,19 @@ export default function ImageConverterTool() {
                       />
                     </svg>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium text-text-primary">
-                      {file.name}
-                    </p>
-                    <p className="text-[10px] text-text-muted">
-                      {formatSize(file.size)}
-                    </p>
+                  <div className={shared.fileDetails}>
+                    <p className={shared.fileName}>{file.name}</p>
+                    <p className={shared.microcopy}>{formatSize(file.size)}</p>
                   </div>
                   <button
                     type="button"
                     disabled={isConverting}
                     onClick={() => removeFile(index)}
-                    className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
+                    className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
                     <svg
-                      className="h-4 w-4"
+                      className={shared.icon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -338,24 +326,19 @@ export default function ImageConverterTool() {
         )}
 
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Conversion Settings
-            </h3>
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Conversion Settings</h3>
 
-            <div className="space-y-4">
+            <div className={shared.stack}>
               <div>
-                <label
-                  htmlFor="output-format"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
+                <label htmlFor="output-format" className={shared.fieldLabel}>
                   Output Format
                 </label>
                 <select
                   id="output-format"
                   value={outputFormat}
                   onChange={(e) => setOutputFormat(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={shared.select}
                 >
                   {outputFormats.map((format) => (
                     <option key={format.ext} value={format.ext}>
@@ -367,14 +350,9 @@ export default function ImageConverterTool() {
 
               {showQuality && (
                 <div>
-                  <label
-                    htmlFor="quality-slider"
-                    className="mb-1.5 flex items-center justify-between text-xs font-medium text-text-secondary"
-                  >
+                  <label htmlFor="quality-slider" className={shared.labelRow}>
                     <span>Quality</span>
-                    <span className="font-mono text-text-muted">
-                      {quality}%
-                    </span>
+                    <span className={shared.value}>{quality}%</span>
                   </label>
                   <input
                     type="range"
@@ -383,17 +361,14 @@ export default function ImageConverterTool() {
                     max="100"
                     value={quality}
                     onChange={(e) => setQuality(Number(e.target.value))}
-                    className={`${styles.qualityRange} w-full`}
+                    className={`${styles.qualityRange} ${shared.control}`}
                   />
                 </div>
               )}
 
               <div>
-                <label
-                  htmlFor="resize-input"
-                  className="mb-1.5 block text-xs font-medium text-text-secondary"
-                >
-                  Resize <span className="text-text-muted">(optional)</span>
+                <label htmlFor="resize-input" className={shared.fieldLabel}>
+                  Resize <span className={shared.muted}>(optional)</span>
                 </label>
                 <input
                   type="text"
@@ -401,26 +376,24 @@ export default function ImageConverterTool() {
                   placeholder="e.g. 800x600 or 50%"
                   value={resize}
                   onChange={(e) => setResize(e.target.value)}
-                  className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-sm text-text-primary placeholder:text-text-muted outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                  className={styles.resize}
                 />
               </div>
 
-              <label className="flex cursor-pointer items-center gap-2.5">
+              <label className={shared.checkboxLabel}>
                 <input
                   type="checkbox"
                   checked={stripMetadata}
                   onChange={(e) => setStripMetadata(e.target.checked)}
-                  className="sr-only"
+                  className={shared.visuallyHidden}
                 />
                 <div
-                  className={`flex h-5 w-5 items-center justify-center rounded border transition-colors ${
-                    stripMetadata
-                      ? "border-accent-purple bg-accent-purple/20"
-                      : "border-border-card bg-bg-secondary"
+                  className={`${shared.checkbox} ${
+                    stripMetadata ? styles.checked : shared.inactive
                   }`}
                 >
                   <svg
-                    className={`h-3 w-3 text-accent-purple ${stripMetadata ? "block" : "hidden"}`}
+                    className={`${shared.checkIcon} ${stripMetadata ? shared.block : shared.hidden}`}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -433,7 +406,7 @@ export default function ImageConverterTool() {
                     />
                   </svg>
                 </div>
-                <span className="text-xs text-text-secondary">
+                <span className={shared.description}>
                   Strip metadata (EXIF, etc.)
                 </span>
               </label>
@@ -443,10 +416,10 @@ export default function ImageConverterTool() {
               type="button"
               onClick={convertFiles}
               disabled={status !== "idle"}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-purple px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-purple/80 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+              className={styles.convert}
             >
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -468,23 +441,21 @@ export default function ImageConverterTool() {
         )}
 
         {isConverting && (
-          <button type="button" onClick={cancel} className="text-sm underline">
+          <button type="button" onClick={cancel} className={styles.cancel}>
             Cancel conversion
           </button>
         )}
         {isConverting && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-text-secondary">
-                Converting...
-              </span>
-              <span className="font-mono text-xs text-text-muted">
+          <div className={shared.panel}>
+            <div className={shared.progressHeader}>
+              <span className={shared.label}>Converting...</span>
+              <span className={shared.fileSize}>
                 {progress.done}/{progress.total}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+            <div className={shared.progressTrack}>
               <div
-                className="h-full rounded-full bg-accent-purple transition-all duration-300"
+                className={shared.progressFill}
                 style={{
                   width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
                 }}
@@ -494,19 +465,17 @@ export default function ImageConverterTool() {
         )}
 
         {convertedFiles.length > 0 && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-accent-green">
-                Conversion Complete
-              </h3>
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.successTitle}>Conversion Complete</h3>
               <button
                 type="button"
                 onClick={downloadAll}
                 disabled={isZipping}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20 disabled:pointer-events-none disabled:opacity-50"
+                className={shared.secondaryButton}
               >
                 <svg
-                  className="h-3.5 w-3.5"
+                  className={shared.actionIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -522,7 +491,7 @@ export default function ImageConverterTool() {
               </button>
             </div>
 
-            <div className="space-y-2">
+            <div className={shared.stackSmall}>
               {convertedFiles.map((file, index) => {
                 const originalSize = selectedFiles[index]?.size ?? 0;
                 const outputSize = file.blob.size;
@@ -536,11 +505,11 @@ export default function ImageConverterTool() {
                 return (
                   <div
                     key={`${file.name}-${outputSize}-${index}`}
-                    className="flex items-center gap-3 rounded-lg border border-accent-green/20 bg-accent-green/5 px-3 py-2"
+                    className={shared.resultRow}
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-green/10">
+                    <div className={shared.resultBadge}>
                       <svg
-                        className="h-4 w-4 text-accent-green"
+                        className={shared.successIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -553,17 +522,15 @@ export default function ImageConverterTool() {
                         />
                       </svg>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-text-primary">
-                        {file.name}
-                      </p>
-                      <p className="text-[10px] text-text-muted">
+                    <div className={shared.fileDetails}>
+                      <p className={shared.fileName}>{file.name}</p>
+                      <p className={shared.microcopy}>
                         {formatSize(originalSize)}
-                        <span className="mx-1 text-text-muted/60">&rarr;</span>
+                        <span className={shared.separator}>&rarr;</span>
                         {formatSize(outputSize)}
                         {(shrank || grew) && (
                           <span
-                            className={`ml-1 ${shrank ? "text-accent-green" : "text-accent-orange"}`}
+                            className={`${styles.change} ${shrank ? shared.success : styles.increase}`}
                           >
                             ({delta > 0 ? "+" : ""}
                             {Math.round(delta)}%)
@@ -574,7 +541,7 @@ export default function ImageConverterTool() {
                     <button
                       type="button"
                       onClick={() => downloadFile(convertedFiles[index])}
-                      className="shrink-0 rounded-md border border-accent-green/30 bg-accent-green/10 px-2 py-1 text-[10px] font-medium text-accent-green transition-colors hover:bg-accent-green/20"
+                      className={shared.downloadButton}
                     >
                       Save
                     </button>

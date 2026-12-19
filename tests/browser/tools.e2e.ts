@@ -67,12 +67,12 @@ for (const { slug } of tools)
 test("password is only generated after mount", async ({ browser, page }) => {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto("http://127.0.0.1:4388/tools/password-generator/");
-  await expect(staticPage.locator("astro-island .select-all")).toContainText(
+  await expect(staticPage.locator("[data-password-output]")).toContainText(
     "Generating",
   );
   await staticPage.close();
   await openTool(page, "password-generator");
-  await expect(page.locator("astro-island .select-all")).toHaveText(/^.{16}$/);
+  await expect(page.locator("[data-password-output]")).toHaveText(/^.{16}$/);
 });
 test("saved comparison survives reload", async ({ page }) => {
   await openTool(page, "pay-calculator");

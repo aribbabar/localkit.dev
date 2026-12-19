@@ -1,3 +1,5 @@
+import styles from "./shared.module.css";
+import shared from "../ui/Shared.module.css";
 import {
   useState,
   type ChangeEvent,
@@ -58,10 +60,8 @@ export function PdfDropZone({
 
   return (
     <div
-      className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-        isDragging
-          ? "border-accent-red bg-accent-red/5"
-          : "border-border-card hover:border-border-card-hover"
+      className={`${shared.dropZone} ${
+        isDragging ? styles.dragging : shared.dragIdle
       }`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
@@ -71,13 +71,13 @@ export function PdfDropZone({
         type="file"
         multiple={multiple}
         accept={accept}
-        className="absolute inset-0 z-10 cursor-pointer opacity-0"
+        className={shared.fileInput}
         onChange={handleChange}
       />
 
-      <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-red/20 bg-accent-red/10">
+      <div className={styles.uploadBadge}>
         <svg
-          className="h-7 w-7 text-accent-red"
+          className={styles.uploadIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -91,8 +91,8 @@ export function PdfDropZone({
         </svg>
       </div>
 
-      <p className="font-display text-sm font-semibold text-text-primary">
-        {label} <span className="text-accent-red">{hint}</span>
+      <p className={shared.heading}>
+        {label} <span className={styles.accent}>{hint}</span>
       </p>
       {children}
     </div>
@@ -115,28 +115,23 @@ export function FileList({
   const [dragIdx, setDragIdx] = useState<number | null>(null);
 
   return (
-    <div className="rounded-xl border border-border-card bg-bg-card p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-sm font-semibold text-text-primary">
-          Selected Files{" "}
-          <span className="text-text-muted">({files.length})</span>
+    <div className={shared.panel}>
+      <div className={shared.sectionHeader}>
+        <h3 className={shared.heading}>
+          Selected Files <span className={shared.muted}>({files.length})</span>
         </h3>
-        <button
-          type="button"
-          onClick={onClear}
-          className="text-xs text-text-muted transition-colors hover:text-accent-red"
-        >
+        <button type="button" onClick={onClear} className={shared.clearButton}>
           Clear all
         </button>
       </div>
 
-      <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+      <div className={shared.fileList}>
         {files.map((file, index) => (
           <div
             key={`${file.name}-${file.size}-${index}`}
-            className={`flex items-center gap-3 rounded-lg border border-border-card bg-bg-secondary px-3 py-2 ${
-              onReorder ? "cursor-grab active:cursor-grabbing" : ""
-            } ${dragIdx === index ? "opacity-50" : ""}`}
+            className={`${shared.fileRow} ${
+              onReorder ? styles.draggable : ""
+            } ${dragIdx === index ? styles.faded : ""}`}
             draggable={!!onReorder}
             onDragStart={() => setDragIdx(index)}
             onDragOver={(e) => {
@@ -148,9 +143,9 @@ export function FileList({
             }}
             onDragEnd={() => setDragIdx(null)}
           >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-red/10">
+            <div className={styles.fileBadge}>
               <svg
-                className="h-4 w-4 text-accent-red"
+                className={shared.errorIcon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -163,22 +158,18 @@ export function FileList({
                 />
               </svg>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium text-text-primary">
-                {file.name}
-              </p>
-              <p className="text-[10px] text-text-muted">
-                {formatSize(file.size)}
-              </p>
+            <div className={shared.fileDetails}>
+              <p className={shared.fileName}>{file.name}</p>
+              <p className={shared.microcopy}>{formatSize(file.size)}</p>
             </div>
             <button
               type="button"
               onClick={() => onRemove(index)}
-              className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
+              className={shared.removeButton}
               aria-label={`Remove ${file.name}`}
             >
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -210,16 +201,16 @@ export function ProgressBar({
   label?: string;
 }) {
   return (
-    <div className="rounded-xl border border-border-card bg-bg-card p-5">
-      <div className="mb-2 flex items-center justify-between">
-        <span className="text-xs font-medium text-text-secondary">{label}</span>
-        <span className="font-mono text-xs text-text-muted">
+    <div className={shared.panel}>
+      <div className={shared.progressHeader}>
+        <span className={shared.label}>{label}</span>
+        <span className={shared.fileSize}>
           {done}/{total}
         </span>
       </div>
-      <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+      <div className={shared.progressTrack}>
         <div
-          className="h-full rounded-full bg-accent-red transition-all duration-300"
+          className={styles.progress}
           style={{
             width: `${total ? Math.round((done / total) * 100) : 0}%`,
           }}
@@ -243,19 +234,17 @@ export function ResultsList({
   isZipping?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-border-card bg-bg-card p-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-display text-sm font-semibold text-accent-green">
-          Complete
-        </h3>
+    <div className={shared.panel}>
+      <div className={shared.sectionHeader}>
+        <h3 className={shared.successTitle}>Complete</h3>
         <button
           type="button"
           onClick={onDownloadAll}
           disabled={isZipping}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20 disabled:pointer-events-none disabled:opacity-50"
+          className={shared.secondaryButton}
         >
           <svg
-            className="h-3.5 w-3.5"
+            className={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -275,15 +264,12 @@ export function ResultsList({
         </button>
       </div>
 
-      <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+      <div className={shared.fileList}>
         {files.map((file, index) => (
-          <div
-            key={`${file.name}-${index}`}
-            className="flex items-center gap-3 rounded-lg border border-accent-green/20 bg-accent-green/5 px-3 py-2"
-          >
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-green/10">
+          <div key={`${file.name}-${index}`} className={shared.resultRow}>
+            <div className={shared.resultBadge}>
               <svg
-                className="h-4 w-4 text-accent-green"
+                className={shared.successIcon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -296,18 +282,14 @@ export function ResultsList({
                 />
               </svg>
             </div>
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium text-text-primary">
-                {file.name}
-              </p>
-              <p className="text-[10px] text-text-muted">
-                {formatSize(file.blob.size)}
-              </p>
+            <div className={shared.fileDetails}>
+              <p className={shared.fileName}>{file.name}</p>
+              <p className={shared.microcopy}>{formatSize(file.blob.size)}</p>
             </div>
             <button
               type="button"
               onClick={() => onDownload(index)}
-              className="shrink-0 rounded-md border border-accent-green/30 bg-accent-green/10 px-2 py-1 text-[10px] font-medium text-accent-green transition-colors hover:bg-accent-green/20"
+              className={shared.downloadButton}
             >
               Save
             </button>
@@ -338,7 +320,7 @@ export function ActionButton({
       type="button"
       onClick={onClick}
       disabled={disabled || loading}
-      className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-red px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-red/80 hover:shadow-[0_0_24px_rgba(239,68,68,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+      className={styles.process}
     >
       {loading ? (loadingLabel ?? "Processing...") : label}
     </button>

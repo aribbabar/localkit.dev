@@ -1,0 +1,56 @@
+.dialog {
+  margin: auto;
+  max-height: calc(100dvh - 3rem);
+  width: calc(100% - 2rem);
+  max-width: var(--container-2xl);
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+  box-shadow: 0 30px 100px rgba(0, 0, 0, 0.45);
+}
+.dialog::backdrop {
+  background-color: color-mix(in oklab, var(--color-black) 65%, transparent);
+  backdrop-filter: blur(var(--blur-sm));
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  border-bottom-width: 1px;
+  border-color: var(--color-border-card);
+  padding-inline: var(--space-5);
+  padding-block: var(--space-4);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+}
+.description {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.close {
+  display: flex;
+  height: var(--space-8);
+  width: var(--space-8);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .close:hover {
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-primary);
+  }
+}

@@ -1,4 +1,5 @@
 ---
+import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -47,15 +48,12 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
-    <div class="relative mx-auto max-w-3xl px-6">
-      <div class="mb-8">
-        <a
-          href="/"
-          class="mb-4 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
+  <main class={shared.page}>
+    <div class={shared.compactContent}>
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
           <svg
-            class="h-3.5 w-3.5"
+            class={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -64,16 +62,15 @@ const jsonLd = {
             <path
               stroke-linecap="round"
               stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"></path>
+              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
+            ></path>
           </svg>
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-teal/20 bg-accent-teal/10"
-          >
+        <div class={shared.row}>
+          <div class={shared.tealBadge}>
             <svg
-              class="h-5 w-5 text-accent-teal"
+              class={shared.tealIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -87,21 +84,17 @@ const jsonLd = {
             </svg>
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              Title Formatter
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>Title Formatter</h1>
+            <p class={shared.helper}>
               Convert titles and headings between common case styles
             </p>
           </div>
         </div>
       </div>
 
-      <div
-        class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
+      <div class={shared.privacyBadge}>
         <svg
-          class="h-3.5 w-3.5 text-accent-green"
+          class={shared.privacyIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -113,9 +106,9 @@ const jsonLd = {
             d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary"
-          >Runs locally — your saved format preference stays in this browser</span
-        >
+        <span class={shared.description}>
+          Runs locally — your saved format preference stays in this browser
+        </span>
       </div>
 
       <TitleFormatterApp client:load />
@@ -125,18 +118,18 @@ const jsonLd = {
         tip="Capitalize every word"
         guide="Title Formatter"
       >
-        <Fragment slot="example"
-          >Try “a guide to working with local tools”. Title Case produces “A
+        <Fragment slot="example">
+          Try “a guide to working with local tools”. Title Case produces “A
           Guide to Working with Local Tools”, keeping short connectors such as
           “to” and “with” lowercase. Sentence case produces “A guide to working
-          with local tools”.</Fragment
-        >
-        <Fragment slot="tip"
-          >Choose First letter for “A Guide To Working With Local Tools”. This
+          with local tools”.
+        </Fragment>
+        <Fragment slot="tip">
+          Choose First letter for “A Guide To Working With Local Tools”. This
           works well for short labels where every word needs a capital. Check
           names, acronyms and mixed-case brands before copying a heading into
-          your document.</Fragment
-        >
+          your document.
+        </Fragment>
         <a href="/tools/markdown-preview/">Preview headings in Markdown</a>
       </ToolGuide>
     </div>

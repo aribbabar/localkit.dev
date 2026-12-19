@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./TitleFormatterApp.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -61,21 +63,17 @@ export default function TitleFormatterApp() {
   }, []);
 
   return (
-    <div className="space-y-5">
+    <div className={shared.fields}>
       <div>
-        <label className="mb-2 block text-xs font-medium text-text-secondary">
-          Format
-        </label>
-        <div className="flex flex-wrap gap-2">
+        <label className={styles.label}>Format</label>
+        <div className={shared.options}>
           {TITLE_FORMAT_MODES.map((formatMode) => (
             <button
               key={formatMode}
               type="button"
               onClick={() => handleModeChange(formatMode)}
-              className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
-                mode === formatMode
-                  ? "border-accent-teal/25 bg-accent-teal/15 text-accent-teal"
-                  : "border-border-card bg-bg-secondary text-text-muted hover:border-border-card-hover hover:text-text-secondary"
+              className={`${styles.option} ${
+                mode === formatMode ? styles.active : styles.idle
               }`}
             >
               {MODE_LABELS[formatMode]}
@@ -85,15 +83,13 @@ export default function TitleFormatterApp() {
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <label className="text-xs font-medium text-text-secondary">
-            Input
-          </label>
+        <div className={styles.header}>
+          <label className={shared.label}>Input</label>
           <button
             type="button"
             onClick={handleClear}
             disabled={!input}
-            className="rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:bg-bg-secondary hover:text-text-secondary disabled:pointer-events-none disabled:opacity-40"
+            className={styles.action}
           >
             Clear
           </button>
@@ -106,28 +102,26 @@ export default function TitleFormatterApp() {
           }}
           rows={5}
           placeholder="Paste a title, heading, or list of titles..."
-          className="w-full resize-y rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 text-sm leading-relaxed text-text-primary transition-colors placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:outline-none focus:ring-1 focus:ring-accent-teal/20"
+          className={styles.input}
           spellCheck={false}
         />
       </div>
 
       <div>
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <label className="text-xs font-medium text-text-secondary">
-            Output
-          </label>
+        <div className={styles.header}>
+          <label className={shared.label}>Output</label>
           <button
             type="button"
             onClick={handleCopy}
             disabled={!output}
-            className="rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:bg-accent-teal/10 hover:text-accent-teal disabled:pointer-events-none disabled:opacity-40"
+            className={styles.copy}
           >
             {copied ? "Copied" : "Copy"}
           </button>
         </div>
-        <div className="min-h-[7rem] whitespace-pre-wrap break-words rounded-lg border border-border-card bg-bg-card/60 px-3 py-2.5 text-sm leading-relaxed text-text-primary">
+        <div className={styles.output}>
           {output || (
-            <span className="text-text-muted/50">
+            <span className={shared.faint}>
               Formatted title will appear here...
             </span>
           )}

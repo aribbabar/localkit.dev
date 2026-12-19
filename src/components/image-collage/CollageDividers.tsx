@@ -1,3 +1,4 @@
+import styles from "./CollageDividers.module.css";
 import type { PointerEvent } from "react";
 import type { CollageLayout } from "../../lib/image-collage";
 export type DragHandle =
@@ -35,7 +36,7 @@ export function renderVerticalHandles(
       <button
         key={`v-${tile.row}-${tile.column}`}
         type="button"
-        className="absolute z-10 -translate-x-1/2 cursor-col-resize rounded-full bg-white/70 opacity-0 shadow-lg ring-1 ring-black/15 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none"
+        className={styles.vertical}
         style={{
           left: `${((tile.x + tile.width) / layout.width) * 100}%`,
           top: `${(tile.y / layout.height) * 100}%`,
@@ -69,7 +70,7 @@ export function renderHorizontalHandles(
       <button
         key={`h-${firstTile.row}`}
         type="button"
-        className="absolute left-0 z-10 -translate-y-1/2 cursor-row-resize rounded-full bg-white/70 opacity-0 shadow-lg ring-1 ring-black/15 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-none"
+        className={styles.horizontal}
         style={{
           top: `${((firstTile.y + firstTile.height) / layout.height) * 100}%`,
           width: "100%",

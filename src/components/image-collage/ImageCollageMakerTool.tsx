@@ -1,3 +1,4 @@
+import shared from "../ui/Shared.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import {
   type DragHandle,
@@ -600,15 +601,13 @@ export default function ImageCollageMakerTool() {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr),320px]">
+    <div className={styles.layout}>
       {errorNotice}
 
-      <div className="min-w-0 space-y-6">
+      <div className={styles.workspace}>
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-purple bg-accent-purple/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? shared.dragActive : shared.dragIdle
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -618,13 +617,13 @@ export default function ImageCollageMakerTool() {
             type="file"
             multiple
             accept={ACCEPTED_INPUTS}
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={handleFileInputChange}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-purple/20 bg-accent-purple/10">
+          <div className={shared.uploadBadge}>
             <svg
-              className="h-7 w-7 text-accent-purple"
+              className={shared.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -638,14 +637,13 @@ export default function ImageCollageMakerTool() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
-            Drop images here or{" "}
-            <span className="text-accent-purple">browse</span>
+          <p className={shared.heading}>
+            Drop images here or <span className={shared.highlight}>browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             PNG, JPG, WebP, GIF, BMP and other browser-readable images
           </p>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className={shared.hint}>
             {isLoadingFiles
               ? "Reading image dimensions..."
               : "Multiple files supported"}
@@ -653,41 +651,38 @@ export default function ImageCollageMakerTool() {
         </div>
 
         {hasPhotos && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
+          <div className={shared.panel}>
+            <div className={shared.panelHeader}>
+              <h3 className={shared.heading}>
                 Selected images{" "}
-                <span className="text-text-muted">({photos.length})</span>
+                <span className={shared.muted}>({photos.length})</span>
               </h3>
               <button
                 type="button"
                 onClick={clearPhotos}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Clear all
               </button>
             </div>
-            <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pb-2">
+            <div className={styles.thumbnails}>
               {photos.map((photo) => (
-                <div
-                  key={photo.id}
-                  className="group relative flex w-32 shrink-0 flex-col gap-1.5 rounded-lg border border-border-card bg-bg-secondary p-2"
-                >
-                  <div className="relative h-20 w-full overflow-hidden rounded-md bg-bg-primary">
+                <div key={photo.id} className={styles.thumbnail}>
+                  <div className={styles.frame}>
                     <img
                       src={photo.url}
                       alt=""
-                      className="block h-full w-full object-cover"
+                      className={styles.image}
                       draggable={false}
                     />
                     <button
                       type="button"
                       onClick={() => removePhoto(photo.id)}
-                      className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/60 text-white opacity-0 transition-opacity hover:bg-accent-red focus:opacity-100 group-hover:opacity-100"
+                      className={styles.remove}
                       aria-label={`Remove ${photo.name}`}
                     >
                       <svg
-                        className="h-3.5 w-3.5"
+                        className={shared.actionIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -701,13 +696,10 @@ export default function ImageCollageMakerTool() {
                       </svg>
                     </button>
                   </div>
-                  <p
-                    className="truncate text-[11px] font-medium text-text-primary"
-                    title={photo.name}
-                  >
+                  <p className={styles.fileName} title={photo.name}>
                     {photo.name}
                   </p>
-                  <p className="text-[10px] text-text-muted">
+                  <p className={shared.microcopy}>
                     {photo.width} x {photo.height} | {formatSize(photo.size)}
                   </p>
                 </div>
@@ -717,17 +709,15 @@ export default function ImageCollageMakerTool() {
         )}
 
         {layout && (
-          <div className="overflow-hidden rounded-xl border border-border-card bg-bg-card">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-card px-4 py-3">
+          <div className={shared.card}>
+            <div className={styles.toolbar}>
               <div>
-                <h2 className="font-display text-sm font-semibold text-text-primary">
-                  Collage Preview
-                </h2>
-                <p className="text-[10px] text-text-muted">
+                <h2 className={shared.heading}>Collage Preview</h2>
+                <p className={shared.microcopy}>
                   {formatDimensions(layout.width, layout.height)}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
+              <div className={shared.inline}>
                 <IconButton
                   label="Zoom out"
                   disabled={viewerZoom <= MIN_IMAGE_COLLAGE_VIEWER_ZOOM}
@@ -742,7 +732,7 @@ export default function ImageCollageMakerTool() {
                 <button
                   type="button"
                   onClick={resetView}
-                  className="min-w-14 rounded-lg border border-border-card bg-bg-secondary px-2 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+                  className={styles.option}
                   title="Reset view"
                 >
                   {viewerZoom}%
@@ -775,7 +765,7 @@ export default function ImageCollageMakerTool() {
                 <button
                   type="button"
                   onClick={regenerateLayout}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border-card bg-bg-secondary px-3 py-2 text-xs font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+                  className={styles.action}
                 >
                   Regenerate
                 </button>
@@ -784,8 +774,8 @@ export default function ImageCollageMakerTool() {
 
             <div
               ref={previewViewportRef}
-              className={`${styles.checker} ${styles.previewViewport} relative touch-none select-none overflow-hidden ${
-                isPanning ? "cursor-grabbing" : "cursor-grab"
+              className={`${styles.checker} ${styles.previewViewport} ${styles.viewport} ${
+                isPanning ? styles.dragging : styles.draggable
               }`}
               style={{ height: PREVIEW_VIEWPORT_HEIGHT }}
               onPointerDown={handlePreviewPanStart}
@@ -804,7 +794,7 @@ export default function ImageCollageMakerTool() {
                 >
                   <div
                     ref={previewRef}
-                    className="relative h-full w-full overflow-hidden shadow-[0_18px_60px_rgba(0,0,0,0.28)]"
+                    className={styles.stage}
                     style={{ backgroundColor, imageRendering: "auto" }}
                   >
                     {layout.tiles.map((tile) => {
@@ -814,7 +804,7 @@ export default function ImageCollageMakerTool() {
                       return (
                         <div
                           key={photo.id}
-                          className="absolute overflow-hidden"
+                          className={styles.cell}
                           style={{
                             left: `${(tile.x / layout.width) * 100}%`,
                             top: `${(tile.y / layout.height) * 100}%`,
@@ -827,7 +817,7 @@ export default function ImageCollageMakerTool() {
                           <img
                             src={photo.url}
                             alt=""
-                            className="block h-full w-full"
+                            className={styles.photo}
                             style={{ objectFit: fitMode }}
                             draggable={false}
                           />
@@ -845,22 +835,20 @@ export default function ImageCollageMakerTool() {
         )}
       </div>
 
-      <div className="space-y-4">
+      <div className={shared.stack}>
         {hasPhotos && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
-                Layout
-              </h3>
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.heading}>Layout</h3>
               <button
                 type="button"
                 onClick={resetOptions}
-                className="text-xs text-text-muted transition-colors hover:text-text-primary"
+                className={styles.reset}
               >
                 Reset options
               </button>
             </div>
-            <div className="space-y-4">
+            <div className={shared.stack}>
               <SegmentedControl
                 label="Output ratio"
                 value={ratioPreset}
@@ -900,15 +888,13 @@ export default function ImageCollageMakerTool() {
                 onChange={setCornerRadius}
               />
 
-              <label className="block">
-                <span className="mb-1.5 block text-xs font-medium text-text-secondary">
-                  Background
-                </span>
+              <label className={shared.block}>
+                <span className={shared.fieldLabel}>Background</span>
                 <input
                   type="color"
                   value={backgroundColor}
                   onChange={(e) => setBackgroundColor(e.target.value)}
-                  className="h-10 w-full cursor-pointer rounded-lg border border-border-card bg-bg-secondary p-1"
+                  className={styles.color}
                 />
               </label>
             </div>
@@ -916,11 +902,9 @@ export default function ImageCollageMakerTool() {
         )}
 
         {hasPhotos && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-4 text-sm font-semibold text-text-primary">
-              Export
-            </h3>
-            <div className="space-y-4">
+          <div className={shared.panel}>
+            <h3 className={shared.sectionTitle}>Export</h3>
+            <div className={shared.stack}>
               <SegmentedControl
                 label="Format"
                 value={outputFormat}
@@ -950,10 +934,10 @@ export default function ImageCollageMakerTool() {
                 type="button"
                 onClick={exportCollage}
                 disabled={!layout || isExporting}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-purple px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-purple/80 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                className={styles.exportButton}
               >
                 <svg
-                  className="h-4 w-4"
+                  className={shared.icon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"

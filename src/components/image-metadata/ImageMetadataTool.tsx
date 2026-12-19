@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./ImageMetadataTool.module.css";
 import { isComposing } from "../../lib/keyboard";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { useMetadataFiles, getMetadataLib } from "./useMetadataFiles";
@@ -228,15 +230,13 @@ export default function ImageMetadataTool() {
   const filteredCategories = getFilteredCategories();
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
 
       {/* Drop zone */}
       <div
-        className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-          isDragging
-            ? "border-accent-purple bg-accent-purple/5"
-            : "border-border-card hover:border-border-card-hover"
+        className={`${shared.dropZone} ${
+          isDragging ? shared.dragActive : shared.dragIdle
         }`}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -246,12 +246,12 @@ export default function ImageMetadataTool() {
           type="file"
           multiple
           accept={ACCEPTED_INPUTS}
-          className="absolute inset-0 z-10 cursor-pointer opacity-0"
+          className={shared.fileInput}
           onChange={handleFileInputChange}
         />
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-purple/20 bg-accent-purple/10">
+        <div className={shared.uploadBadge}>
           <svg
-            className="h-7 w-7 text-accent-purple"
+            className={shared.uploadIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -264,36 +264,35 @@ export default function ImageMetadataTool() {
             />
           </svg>
         </div>
-        <p className="font-display text-sm font-semibold text-text-primary">
-          Drop images here or <span className="text-accent-purple">browse</span>
+        <p className={shared.heading}>
+          Drop images here or <span className={shared.highlight}>browse</span>
         </p>
-        <p className="mt-1.5 text-xs text-text-muted">
+        <p className={shared.fileHint}>
           JPEG, PNG, TIFF, HEIC, WebP, AVIF and more
         </p>
-        <p className="mt-1 text-xs text-text-muted">
+        <p className={shared.hint}>
           Multiple files supported for batch processing
         </p>
       </div>
 
       {hasFiles && (
-        <div className="grid gap-6 lg:grid-cols-[280px,1fr]">
+        <div className={styles.layout}>
           {/* Left sidebar: file list */}
-          <div className="space-y-4">
-            <div className="rounded-xl border border-border-card bg-bg-card p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <h3 className="font-display text-sm font-semibold text-text-primary">
-                  Images{" "}
-                  <span className="text-text-muted">({files.length})</span>
+          <div className={shared.stack}>
+            <div className={styles.files}>
+              <div className={shared.panelHeader}>
+                <h3 className={shared.heading}>
+                  Images <span className={shared.muted}>({files.length})</span>
                 </h3>
                 <button
                   type="button"
                   onClick={clearFiles}
-                  className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                  className={shared.clearButton}
                 >
                   Clear all
                 </button>
               </div>
-              <div className="max-h-80 space-y-1.5 overflow-y-auto pr-1">
+              <div className={styles.fileList}>
                 {files.map((entry, index) => (
                   <button
                     key={`${entry.file.name}-${entry.file.size}-${index}`}
@@ -304,24 +303,24 @@ export default function ImageMetadataTool() {
                       setEditingKey(null);
                       setSearchQuery("");
                     }}
-                    className={`flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left transition-all ${
+                    className={`${styles.file} ${
                       index === selectedIndex
-                        ? "border-accent-purple/30 bg-accent-purple/10"
-                        : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                        ? styles.selected
+                        : shared.optionIdle
                     }`}
                   >
                     {/* Thumbnail */}
-                    <div className="h-9 w-9 shrink-0 overflow-hidden rounded bg-bg-primary">
+                    <div className={styles.thumbnail}>
                       {entry.metadata?.previewUrl ? (
                         <img
                           src={entry.metadata.previewUrl}
                           alt={`Thumbnail of ${entry.file.name}`}
-                          className="h-full w-full object-cover"
+                          className={styles.image}
                         />
                       ) : (
-                        <div className="flex h-full w-full items-center justify-center">
+                        <div className={styles.placeholder}>
                           <svg
-                            className="h-4 w-4 text-text-muted"
+                            className={styles.fileIcon}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -336,11 +335,9 @@ export default function ImageMetadataTool() {
                         </div>
                       )}
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-text-primary">
-                        {entry.file.name}
-                      </p>
-                      <p className="text-[10px] text-text-muted">
+                    <div className={shared.fileDetails}>
+                      <p className={shared.fileName}>{entry.file.name}</p>
+                      <p className={shared.microcopy}>
                         {formatSize(entry.file.size)}
                         {entry.loading && " — parsing..."}
                         {entry.error && " — error"}
@@ -354,11 +351,11 @@ export default function ImageMetadataTool() {
                         e.stopPropagation();
                         removeFile(index);
                       }}
-                      className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
+                      className={shared.removeButton}
                       aria-label={`Remove ${entry.file.name}`}
                     >
                       <svg
-                        className="h-3.5 w-3.5"
+                        className={shared.actionIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -377,19 +374,17 @@ export default function ImageMetadataTool() {
             </div>
 
             {/* Bulk actions */}
-            <div className="rounded-xl border border-border-card bg-bg-card p-4">
-              <h3 className="font-display mb-3 text-sm font-semibold text-text-primary">
-                Bulk Actions
-              </h3>
-              <div className="space-y-2">
+            <div className={styles.files}>
+              <h3 className={shared.panelTitle}>Bulk Actions</h3>
+              <div className={shared.stackSmall}>
                 <button
                   type="button"
                   onClick={stripAllMetadata}
                   disabled={isStripping}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-purple px-4 py-2.5 text-xs font-semibold text-white transition-all hover:bg-accent-purple/80 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+                  className={styles.addButton}
                 >
                   <svg
-                    className="h-3.5 w-3.5"
+                    className={shared.actionIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -408,18 +403,16 @@ export default function ImageMetadataTool() {
 
             {/* Progress */}
             {isStripping && (
-              <div className="rounded-xl border border-border-card bg-bg-card p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-medium text-text-secondary">
-                    Stripping metadata...
-                  </span>
-                  <span className="font-mono text-xs text-text-muted">
+              <div className={styles.files}>
+                <div className={shared.progressHeader}>
+                  <span className={shared.label}>Stripping metadata...</span>
+                  <span className={shared.fileSize}>
                     {progress.done}/{progress.total}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+                <div className={shared.progressTrack}>
                   <div
-                    className="h-full rounded-full bg-accent-purple transition-all duration-300"
+                    className={shared.progressFill}
                     style={{
                       width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
                     }}
@@ -430,19 +423,17 @@ export default function ImageMetadataTool() {
 
             {/* Stripped results */}
             {strippedFiles.length > 0 && (
-              <div className="rounded-xl border border-accent-green/20 bg-accent-green/5 p-4">
-                <div className="mb-3 flex items-center justify-between">
-                  <h3 className="font-display text-sm font-semibold text-accent-green">
-                    Clean Images Ready
-                  </h3>
+              <div className={styles.queue}>
+                <div className={shared.panelHeader}>
+                  <h3 className={shared.successTitle}>Clean Images Ready</h3>
                   <button
                     type="button"
                     onClick={downloadAllStripped}
                     disabled={isZipping}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20 disabled:pointer-events-none disabled:opacity-50"
+                    className={shared.secondaryButton}
                   >
                     <svg
-                      className="h-3.5 w-3.5"
+                      className={shared.actionIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -461,14 +452,11 @@ export default function ImageMetadataTool() {
                         : "Download ZIP"}
                   </button>
                 </div>
-                <div className="max-h-40 space-y-1.5 overflow-y-auto">
+                <div className={styles.queueList}>
                   {strippedFiles.map((file, i) => (
-                    <div
-                      key={`${file.name}-${i}`}
-                      className="flex items-center gap-2 rounded-lg border border-accent-green/10 bg-bg-card px-3 py-1.5"
-                    >
+                    <div key={`${file.name}-${i}`} className={styles.queueItem}>
                       <svg
-                        className="h-3.5 w-3.5 shrink-0 text-accent-green"
+                        className={styles.queueIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -480,13 +468,11 @@ export default function ImageMetadataTool() {
                           d="M4.5 12.75l6 6 9-13.5"
                         />
                       </svg>
-                      <span className="min-w-0 flex-1 truncate text-xs text-text-primary">
-                        {file.name}
-                      </span>
+                      <span className={styles.queueName}>{file.name}</span>
                       <button
                         type="button"
                         onClick={() => downloadStrippedFile(file)}
-                        className="shrink-0 text-[10px] font-medium text-accent-green transition-colors hover:text-accent-green/80"
+                        className={styles.remove}
                       >
                         Save
                       </button>
@@ -498,20 +484,20 @@ export default function ImageMetadataTool() {
           </div>
 
           {/* Right panel: metadata viewer */}
-          <div className="space-y-4">
+          <div className={shared.stack}>
             {selected?.loading && (
-              <div className="flex items-center justify-center rounded-xl border border-border-card bg-bg-card p-12">
-                <div className="text-center">
-                  <div className="mx-auto mb-3 h-8 w-8 animate-spin rounded-full border-2 border-accent-purple border-t-transparent" />
-                  <p className="text-sm text-text-muted">Parsing metadata...</p>
+              <div className={styles.loading}>
+                <div className={styles.loadingLabel}>
+                  <div className={styles.spinner} />
+                  <p className={shared.helper}>Parsing metadata...</p>
                 </div>
               </div>
             )}
 
             {selected?.error && (
-              <div className="rounded-xl border border-accent-red/20 bg-accent-red/5 p-6 text-center">
+              <div className={styles.error}>
                 <svg
-                  className="mx-auto mb-2 h-8 w-8 text-accent-red"
+                  className={styles.errorIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -523,41 +509,39 @@ export default function ImageMetadataTool() {
                     d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
                   />
                 </svg>
-                <p className="text-sm text-accent-red">{selected.error}</p>
+                <p className={styles.message}>{selected.error}</p>
               </div>
             )}
 
             {metadata && (
               <>
                 {/* File summary header */}
-                <div className="rounded-xl border border-border-card bg-bg-card p-5">
-                  <div className="flex items-start gap-4">
+                <div className={shared.panel}>
+                  <div className={styles.summary}>
                     {/* Preview */}
-                    <div className="h-20 w-20 shrink-0 overflow-hidden rounded-lg border border-border-card bg-bg-primary">
+                    <div className={styles.preview}>
                       <img
                         src={metadata.previewUrl}
                         alt={`Preview of ${metadata.fileName}`}
-                        className="h-full w-full object-cover"
+                        className={styles.image}
                       />
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <h3 className="font-display truncate text-sm font-bold text-text-primary">
-                        {metadata.fileName}
-                      </h3>
-                      <div className="mt-1.5 flex flex-wrap gap-2">
-                        <span className="inline-flex items-center rounded-md border border-border-card bg-bg-secondary px-2 py-0.5 text-[10px] font-medium text-text-secondary">
+                    <div className={shared.fileDetails}>
+                      <h3 className={styles.title}>{metadata.fileName}</h3>
+                      <div className={styles.tags}>
+                        <span className={styles.tag}>
                           {formatSize(metadata.fileSize)}
                         </span>
-                        <span className="inline-flex items-center rounded-md border border-border-card bg-bg-secondary px-2 py-0.5 text-[10px] font-medium text-text-secondary">
+                        <span className={styles.tag}>
                           {metadata.fileType || "unknown"}
                         </span>
-                        <span className="inline-flex items-center rounded-md border border-accent-purple/20 bg-accent-purple/10 px-2 py-0.5 text-[10px] font-medium text-accent-purple">
+                        <span className={styles.editedTag}>
                           {totalFields} metadata fields
                         </span>
                         {hasGps && (
-                          <span className="inline-flex items-center gap-1 rounded-md border border-accent-red/20 bg-accent-red/10 px-2 py-0.5 text-[10px] font-medium text-accent-red">
+                          <span className={styles.statusTag}>
                             <svg
-                              className="h-2.5 w-2.5"
+                              className={styles.statusIcon}
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -578,14 +562,14 @@ export default function ImageMetadataTool() {
                           </span>
                         )}
                       </div>
-                      <div className="mt-3 flex flex-wrap gap-2">
+                      <div className={styles.actions}>
                         <button
                           type="button"
                           onClick={() => stripSingleFile(selectedIndex)}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-accent-purple/30 bg-accent-purple/10 px-3 py-1.5 text-xs font-medium text-accent-purple transition-all hover:bg-accent-purple/20"
+                          className={styles.action}
                         >
                           <svg
-                            className="h-3 w-3"
+                            className={shared.smallIcon}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -602,10 +586,10 @@ export default function ImageMetadataTool() {
                         <button
                           type="button"
                           onClick={exportMetadataJson}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-border-card bg-bg-secondary px-3 py-1.5 text-xs font-medium text-text-secondary transition-all hover:border-border-card-hover hover:text-text-primary"
+                          className={styles.primaryAction}
                         >
                           <svg
-                            className="h-3 w-3"
+                            className={shared.smallIcon}
                             fill="none"
                             viewBox="0 0 24 24"
                             stroke="currentColor"
@@ -626,9 +610,9 @@ export default function ImageMetadataTool() {
 
                 {/* Search bar */}
                 {totalFields > 5 && (
-                  <div className="relative">
+                  <div className={styles.search}>
                     <svg
-                      className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
+                      className={styles.searchIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -645,16 +629,16 @@ export default function ImageMetadataTool() {
                       placeholder="Search metadata fields..."
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="w-full rounded-lg border border-border-card bg-bg-card py-2.5 pl-10 pr-3 text-sm text-text-primary placeholder:text-text-muted outline-none transition-all focus:border-border-card-hover focus:ring-1 focus:ring-border-card-hover"
+                      className={styles.input}
                     />
                   </div>
                 )}
 
                 {/* No metadata message */}
                 {totalFields === 0 && (
-                  <div className="rounded-xl border border-border-card bg-bg-card p-8 text-center">
+                  <div className={styles.empty}>
                     <svg
-                      className="mx-auto mb-3 h-10 w-10 text-text-muted"
+                      className={styles.emptyIcon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -666,10 +650,10 @@ export default function ImageMetadataTool() {
                         d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
                       />
                     </svg>
-                    <p className="text-sm text-text-muted">
+                    <p className={shared.helper}>
                       No metadata found in this image
                     </p>
-                    <p className="mt-1 text-xs text-text-muted">
+                    <p className={shared.hint}>
                       The image may have already been stripped of metadata
                     </p>
                   </div>
@@ -677,26 +661,23 @@ export default function ImageMetadataTool() {
 
                 {/* Metadata categories */}
                 {filteredCategories.map((category) => (
-                  <div
-                    key={category.label}
-                    className="overflow-hidden rounded-xl border border-border-card bg-bg-card"
-                  >
+                  <div key={category.label} className={shared.card}>
                     <button
                       type="button"
                       onClick={() => toggleCategory(category.label)}
-                      className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition-colors hover:bg-bg-card-hover"
+                      className={styles.category}
                     >
-                      <div className="flex h-7 w-7 items-center justify-center rounded-md border border-accent-purple/20 bg-accent-purple/10 text-accent-purple">
+                      <div className={styles.badge}>
                         <CategoryIcon icon={category.icon} />
                       </div>
-                      <span className="font-display flex-1 text-sm font-semibold text-text-primary">
+                      <span className={styles.categoryName}>
                         {category.label}
                       </span>
-                      <span className="mr-2 text-xs text-text-muted">
+                      <span className={styles.count}>
                         {category.fields.length}
                       </span>
                       <svg
-                        className={`h-4 w-4 text-text-muted transition-transform ${expandedCategories.has(category.label) ? "rotate-180" : ""}`}
+                        className={`${styles.chevron} ${expandedCategories.has(category.label) ? shared.expanded : ""}`}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -711,18 +692,13 @@ export default function ImageMetadataTool() {
                     </button>
 
                     {expandedCategories.has(category.label) && (
-                      <div className="border-t border-border-card">
+                      <div className={styles.fields}>
                         {category.fields.map((field) => (
-                          <div
-                            key={field.key}
-                            className="group flex items-start gap-3 border-b border-border-card/50 px-5 py-2.5 last:border-0"
-                          >
-                            <span className="w-40 shrink-0 pt-0.5 text-xs font-medium text-text-secondary">
-                              {field.label}
-                            </span>
-                            <div className="min-w-0 flex-1">
+                          <div key={field.key} className={styles.field}>
+                            <span className={styles.name}>{field.label}</span>
+                            <div className={shared.fileDetails}>
                               {editingKey === field.key ? (
-                                <div className="flex items-center gap-2">
+                                <div className={shared.inline}>
                                   <input
                                     ref={editInputRef}
                                     type="text"
@@ -740,15 +716,15 @@ export default function ImageMetadataTool() {
                                       if (e.key === "Enter") saveEdit();
                                       if (e.key === "Escape") cancelEdit();
                                     }}
-                                    className="w-full rounded border border-accent-purple/30 bg-bg-secondary px-2 py-1 text-xs text-text-primary outline-none focus:border-accent-purple focus:ring-1 focus:ring-accent-purple/30"
+                                    className={styles.editor}
                                   />
                                   <button
                                     type="button"
                                     onClick={() => saveEdit()}
-                                    className="shrink-0 rounded bg-accent-purple/20 p-1 text-accent-purple transition-colors hover:bg-accent-purple/30"
+                                    className={styles.save}
                                   >
                                     <svg
-                                      className="h-3 w-3"
+                                      className={shared.smallIcon}
                                       fill="none"
                                       viewBox="0 0 24 24"
                                       stroke="currentColor"
@@ -764,10 +740,10 @@ export default function ImageMetadataTool() {
                                   <button
                                     type="button"
                                     onClick={cancelEdit}
-                                    className="shrink-0 rounded bg-bg-secondary p-1 text-text-muted transition-colors hover:text-accent-red"
+                                    className={styles.cancel}
                                   >
                                     <svg
-                                      className="h-3 w-3"
+                                      className={shared.smallIcon}
                                       fill="none"
                                       viewBox="0 0 24 24"
                                       stroke="currentColor"
@@ -782,13 +758,13 @@ export default function ImageMetadataTool() {
                                   </button>
                                 </div>
                               ) : (
-                                <div className="flex items-start gap-2">
+                                <div className={styles.valueRow}>
                                   <p
-                                    className={`break-all text-xs ${isFieldEdited(field) ? "text-accent-purple" : "text-text-primary"}`}
+                                    className={`${styles.value} ${isFieldEdited(field) ? shared.highlight : shared.primary}`}
                                   >
                                     {getFieldValue(field)}
                                     {isFieldEdited(field) && (
-                                      <span className="ml-1.5 text-[10px] text-accent-purple">
+                                      <span className={styles.edited}>
                                         (edited)
                                       </span>
                                     )}
@@ -797,11 +773,11 @@ export default function ImageMetadataTool() {
                                     <button
                                       type="button"
                                       onClick={() => startEditing(field)}
-                                      className="shrink-0 rounded p-0.5 text-text-muted opacity-0 transition-all hover:text-accent-purple group-hover:opacity-100"
+                                      className={styles.edit}
                                       aria-label={`Edit ${field.label}`}
                                     >
                                       <svg
-                                        className="h-3 w-3"
+                                        className={shared.smallIcon}
                                         fill="none"
                                         viewBox="0 0 24 24"
                                         stroke="currentColor"
@@ -826,8 +802,8 @@ export default function ImageMetadataTool() {
                 ))}
 
                 {searchQuery && filteredCategories.length === 0 && (
-                  <div className="rounded-xl border border-border-card bg-bg-card p-6 text-center">
-                    <p className="text-sm text-text-muted">
+                  <div className={styles.notice}>
+                    <p className={shared.helper}>
                       No fields match "{searchQuery}"
                     </p>
                   </div>

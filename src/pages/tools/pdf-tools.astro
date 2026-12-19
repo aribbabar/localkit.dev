@@ -1,4 +1,6 @@
 ---
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -47,22 +49,19 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
+  <main class={shared.page}>
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
-      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-red/6 blur-[120px]"></div>
-      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-orange/5 blur-[100px]"></div>
+    <div class={shared.effects}>
+      <div class={styles.pdfGlow}></div>
+      <div class={styles.pdfHalo}></div>
     </div>
 
-    <div class="relative mx-auto max-w-5xl px-6">
+    <div class={shared.wideContent}>
       <!-- Header -->
-      <div class="mb-8">
-        <a
-          href="/"
-          class="mb-4 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
           <svg
-            class="h-3.5 w-3.5"
+            class={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -76,10 +75,10 @@ const jsonLd = {
           </svg>
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-red/20 bg-accent-red/10">
+        <div class={shared.row}>
+          <div class={styles.redBadge}>
             <svg
-              class="h-5 w-5 text-accent-red"
+              class={styles.redIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -93,10 +92,8 @@ const jsonLd = {
             </svg>
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              PDF Tools
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>PDF Tools</h1>
+            <p class={shared.helper}>
               Merge, split, compress, convert, and extract from PDF files
             </p>
           </div>
@@ -104,9 +101,9 @@ const jsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
+      <div class={shared.privacyBadge}>
         <svg
-          class="h-3.5 w-3.5 text-accent-green"
+          class={shared.privacyIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -118,17 +115,15 @@ const jsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary">
+        <span class={shared.description}>
           100% client-side — your PDFs never leave your device
         </span>
       </div>
 
       <!-- Info notice about MuPDF WASM -->
-      <div class="mb-8 rounded-lg border border-border-card bg-bg-card/60 p-3">
-        <p class="text-xs leading-relaxed text-text-muted">
-          <span class="font-semibold text-text-secondary">
-            Powered by MuPDF WebAssembly.
-          </span>
+      <div class={styles.note}>
+        <p class={styles.noteText}>
+          <span class={styles.emphasis}>Powered by MuPDF WebAssembly.</span>
           The library loads on first use. All processing happens entirely in
           your browser — no server, no uploads.
         </p>
@@ -143,10 +138,9 @@ const jsonLd = {
       >
         <Fragment slot="example">
           To share the first page and a three-page appendix, choose Extract
-          Pages and enter{" "}
-          <code class="break-words text-text-primary">1, 5-7</code>. The result
-          contains pages 1, 5, 6 and 7 in a single PDF. Use Split instead when
-          you want a separate file for every page.
+          Pages and enter <code class={shared.inlineCode}>1, 5-7</code>. The
+          result contains pages 1, 5, 6 and 7 in a single PDF. Use Split instead
+          when you want a separate file for every page.
         </Fragment>
         <Fragment slot="tip">
           Choose PDF to Word for a draft you want to edit. Check tables and line

@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./MarkdownPreviewApp.module.css";
 import { useState, useCallback, useMemo, useRef } from "react";
 import {
   SAMPLE_MARKDOWN,
@@ -102,19 +104,17 @@ export default function MarkdownPreviewApp({
   /* ── Render ──────────────────────────────────────────────────── */
 
   return (
-    <div className="space-y-4">
+    <div className={shared.stack}>
       {/* ── Toolbar ─────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className={styles.toolbar}>
         {/* View mode tabs */}
-        <div className="inline-flex rounded-lg border border-border-card bg-bg-secondary p-0.5">
+        <div className={shared.segments}>
           {(["split", "editor", "preview"] as ViewMode[]).map((mode) => (
             <button
               key={mode}
               onClick={() => setViewMode(mode)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
-                viewMode === mode
-                  ? "bg-accent-cyan/15 text-accent-cyan"
-                  : "text-text-muted hover:text-text-secondary"
+              className={`${styles.tab} ${
+                viewMode === mode ? styles.selected : shared.quiet
               }`}
             >
               {mode === "split"
@@ -127,33 +127,27 @@ export default function MarkdownPreviewApp({
         </div>
 
         {/* Action buttons */}
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={handleCopyMarkdown}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
-          >
+        <div className={styles.actions}>
+          <button onClick={handleCopyMarkdown} className={styles.copy}>
             {copied === "md" ? <CheckIcon /> : <ClipboardIcon />}
             {copied === "md" ? "Copied" : "Copy MD"}
           </button>
           <button
             disabled={pending}
             onClick={handleCopyHtml}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
+            className={styles.copy}
           >
             {copied === "html" ? <CheckIcon /> : <ClipboardIcon />}
             {copied === "html" ? "Copied" : "Copy HTML"}
           </button>
-          <button
-            onClick={handleDownloadMarkdown}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-text-secondary hover:bg-bg-secondary"
-          >
+          <button onClick={handleDownloadMarkdown} className={styles.copy}>
             <DownloadIcon />
             .md
           </button>
           <button
             disabled={pending}
             onClick={handleDownloadHtml}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs text-text-muted transition-colors hover:text-accent-cyan hover:bg-accent-cyan/10"
+            className={styles.download}
           >
             <DownloadIcon />
             .html
@@ -169,7 +163,7 @@ export default function MarkdownPreviewApp({
         </p>
       )}
       {result?.hasRemoteImages && (
-        <label className="flex items-center gap-2 text-xs text-text-secondary">
+        <label className={styles.consent}>
           <input
             type="checkbox"
             checked={allowImages}
@@ -181,19 +175,17 @@ export default function MarkdownPreviewApp({
       )}
       {/* ── Editor + Preview panes ──────────────────────────────── */}
       <div
-        className={`grid gap-4 ${
-          viewMode === "split" ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1"
+        className={`${styles.layout} ${
+          viewMode === "split" ? styles.split : styles.single
         }`}
         style={{ minHeight: "32rem" }}
       >
         {/* Editor */}
         {viewMode !== "preview" && (
-          <div className="flex flex-col">
-            <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-medium text-text-secondary">
-                Markdown
-              </label>
-              <span className="text-[10px] text-text-muted">
+          <div className={styles.pane}>
+            <div className={shared.fieldHeader}>
+              <label className={shared.label}>Markdown</label>
+              <span className={shared.microcopy}>
                 {stats.words} words &middot; {stats.lines} lines
               </span>
             </div>
@@ -209,7 +201,7 @@ export default function MarkdownPreviewApp({
               }}
               onScroll={handleEditorScroll}
               placeholder="Type or paste your Markdown here..."
-              className="flex-1 w-full rounded-lg border border-border-card bg-bg-secondary px-4 py-3 font-mono text-sm text-text-primary placeholder:text-text-muted/50 focus:border-accent-cyan/40 focus:outline-none focus:ring-1 focus:ring-accent-cyan/20 transition-colors resize-none leading-relaxed"
+              className={styles.editor}
               spellCheck={false}
             />
           </div>
@@ -217,18 +209,15 @@ export default function MarkdownPreviewApp({
 
         {/* Preview */}
         {viewMode !== "editor" && (
-          <div className="flex flex-col">
-            <div className="mb-1.5 flex items-center justify-between">
-              <label className="text-xs font-medium text-text-secondary">
-                Preview
-              </label>
-              <span className="text-[10px] text-text-muted">
-                {stats.chars} characters
-              </span>
+          <div className={styles.pane}>
+            <div className={shared.fieldHeader}>
+              <label className={shared.label}>Preview</label>
+              <span className={shared.microcopy}>{stats.chars} characters</span>
             </div>
             <div
               ref={previewRef}
-              className="markdown-preview flex-1 w-full rounded-lg border border-border-card bg-bg-card/60 px-5 py-4 text-sm text-text-primary overflow-y-auto"
+              data-markdown-preview
+              className={styles.preview}
               dangerouslySetInnerHTML={{ __html: result?.preview ?? html }}
             />
           </div>
@@ -245,7 +234,7 @@ export default function MarkdownPreviewApp({
 function ClipboardIcon() {
   return (
     <svg
-      className="h-3.5 w-3.5"
+      className={shared.actionIcon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -263,7 +252,7 @@ function ClipboardIcon() {
 function CheckIcon() {
   return (
     <svg
-      className="h-3.5 w-3.5"
+      className={shared.actionIcon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"
@@ -281,7 +270,7 @@ function CheckIcon() {
 function DownloadIcon() {
   return (
     <svg
-      className="h-3.5 w-3.5"
+      className={shared.actionIcon}
       fill="none"
       viewBox="0 0 24 24"
       stroke="currentColor"

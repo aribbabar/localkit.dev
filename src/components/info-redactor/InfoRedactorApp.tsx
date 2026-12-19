@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./InfoRedactorApp.module.css";
 import CancelProcessing from "../CancelProcessing";
 import {
   cancel,
@@ -186,17 +188,15 @@ export default function InfoRedactorApp() {
   // ── Render ──
 
   return (
-    <div className="space-y-6">
+    <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={cancel} />}
 
       {/* Step: Upload */}
       {step === "upload" && (
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-indigo bg-accent-indigo/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? styles.dragging : shared.dragIdle
           }`}
           onDragOver={(e) => {
             e.preventDefault();
@@ -214,7 +214,7 @@ export default function InfoRedactorApp() {
           <input
             type="file"
             accept=".pdf,.txt,.md"
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={(e) => {
               if (e.target.files) {
                 handleFiles(Array.from(e.target.files));
@@ -223,9 +223,9 @@ export default function InfoRedactorApp() {
             }}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-indigo/20 bg-accent-indigo/10">
+          <div className={styles.badge}>
             <svg
-              className="h-7 w-7 text-accent-indigo"
+              className={styles.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -239,11 +239,11 @@ export default function InfoRedactorApp() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
+          <p className={shared.heading}>
             Drop a file here{" "}
-            <span className="text-accent-indigo">or click to browse</span>
+            <span className={styles.accent}>or click to browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
+          <p className={shared.fileHint}>
             Supports PDF, TXT, and Markdown files
           </p>
         </div>
@@ -253,12 +253,12 @@ export default function InfoRedactorApp() {
       {step === "configure" && file && (
         <>
           {/* File info */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-indigo/10">
+          <div className={shared.panel}>
+            <div className={shared.splitRow}>
+              <div className={shared.row}>
+                <div className={styles.fileBadge}>
                   <svg
-                    className="h-5 w-5 text-accent-indigo"
+                    className={shared.infoIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -272,89 +272,69 @@ export default function InfoRedactorApp() {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-text-primary">
-                    {file.name}
-                  </p>
-                  <p className="text-xs text-text-muted">
-                    {formatSize(file.size)}
-                  </p>
+                  <p className={shared.title}>{file.name}</p>
+                  <p className={shared.caption}>{formatSize(file.size)}</p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={reset}
-                className="text-xs text-text-muted transition-colors hover:text-accent-indigo"
-              >
+              <button type="button" onClick={reset} className={styles.clear}>
                 Change file
               </button>
             </div>
           </div>
 
           {/* Entity type selection */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-1 text-sm font-semibold text-text-primary">
-              What to Redact
-            </h3>
-            <p className="mb-4 text-xs text-text-muted">
+          <div className={shared.panel}>
+            <h3 className={styles.title}>What to Redact</h3>
+            <p className={styles.description}>
               Select the types of sensitive information to detect
             </p>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <div className={styles.categories}>
               {ENTITY_OPTIONS.map((opt) => (
                 <button
                   key={opt.type}
                   type="button"
                   onClick={() => toggleEntityType(opt.type)}
-                  className={`rounded-lg border px-3 py-2 text-left transition-all ${
+                  className={`${styles.category} ${
                     selectedTypes.includes(opt.type)
-                      ? "border-accent-indigo/30 bg-accent-indigo/10 text-text-primary"
-                      : "border-border-card bg-bg-secondary text-text-muted hover:border-border-card-hover hover:text-text-secondary"
+                      ? styles.selected
+                      : styles.idle
                   }`}
                 >
-                  <p className="text-xs font-semibold">{opt.label}</p>
-                  <p className="text-[10px] text-text-muted">
-                    {opt.description}
-                  </p>
+                  <p className={styles.categoryName}>{opt.label}</p>
+                  <p className={shared.microcopy}>{opt.description}</p>
                 </button>
               ))}
             </div>
           </div>
 
           {/* Engine selection */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-1 text-sm font-semibold text-text-primary">
-              Detection Engine
-            </h3>
-            <p className="mb-4 text-xs text-text-muted">
+          <div className={shared.panel}>
+            <h3 className={styles.title}>Detection Engine</h3>
+            <p className={styles.description}>
               Choose between speed and accuracy
             </p>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className={styles.options}>
               <button
                 type="button"
                 onClick={() => setEngine("compromise")}
-                className={`rounded-lg border p-4 text-left transition-all ${
-                  engine === "compromise"
-                    ? "border-accent-indigo/30 bg-accent-indigo/10"
-                    : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                className={`${styles.option} ${
+                  engine === "compromise" ? styles.active : shared.optionIdle
                 }`}
               >
-                <div className="mb-1 flex items-center gap-2">
+                <div className={styles.optionHeader}>
                   <div
-                    className={`h-3 w-3 rounded-full border-2 ${
+                    className={`${styles.radio} ${
                       engine === "compromise"
-                        ? "border-accent-indigo bg-accent-indigo"
-                        : "border-text-muted"
+                        ? styles.checked
+                        : styles.unchecked
                     }`}
                   />
-                  <span className="text-xs font-semibold text-text-primary">
-                    Compromise.js
-                  </span>
-                  <span className="rounded bg-accent-green/10 px-1.5 py-0.5 text-[10px] font-medium text-accent-green">
-                    Fast
-                  </span>
+                  <span className={styles.label}>Compromise.js</span>
+                  <span className={styles.badgeSuccess}>Fast</span>
                 </div>
-                <p className="pl-5 text-[10px] text-text-muted">
+                <p className={styles.detail}>
                   Rule-based NLP library. Fast and runs instantly. Good for
                   common patterns.
                 </p>
@@ -363,28 +343,22 @@ export default function InfoRedactorApp() {
               <button
                 type="button"
                 onClick={() => setEngine("transformers")}
-                className={`rounded-lg border p-4 text-left transition-all ${
-                  engine === "transformers"
-                    ? "border-accent-indigo/30 bg-accent-indigo/10"
-                    : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                className={`${styles.option} ${
+                  engine === "transformers" ? styles.active : shared.optionIdle
                 }`}
               >
-                <div className="mb-1 flex items-center gap-2">
+                <div className={styles.optionHeader}>
                   <div
-                    className={`h-3 w-3 rounded-full border-2 ${
+                    className={`${styles.radio} ${
                       engine === "transformers"
-                        ? "border-accent-indigo bg-accent-indigo"
-                        : "border-text-muted"
+                        ? styles.checked
+                        : styles.unchecked
                     }`}
                   />
-                  <span className="text-xs font-semibold text-text-primary">
-                    Transformers.js
-                  </span>
-                  <span className="rounded bg-accent-orange/10 px-1.5 py-0.5 text-[10px] font-medium text-accent-orange">
-                    ML Model
-                  </span>
+                  <span className={styles.label}>Transformers.js</span>
+                  <span className={styles.badgeWarning}>ML Model</span>
                 </div>
-                <p className="pl-5 text-[10px] text-text-muted">
+                <p className={styles.detail}>
                   BERT-based NER model. More accurate but slower on first load
                   (about 109 MB for the model, plus the runtime).
                 </p>
@@ -394,73 +368,57 @@ export default function InfoRedactorApp() {
 
           {/* Redaction style — only for text/md files; PDFs always use black box */}
           {isPdf ? (
-            <div className="rounded-xl border border-border-card bg-bg-card p-5">
-              <h3 className="font-display mb-1 text-sm font-semibold text-text-primary">
-                Redaction Style
-              </h3>
-              <p className="text-xs text-text-muted">
+            <div className={shared.panel}>
+              <h3 className={styles.title}>Redaction Style</h3>
+              <p className={shared.caption}>
                 PDF redactions use black box overlay — the original text is
                 permanently removed and replaced with an opaque rectangle.
               </p>
             </div>
           ) : (
-            <div className="rounded-xl border border-border-card bg-bg-card p-5">
-              <h3 className="font-display mb-1 text-sm font-semibold text-text-primary">
-                Redaction Style
-              </h3>
-              <p className="mb-4 text-xs text-text-muted">
+            <div className={shared.panel}>
+              <h3 className={styles.title}>Redaction Style</h3>
+              <p className={styles.description}>
                 How redacted content should appear
               </p>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className={styles.options}>
                 <button
                   type="button"
                   onClick={() => setStyle("placeholder")}
-                  className={`rounded-lg border p-4 text-left transition-all ${
-                    style === "placeholder"
-                      ? "border-accent-indigo/30 bg-accent-indigo/10"
-                      : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                  className={`${styles.option} ${
+                    style === "placeholder" ? styles.active : shared.optionIdle
                   }`}
                 >
-                  <div className="mb-2 flex items-center gap-2">
+                  <div className={styles.heading}>
                     <div
-                      className={`h-3 w-3 rounded-full border-2 ${
+                      className={`${styles.radio} ${
                         style === "placeholder"
-                          ? "border-accent-indigo bg-accent-indigo"
-                          : "border-text-muted"
+                          ? styles.checked
+                          : styles.unchecked
                       }`}
                     />
-                    <span className="text-xs font-semibold text-text-primary">
-                      Placeholders
-                    </span>
+                    <span className={styles.label}>Placeholders</span>
                   </div>
-                  <p className="pl-5 font-mono text-[10px] text-text-muted">
-                    John Smith &rarr; [NAME]
-                  </p>
+                  <p className={styles.example}>John Smith &rarr; [NAME]</p>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setStyle("blackbox")}
-                  className={`rounded-lg border p-4 text-left transition-all ${
-                    style === "blackbox"
-                      ? "border-accent-indigo/30 bg-accent-indigo/10"
-                      : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                  className={`${styles.option} ${
+                    style === "blackbox" ? styles.active : shared.optionIdle
                   }`}
                 >
-                  <div className="mb-2 flex items-center gap-2">
+                  <div className={styles.heading}>
                     <div
-                      className={`h-3 w-3 rounded-full border-2 ${
-                        style === "blackbox"
-                          ? "border-accent-indigo bg-accent-indigo"
-                          : "border-text-muted"
+                      className={`${styles.radio} ${
+                        style === "blackbox" ? styles.checked : styles.unchecked
                       }`}
                     />
-                    <span className="text-xs font-semibold text-text-primary">
-                      Black Box
-                    </span>
+                    <span className={styles.label}>Black Box</span>
                   </div>
-                  <p className="pl-5 font-mono text-[10px] text-text-muted">
+                  <p className={styles.example}>
                     John Smith &rarr; {"\u2588\u2588\u2588\u2588\u2588\u2588"}
                   </p>
                 </button>
@@ -472,8 +430,10 @@ export default function InfoRedactorApp() {
           <button
             type="button"
             onClick={runDetection}
-            disabled={isProcessing || selectedTypes.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-indigo px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-indigo/80 hover:shadow-[0_0_24px_rgba(99,102,241,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+            disabled={
+              isProcessing || !extractedText || selectedTypes.length === 0
+            }
+            className={styles.process}
           >
             {isProcessing
               ? processingStatus || "Processing..."
@@ -486,28 +446,26 @@ export default function InfoRedactorApp() {
       {step === "preview" && (
         <>
           {/* Entity summary */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
-                Detected Entities
-              </h3>
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.heading}>Detected Entities</h3>
               <button
                 type="button"
                 onClick={() => setStep("configure")}
-                className="text-xs text-text-muted transition-colors hover:text-accent-indigo"
+                className={styles.clear}
               >
                 Re-scan
               </button>
             </div>
 
             {entities.length === 0 ? (
-              <p className="text-xs text-text-muted">
+              <p className={shared.caption}>
                 No sensitive information detected with current settings.
               </p>
             ) : (
               <>
                 {/* Entity count badges */}
-                <div className="mb-4 flex flex-wrap gap-2">
+                <div className={styles.tags}>
                   {Object.entries(
                     entities.reduce(
                       (acc, e) => {
@@ -517,30 +475,20 @@ export default function InfoRedactorApp() {
                       {} as Record<string, number>,
                     ),
                   ).map(([type, count]) => (
-                    <span
-                      key={type}
-                      className="inline-flex items-center gap-1 rounded-full border border-accent-indigo/20 bg-accent-indigo/10 px-2.5 py-1 text-[10px] font-medium text-accent-indigo"
-                    >
+                    <span key={type} className={styles.tag}>
                       {ENTITY_OPTIONS.find((e) => e.type === type)?.label ??
                         type}
-                      <span className="font-mono">{count}</span>
+                      <span className={styles.count}>{count}</span>
                     </span>
                   ))}
                 </div>
 
                 {/* Entity list */}
-                <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+                <div className={styles.matches}>
                   {entities.map((entity, i) => (
-                    <div
-                      key={`${entity.start}-${i}`}
-                      className="flex items-center gap-2 rounded-lg bg-bg-secondary px-3 py-1.5"
-                    >
-                      <span className="shrink-0 rounded bg-accent-indigo/10 px-1.5 py-0.5 text-[10px] font-medium uppercase text-accent-indigo">
-                        {entity.type}
-                      </span>
-                      <span className="truncate font-mono text-xs text-text-secondary">
-                        {entity.text}
-                      </span>
+                    <div key={`${entity.start}-${i}`} className={styles.match}>
+                      <span className={styles.type}>{entity.type}</span>
+                      <span className={styles.value}>{entity.text}</span>
                     </div>
                   ))}
                 </div>
@@ -549,21 +497,17 @@ export default function InfoRedactorApp() {
           </div>
 
           {/* Preview diff */}
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <h3 className="font-display mb-3 text-sm font-semibold text-text-primary">
-              Preview
-            </h3>
-            <div className="max-h-64 overflow-y-auto rounded-lg bg-bg-secondary p-4">
-              <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-text-secondary">
-                {redactedText || extractedText}
-              </pre>
+          <div className={shared.panel}>
+            <h3 className={shared.panelTitle}>Preview</h3>
+            <div className={styles.preview}>
+              <pre className={styles.text}>{redactedText || extractedText}</pre>
             </div>
           </div>
 
           {/* Warning */}
-          <div className="rounded-lg border border-accent-orange/20 bg-accent-orange/5 p-3">
-            <p className="text-xs text-accent-orange">
-              <span className="font-semibold">Note:</span> Automated redaction
+          <div className={styles.warning}>
+            <p className={styles.message}>
+              <span className={styles.emphasis}>Note:</span> Automated redaction
               may not catch all sensitive information. Always review the results
               before sharing.
             </p>
@@ -574,7 +518,7 @@ export default function InfoRedactorApp() {
             type="button"
             onClick={handleRedact}
             disabled={isProcessing || entities.length === 0}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-accent-indigo px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-indigo/80 hover:shadow-[0_0_24px_rgba(99,102,241,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+            className={styles.process}
           >
             {isProcessing
               ? processingStatus || "Applying..."
@@ -587,11 +531,11 @@ export default function InfoRedactorApp() {
       {step === "done" && result && (
         <>
           {/* Success */}
-          <div className="rounded-xl border border-accent-green/20 bg-accent-green/5 p-5">
-            <div className="mb-4 flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-green/10">
+          <div className={styles.result}>
+            <div className={styles.resultHeader}>
+              <div className={styles.successBadge}>
                 <svg
-                  className="h-5 w-5 text-accent-green"
+                  className={styles.successIcon}
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
@@ -605,29 +549,25 @@ export default function InfoRedactorApp() {
                 </svg>
               </div>
               <div>
-                <p className="text-sm font-semibold text-accent-green">
-                  Redaction Complete
-                </p>
-                <p className="text-xs text-text-muted">
+                <p className={styles.resultTitle}>Redaction Complete</p>
+                <p className={shared.caption}>
                   {entities.length} item{entities.length !== 1 ? "s" : ""}{" "}
                   redacted
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-lg border border-accent-green/20 bg-bg-card px-4 py-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium text-text-primary">
-                  {result.name}
-                </p>
-                <p className="text-[10px] text-text-muted">
+            <div className={styles.actions}>
+              <div className={shared.fileDetails}>
+                <p className={shared.fileName}>{result.name}</p>
+                <p className={shared.microcopy}>
                   {formatSize(result.buffer.byteLength)}
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => downloadBlob(result.blob, result.name)}
-                className="shrink-0 rounded-lg border border-accent-green/30 bg-accent-green/10 px-4 py-2 text-xs font-medium text-accent-green transition-colors hover:bg-accent-green/20"
+                className={styles.download}
               >
                 Download
               </button>
@@ -635,11 +575,7 @@ export default function InfoRedactorApp() {
           </div>
 
           {/* Redact another */}
-          <button
-            type="button"
-            onClick={reset}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-border-card bg-bg-card px-5 py-3 text-sm font-medium text-text-secondary transition-all hover:bg-bg-card-hover"
-          >
+          <button type="button" onClick={reset} className={styles.restart}>
             Redact Another File
           </button>
         </>

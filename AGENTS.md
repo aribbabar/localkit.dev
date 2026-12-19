@@ -23,3 +23,7 @@ Recent commits use short, sentence-style summaries like `implemented the search 
 ## Contributor Notes
 
 This project is privacy-first and browser-only by design. Avoid introducing server-side processing for tool features unless the change is explicitly intended to alter that architecture.
+
+## Styling
+
+Use colocated `Component.module.css` files with camelCase class names. Share recurring controls through `src/components/ui/` and page layouts through `src/layouts/`. Keep global styles limited to the reset, fonts, theme tokens, document defaults and prose. Use CSS custom properties from `src/styles/tokens.css` and stable attributes for script and test selectors. After a production build, run `npm run screenshots` to review both themes at four widths in `review/final/index.html`.

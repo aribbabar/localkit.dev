@@ -1,3 +1,5 @@
+import styles from "./Modal.module.css";
+import shared from "./Shared.module.css";
 import { useLayoutEffect, useRef, useId, type ReactNode } from "react";
 
 interface ModalProps {
@@ -32,7 +34,7 @@ export default function Modal({
       ref={dialogRef}
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
-      className="m-auto max-h-[calc(100dvh-3rem)] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-lg border border-border-card bg-bg-card text-text-primary shadow-[0_30px_100px_rgba(0,0,0,0.45)] backdrop:bg-black/65 backdrop:backdrop-blur-sm"
+      className={styles.dialog}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -42,19 +44,13 @@ export default function Modal({
       }}
     >
       <div>
-        <div className="flex items-start justify-between gap-4 border-b border-border-card px-5 py-4">
+        <div className={styles.header}>
           <div>
-            <h2
-              id={titleId}
-              className="font-display text-lg font-semibold text-text-primary"
-            >
+            <h2 id={titleId} className={styles.title}>
               {title}
             </h2>
             {description && (
-              <p
-                id={descriptionId}
-                className="mt-1 text-sm leading-relaxed text-text-muted"
-              >
+              <p id={descriptionId} className={styles.description}>
                 {description}
               </p>
             )}
@@ -63,10 +59,10 @@ export default function Modal({
             type="button"
             aria-label="Close modal"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-secondary hover:text-text-primary"
+            className={styles.close}
           >
             <svg
-              className="h-4 w-4"
+              className={shared.icon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"

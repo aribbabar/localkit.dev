@@ -34,7 +34,7 @@ localkit.dev is a collection of essential tools built with Astro and React. What
 
 - **Framework**: [Astro](https://astro.build/)
 - **UI Library**: [React](https://react.dev/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
+- **Styling**: CSS Modules and CSS custom properties
 - **WASM & Processing Libraries**:
   - `@ffmpeg/ffmpeg` (Video Processing)
   - `@imagemagick/magick-wasm` (Image Processing)

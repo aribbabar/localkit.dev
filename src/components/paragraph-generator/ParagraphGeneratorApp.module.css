@@ -1,0 +1,325 @@
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  }
+}
+.settings {
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-border-card);
+  background-color: color-mix(in oklab, var(--color-bg-card) 80%, transparent);
+  padding: var(--space-5);
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.eyebrow {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.18em;
+  color: var(--color-accent-cyan);
+  text-transform: uppercase;
+}
+.title {
+  margin-top: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl-line-height);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-primary);
+}
+.reset {
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-card);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-1-5);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .reset:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
+  }
+}
+.fields {
+  margin-top: var(--space-5);
+}
+:where(.fields > :not(:last-child)) {
+  margin-block-end: var(--space-5);
+}
+.label {
+  margin-bottom: var(--space-2);
+  display: block;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+.select {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-primary);
+  transition: var(--transition-colors);
+  outline-style: none;
+}
+.select:focus {
+  border-color: color-mix(in oklab, var(--color-accent-cyan) 40%, transparent);
+  box-shadow: 0 0 0 1px
+    color-mix(in oklab, var(--color-accent-cyan) 20%, transparent);
+}
+.output {
+  min-width: 0;
+  border-radius: var(--radius-2xl);
+  border: 1px solid var(--color-border-card);
+  background-color: color-mix(in oklab, var(--color-bg-card) 80%, transparent);
+  padding: var(--space-5);
+}
+.toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+@media (min-width: 40rem) {
+  .toolbar {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+}
+.summary {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-muted);
+}
+.generate {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: 9999px;
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 25%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-cyan);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .generate:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-cyan) 15%,
+      transparent
+    );
+  }
+}
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: 9999px;
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .copy:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
+  }
+}
+.text {
+  margin-top: var(--space-5);
+  min-height: 28rem;
+  width: 100%;
+  resize: vertical;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-card);
+  background-color: color-mix(
+    in oklab,
+    var(--color-bg-secondary) 70%,
+    transparent
+  );
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--space-7);
+  color: var(--color-text-primary);
+  transition: var(--transition-colors);
+  outline-style: none;
+}
+.text::placeholder {
+  color: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
+}
+.text:focus {
+  border-color: color-mix(in oklab, var(--color-accent-cyan) 40%, transparent);
+  box-shadow: 0 0 0 1px
+    color-mix(in oklab, var(--color-accent-cyan) 20%, transparent);
+}
+.disabled {
+  opacity: 45%;
+}
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.active {
+  border-color: color-mix(in oklab, var(--color-accent-cyan) 35%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+  color: var(--color-accent-cyan);
+}
+.idle {
+  border-color: var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+}
+@media (hover: hover) {
+  .idle:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
+  }
+}
+.option {
+  border-radius: var(--radius-lg);
+  border-width: 1px;
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  transition: var(--transition-colors);
+}
+.option:disabled {
+  pointer-events: none;
+}
+.rangeHeader {
+  margin-bottom: var(--space-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.rangeLabel {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+.value {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-2-5);
+  padding-block: var(--space-0-5);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-primary);
+}
+.slider {
+  width: 100%;
+  cursor: pointer;
+  accent-color: var(--color-accent-cyan);
+}
+.limits {
+  margin-top: var(--space-1);
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+.unselected {
+  border-color: var(--color-border-card);
+  background-color: color-mix(
+    in oklab,
+    var(--color-bg-secondary) 60%,
+    transparent
+  );
+  color: var(--color-text-secondary);
+}
+@media (hover: hover) {
+  .unselected:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
+  }
+}
+.toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: var(--radius-xl);
+  border-width: 1px;
+  padding-inline: var(--space-4);
+  padding-block: var(--space-3);
+  text-align: left;
+  transition: var(--transition-colors);
+}
+.name {
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-medium);
+}
+.off {
+  border-color: var(--color-border-card);
+  background-color: var(--color-bg-primary);
+}
+.track {
+  position: relative;
+  display: inline-flex;
+  height: var(--space-5);
+  width: var(--space-9);
+  align-items: center;
+  border-radius: 9999px;
+  border-width: 1px;
+  transition: var(--transition-colors);
+}
+.thumbOn {
+  translate: var(--space-4);
+  background-color: currentcolor;
+}
+.thumb {
+  position: absolute;
+  height: var(--space-3-5);
+  width: var(--space-3-5);
+  border-radius: 9999px;
+  transition-property: transform, translate, scale, rotate;
+  transition-timing-function: var(--default-transition-timing-function);
+  transition-duration: var(--default-transition-duration);
+}

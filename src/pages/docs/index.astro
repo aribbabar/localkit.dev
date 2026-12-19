@@ -1,4 +1,6 @@
 ---
+import shared from "../../components/ui/Shared.module.css";
+import styles from "./DocPage.module.css";
 import { getEntry, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
@@ -36,61 +38,48 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
+  <main class={shared.page}>
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0">
-      <div
-        class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-indigo/6 blur-[120px]"
-      >
-      </div>
-      <div
-        class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-purple/5 blur-[100px]"
-      >
-      </div>
+    <div class={shared.backdrop}>
+      <div class={shared.upperGlow}></div>
+      <div class={shared.lowerGlow}></div>
     </div>
 
-    <div class="relative mx-auto max-w-7xl px-6">
+    <div class={shared.container}>
       <!-- Breadcrumb -->
-      <div class="mb-8">
-        <nav class="flex items-center gap-1.5 text-xs text-text-muted">
-          <a href="/" class="transition-colors hover:text-text-secondary"
-            >Home</a
-          >
-          <ChevronRight class="h-3 w-3" />
-          <span class="text-text-secondary">Docs</span>
+      <div class={shared.pageHeader}>
+        <nav class={styles.breadcrumbs}>
+          <a href="/" class={styles.link}>
+            Home
+          </a>
+          <ChevronRight class={shared.smallIcon} />
+          <span class={styles.current}>Docs</span>
         </nav>
       </div>
 
-      <div class="flex gap-10">
+      <div class={styles.layout}>
         <!-- Left sidebar -->
         <DocSidebar />
 
         <!-- Main content -->
-        <div class="min-w-0 flex-1">
-          <header class="mb-10">
-            <div class="mb-2 flex items-center gap-2">
+        <div class={shared.fileDetails}>
+          <header class={styles.header}>
+            <div class={styles.indexHeading}>
               <DocIcon name={entry.data.icon} size={28} />
-              <h1 class="font-display text-3xl font-bold text-text-primary">
-                {entry.data.title}
-              </h1>
+              <h1 class={styles.title}>{entry.data.title}</h1>
             </div>
-            <p class="text-text-secondary">{entry.data.description}</p>
-            <div class="mt-3 flex items-center gap-4">
-              <span class="text-xs text-text-muted">
-                Last updated: {
-                  entry.data.lastUpdated.toLocaleDateString("en-US", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })
-                }
+            <p class={styles.current}>{entry.data.description}</p>
+            <div class={styles.actions}>
+              <span class={shared.caption}>
+                Last updated:{" "}
+                {entry.data.lastUpdated.toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                })}
               </span>
-              <button
-                id="copy-page-btn"
-                type="button"
-                class="inline-flex items-center gap-1.5 rounded-full border border-border-card bg-bg-secondary px-3 py-1 text-xs text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
-              >
-                <ClipboardCopy class="h-3 w-3" />
+              <button id="copy-page-btn" type="button" class={styles.button}>
+                <ClipboardCopy class={shared.smallIcon} />
                 <span id="copy-page-label">Copy page</span>
               </button>
             </div>

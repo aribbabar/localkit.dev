@@ -1,4 +1,5 @@
 ﻿---
+import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -70,22 +71,19 @@ const breadcrumbJsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-24 pb-16 md:pt-32 md:pb-24">
+  <main class={shared.page}>
     <!-- Background effects -->
-    <div class="pointer-events-none absolute inset-0 overflow-x-clip">
-      <div class="absolute -top-40 -right-40 h-[400px] w-[400px] rounded-full bg-accent-purple/6 blur-[120px]"></div>
-      <div class="absolute -bottom-20 -left-40 h-[300px] w-[300px] rounded-full bg-accent-indigo/5 blur-[100px]"></div>
+    <div class={shared.effects}>
+      <div class={shared.imageGlow}></div>
+      <div class={shared.imageHalo}></div>
     </div>
 
-    <div class="relative mx-auto max-w-4xl px-6">
+    <div class={shared.content}>
       <!-- Header -->
-      <div class="mb-8">
-        <a
-          href="/"
-          class="mb-4 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
           <svg
-            class="h-3.5 w-3.5"
+            class={shared.actionIcon}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -99,10 +97,10 @@ const breadcrumbJsonLd = {
           </svg>
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-purple/20 bg-accent-purple/10">
+        <div class={shared.row}>
+          <div class={shared.imageBadge}>
             <svg
-              class="h-5 w-5 text-accent-purple"
+              class={shared.imageIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -116,10 +114,8 @@ const breadcrumbJsonLd = {
             </svg>
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              Image Converter
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>Image Converter</h1>
+            <p class={shared.helper}>
               Batch convert between PNG, JPG, GIF, BMP, TIFF and more
             </p>
           </div>
@@ -127,9 +123,9 @@ const breadcrumbJsonLd = {
       </div>
 
       <!-- Privacy badge -->
-      <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1">
+      <div class={shared.privacyBadge}>
         <svg
-          class="h-3.5 w-3.5 text-accent-green"
+          class={shared.privacyIcon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -141,9 +137,7 @@ const breadcrumbJsonLd = {
             d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
           ></path>
         </svg>
-        <span class="text-xs text-text-secondary">
-          Your images stay on this device
-        </span>
+        <span class={shared.description}>Your images stay on this device</span>
       </div>
 
       <ImageConverterTool client:load />

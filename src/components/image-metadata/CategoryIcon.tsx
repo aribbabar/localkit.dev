@@ -1,9 +1,10 @@
+import shared from "../ui/Shared.module.css";
 export default function CategoryIcon({ icon }: { icon: string }) {
   switch (icon) {
     case "camera":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -24,7 +25,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     case "image":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -40,7 +41,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     case "gps":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -61,7 +62,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     case "dates":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -77,7 +78,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     case "author":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -93,7 +94,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     case "software":
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -109,7 +110,7 @@ export default function CategoryIcon({ icon }: { icon: string }) {
     default:
       return (
         <svg
-          className="h-4 w-4"
+          className={shared.icon}
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"

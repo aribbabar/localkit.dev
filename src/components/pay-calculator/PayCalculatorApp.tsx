@@ -1,3 +1,5 @@
+import styles from "./PayCalculatorApp.module.css";
+import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -208,7 +210,7 @@ function ResultGrid({
   accentClass: "teal" | "blue";
 }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fit,minmax(132px,1fr))] gap-3">
+    <div className={styles.overview}>
       <ResultStat
         label="Hourly"
         value={formatCurrency(breakdown.hourly)}
@@ -355,32 +357,28 @@ export default function PayCalculatorApp() {
     : null;
 
   return (
-    <div className="space-y-6">
-      <div className="rounded-2xl border border-border-card bg-[linear-gradient(135deg,rgba(20,184,166,0.12),rgba(15,23,42,0.92))] p-5 shadow-[0_20px_80px_rgba(13,148,136,0.12)]">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-teal/80">
-              Gross Pay Calculator
-            </p>
-            <h2 className="mt-2 font-display text-xl font-bold text-text-primary">
+    <div className={shared.sections}>
+      <div className={styles.panel}>
+        <div className={styles.header}>
+          <div className={styles.intro}>
+            <p className={styles.eyebrow}>Gross Pay Calculator</p>
+            <h2 className={styles.title}>
               Convert hourly and annual pay, then compare the offer against your
               current setup.
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-muted">
+            <p className={styles.summary}>
               Weekly pay uses your configured schedule. Biweekly and monthly
               cards stay calendar-based so pay period comparisons stay
               intuitive.
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className={shared.options}>
             <button
               type="button"
               onClick={handleToggleCompare}
-              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-all ${
-                compareMode
-                  ? "border-accent-teal/40 bg-accent-teal/15 text-accent-teal"
-                  : "border-border-card bg-bg-card/60 text-text-secondary hover:border-border-card-hover hover:text-text-primary"
+              className={`${styles.compare} ${
+                compareMode ? styles.selected : styles.idle
               }`}
             >
               <ToggleGlyph enabled={compareMode} />
@@ -390,7 +388,7 @@ export default function PayCalculatorApp() {
               <button
                 type="button"
                 onClick={copyScenarioAToB}
-                className="inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-card/60 px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+                className={styles.reset}
               >
                 Copy A to B
               </button>
@@ -398,7 +396,7 @@ export default function PayCalculatorApp() {
             <button
               type="button"
               onClick={resetToDefaults}
-              className="inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-card/60 px-4 py-2 text-sm font-medium text-text-secondary transition-colors hover:border-border-card-hover hover:text-text-primary"
+              className={styles.reset}
             >
               Reset defaults
             </button>
@@ -406,7 +404,7 @@ export default function PayCalculatorApp() {
         </div>
       </div>
 
-      <div className={`grid gap-6 ${compareMode ? "xl:grid-cols-2" : ""}`}>
+      <div className={`${styles.layout} ${compareMode ? styles.dual : ""}`}>
         <ScenarioPanel
           accentClass="teal"
           description="Use this as your baseline compensation."
@@ -443,16 +441,12 @@ export default function PayCalculatorApp() {
       </div>
 
       {compareMode && comparison && (
-        <div className="rounded-2xl border border-border-card bg-bg-card p-5">
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,1.6fr)_minmax(320px,1fr)] xl:items-start">
+        <div className={styles.results}>
+          <div className={styles.breakdown}>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-accent-blue/80">
-                Comparison
-              </p>
-              <h3 className="mt-2 font-display text-xl font-bold text-text-primary">
-                {winnerLabel}
-              </h3>
-              <p className="mt-1 text-sm text-text-muted">
+              <p className={styles.caption}>Comparison</p>
+              <h3 className={styles.title}>{winnerLabel}</h3>
+              <p className={styles.description}>
                 {comparison.percentAnnualDifference === null
                   ? "Percent difference is unavailable when Scenario A has no annual pay."
                   : `${
@@ -467,7 +461,7 @@ export default function PayCalculatorApp() {
               </p>
             </div>
 
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 self-start">
+            <div className={styles.metrics}>
               <ResultStat
                 label="Annual delta"
                 value={formatCurrency(comparison.annualDifference)}
@@ -490,7 +484,7 @@ export default function PayCalculatorApp() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3">
+          <div className={styles.totals}>
             <DeltaStat
               label="Weekly difference"
               value={comparison.weeklyDifference}
@@ -541,39 +535,31 @@ function ScenarioPanel({
   const accent =
     accentClass === "blue"
       ? {
-          badge: "border-accent-blue/20 bg-accent-blue/10 text-accent-blue",
-          active: "border-accent-blue/35 bg-accent-blue/10",
-          button:
-            "border-accent-blue/25 text-accent-blue hover:bg-accent-blue/10",
+          badge: styles.blueBadge,
+          active: styles.blueActive,
+          button: styles.blueButton,
         }
       : {
-          badge: "border-accent-teal/20 bg-accent-teal/10 text-accent-teal",
-          active: "border-accent-teal/35 bg-accent-teal/10",
-          button:
-            "border-accent-teal/25 text-accent-teal hover:bg-accent-teal/10",
+          badge: styles.tealBadge,
+          active: styles.tealActive,
+          button: styles.tealButton,
         };
 
   return (
-    <section className="rounded-2xl border border-border-card bg-bg-card/80 p-5">
-      <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+    <section className={styles.scenario}>
+      <div className={styles.scenarioHeader}>
         <div>
-          <div
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${accent.badge}`}
-          >
-            {title}
-          </div>
-          <p className="mt-3 text-sm leading-relaxed text-text-muted">
-            {description}
-          </p>
+          <div className={`${styles.badge} ${accent.badge}`}>{title}</div>
+          <p className={styles.detail}>{description}</p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className={shared.options}>
           {presets.map((preset) => (
             <button
               key={preset.id}
               type="button"
               onClick={() => onApplyPreset(preset)}
-              className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${accent.button}`}
+              className={`${styles.action} ${accent.button}`}
             >
               {preset.label}
             </button>
@@ -581,7 +567,7 @@ function ScenarioPanel({
         </div>
       </div>
 
-      <div className="mt-5 grid gap-4 md:grid-cols-2">
+      <div className={styles.fields}>
         <MoneyInput
           accentClass={accentClass}
           active={scenario.lastEdited === "annual"}
@@ -600,7 +586,7 @@ function ScenarioPanel({
         />
       </div>
 
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
+      <div className={styles.options}>
         <TextField
           accentClass={accentClass}
           label="Hours per week"
@@ -618,16 +604,14 @@ function ScenarioPanel({
       </div>
 
       <div
-        className={`mt-4 rounded-xl border p-4 ${
-          scenario.overtimeEnabled
-            ? accent.active
-            : "border-border-card bg-bg-secondary/40"
+        className={`${styles.settings} ${
+          scenario.overtimeEnabled ? accent.active : styles.neutral
         }`}
       >
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className={styles.toolbar}>
           <div>
-            <p className="text-sm font-medium text-text-primary">Overtime</p>
-            <p className="mt-1 text-xs text-text-muted">
+            <p className={shared.title}>Overtime</p>
+            <p className={shared.hint}>
               Add overtime hours per week on top of the base schedule.
             </p>
           </div>
@@ -637,10 +621,8 @@ function ScenarioPanel({
             onClick={() =>
               onFieldChange("overtimeEnabled", !scenario.overtimeEnabled)
             }
-            className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
-              scenario.overtimeEnabled
-                ? accent.badge
-                : "border-border-card bg-bg-card text-text-secondary hover:border-border-card-hover hover:text-text-primary"
+            className={`${styles.toggle} ${
+              scenario.overtimeEnabled ? accent.badge : styles.inactive
             }`}
           >
             <ToggleGlyph enabled={scenario.overtimeEnabled} />
@@ -649,7 +631,7 @@ function ScenarioPanel({
         </div>
 
         {scenario.overtimeEnabled && (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className={styles.options}>
             <TextField
               accentClass={accentClass}
               label="Overtime hours / week"
@@ -669,16 +651,12 @@ function ScenarioPanel({
       </div>
 
       {derived.errors.length > 0 ? (
-        <div className="mt-4 rounded-xl border border-accent-red/20 bg-accent-red/5 px-4 py-3 text-sm text-accent-red">
-          {derived.errors[0]}
-        </div>
+        <div className={styles.summaryPanel}>{derived.errors[0]}</div>
       ) : derived.breakdown ? (
-        <div className="mt-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-text-muted">
-              Breakdown
-            </p>
-            <p className="text-xs text-text-muted">
+        <div className={styles.rows}>
+          <div className={shared.splitRow}>
+            <p className={styles.label}>Breakdown</p>
+            <p className={shared.caption}>
               Weighted hours/year:{" "}
               {formatEditableNumber(derived.breakdown.annualWeightedHours)}
             </p>
@@ -707,39 +685,35 @@ function MoneyInput({
 }) {
   return (
     <label
-      className={`block rounded-xl border px-4 py-3 transition-colors ${
+      className={`${styles.field} ${
         active
           ? accentClass === "blue"
-            ? "border-accent-blue/35 bg-accent-blue/10"
-            : "border-accent-teal/35 bg-accent-teal/10"
-          : "border-border-card bg-bg-secondary/40"
+            ? styles.blueActive
+            : styles.tealActive
+          : styles.neutral
       }`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-          {label}
-        </span>
+      <div className={shared.toolbar}>
+        <span className={styles.fieldName}>{label}</span>
         {sourceLabel === label && (
           <span
-            className={`rounded-full px-2 py-0.5 text-[10px] font-medium ${
-              accentClass === "blue"
-                ? "bg-accent-blue/10 text-accent-blue"
-                : "bg-accent-teal/10 text-accent-teal"
+            className={`${styles.tag} ${
+              accentClass === "blue" ? styles.blueTag : styles.tealTag
             }`}
           >
             driving output
           </span>
         )}
       </div>
-      <div className="mt-2 flex items-center gap-3">
-        <span className="text-lg font-semibold text-text-muted">$</span>
+      <div className={styles.inputGroup}>
+        <span className={styles.currency}>$</span>
         <input
           type="text"
           inputMode="decimal"
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className="w-full bg-transparent text-2xl font-semibold text-text-primary outline-none placeholder:text-text-muted/40"
+          className={styles.amount}
         />
       </div>
     </label>
@@ -760,20 +734,16 @@ function TextField({
   value: string;
 }) {
   return (
-    <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-text-secondary">
-        {label}
-      </span>
+    <label className={shared.block}>
+      <span className={shared.fieldLabel}>{label}</span>
       <input
         type="text"
         inputMode="decimal"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className={`w-full rounded-lg border bg-bg-secondary px-3 py-2 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted/50 ${
-          accentClass === "blue"
-            ? "border-border-card focus:border-accent-blue/40 focus:ring-1 focus:ring-accent-blue/20"
-            : "border-border-card focus:border-accent-teal/40 focus:ring-1 focus:ring-accent-teal/20"
+        className={`${styles.input} ${
+          accentClass === "blue" ? styles.blueInput : styles.tealInput
         }`}
       />
     </label>
@@ -790,13 +760,11 @@ function ResultStat({
   accentClass: "teal" | "blue";
 }) {
   return (
-    <div className="rounded-xl border border-border-card bg-bg-secondary/50 p-4">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-        {label}
-      </p>
+    <div className={styles.metric}>
+      <p className={styles.fieldName}>{label}</p>
       <p
-        className={`mt-2 text-base font-semibold leading-tight sm:text-lg ${
-          accentClass === "blue" ? "text-accent-blue" : "text-accent-teal"
+        className={`${styles.value} ${
+          accentClass === "blue" ? styles.blue : styles.teal
         }`}
       >
         {value}
@@ -810,17 +778,15 @@ function DeltaStat({ label, value }: { label: string; value: number }) {
   const isNegative = value < 0;
 
   return (
-    <div className="rounded-xl border border-border-card bg-bg-secondary/50 p-4">
-      <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-        {label}
-      </p>
+    <div className={styles.metric}>
+      <p className={styles.fieldName}>{label}</p>
       <p
-        className={`mt-2 text-base font-semibold leading-tight sm:text-lg ${
+        className={`${styles.value} ${
           isPositive
-            ? "text-accent-green"
+            ? shared.success
             : isNegative
-              ? "text-accent-red"
-              : "text-text-primary"
+              ? styles.negative
+              : shared.primary
         }`}
       >
         {formatCurrency(value)}
@@ -832,15 +798,13 @@ function DeltaStat({ label, value }: { label: string; value: number }) {
 function ToggleGlyph({ enabled }: { enabled: boolean }) {
   return (
     <span
-      className={`relative inline-flex h-5 w-9 items-center rounded-full border transition-colors ${
-        enabled
-          ? "border-current bg-current/10"
-          : "border-border-card bg-bg-secondary"
+      className={`${styles.track} ${
+        enabled ? shared.selected : shared.inactive
       }`}
     >
       <span
-        className={`absolute h-3.5 w-3.5 rounded-full transition-transform ${
-          enabled ? "translate-x-4 bg-current" : "translate-x-0.5 bg-text-muted"
+        className={`${styles.thumb} ${
+          enabled ? styles.thumbOn : shared.thumbOff
         }`}
       />
     </span>

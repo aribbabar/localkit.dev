@@ -28,3 +28,82 @@
   border: 2px solid var(--color-bg-primary);
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
 }
+.layout {
+  display: grid;
+  gap: var(--space-6);
+}
+:where(.navigation > :not(:last-child)) {
+  margin-block-end: calc(var(--space-1) * 1);
+}
+.active {
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-red) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 10%,
+    transparent
+  );
+  color: var(--color-text-primary);
+}
+.idle {
+  border: 1px solid transparent;
+  color: var(--color-text-muted);
+}
+@media (hover: hover) {
+  .idle:hover {
+    border-color: var(--color-border-card);
+    background-color: color-mix(
+      in oklab,
+      var(--color-bg-card) 60%,
+      transparent
+    );
+    color: var(--color-text-secondary);
+  }
+}
+.tab {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2-5);
+  text-align: left;
+  transition: all 200ms var(--default-transition-timing-function);
+}
+.selectedBadge {
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 20%,
+    transparent
+  );
+  color: var(--color-accent-red);
+}
+.idleBadge {
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-muted);
+}
+.badge {
+  display: flex;
+  height: var(--space-8);
+  width: var(--space-8);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-lg);
+}
+.details {
+  min-width: 0;
+}
+.title {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-semibold);
+}
+.description {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--color-text-muted);
+}

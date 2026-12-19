@@ -1,0 +1,446 @@
+.dragging {
+  border-color: var(--color-accent-cyan);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 5%,
+    transparent
+  );
+}
+.uploadBadge {
+  margin-bottom: var(--space-4);
+  display: flex;
+  height: var(--space-14);
+  width: var(--space-14);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-xl);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+}
+.uploadIcon {
+  height: var(--space-7);
+  width: var(--space-7);
+  color: var(--color-accent-cyan);
+}
+.accent {
+  color: var(--color-accent-cyan);
+}
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom-width: 1px;
+  border-color: var(--color-border-card);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+}
+.active {
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 25%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 15%,
+    transparent
+  );
+  color: var(--color-accent-cyan);
+}
+.tab {
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  transition: var(--transition-colors);
+}
+.details {
+  text-align: right;
+}
+.fileName {
+  max-width: var(--space-44);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-secondary);
+}
+.canvas {
+  background-color: color-mix(
+    in oklab,
+    var(--color-bg-primary) 40%,
+    transparent
+  );
+  padding: var(--space-4);
+}
+.error {
+  display: flex;
+  max-width: var(--container-sm);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6);
+  text-align: center;
+}
+.errorIcon {
+  height: var(--space-8);
+  width: var(--space-8);
+  color: var(--color-accent-red);
+}
+.errorTitle {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-red);
+}
+.message {
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.18em;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+.hint {
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.18em;
+  color: var(--color-accent-cyan);
+  text-transform: uppercase;
+}
+.progress {
+  height: 100%;
+  border-radius: 9999px;
+  background-color: var(--color-accent-cyan);
+  transition: all 300ms var(--default-transition-timing-function);
+}
+.header {
+  margin-bottom: var(--space-4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent-cyan);
+}
+.summary {
+  margin-top: var(--space-0-5);
+  font-size: 10px;
+  color: var(--color-text-muted);
+}
+.status {
+  margin-top: var(--space-0-5);
+  font-size: 10px;
+  color: var(--color-accent-red);
+}
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 30%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+  padding-inline: var(--space-3);
+  padding-block: var(--space-1-5);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-cyan);
+  transition: all var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+@media (hover: hover) {
+  .action:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-cyan) 20%,
+      transparent
+    );
+  }
+}
+.action:disabled {
+  pointer-events: none;
+  opacity: 50%;
+}
+.failedSelected {
+  border-color: color-mix(in oklab, var(--color-accent-red) 30%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 5%,
+    transparent
+  );
+}
+.failed {
+  border-color: color-mix(in oklab, var(--color-accent-red) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 5%,
+    transparent
+  );
+}
+@media (hover: hover) {
+  .failed:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-red) 10%,
+      transparent
+    );
+  }
+}
+.selected {
+  border-color: color-mix(in oklab, var(--color-accent-cyan) 30%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 5%,
+    transparent
+  );
+}
+.unselected {
+  border-color: color-mix(in oklab, var(--color-accent-cyan) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 5%,
+    transparent
+  );
+}
+@media (hover: hover) {
+  .unselected:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-cyan) 10%,
+      transparent
+    );
+  }
+}
+.file {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: var(--radius-lg);
+  border-width: 1px;
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  transition: var(--transition-colors);
+}
+.errorBadge {
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-red) 10%,
+    transparent
+  );
+}
+.successBadge {
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+}
+.badge {
+  display: flex;
+  height: var(--space-8);
+  width: var(--space-8);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.25rem;
+}
+.fileIcon {
+  height: var(--space-4);
+  width: var(--space-4);
+  color: var(--color-accent-cyan);
+}
+.fileStatus {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  color: var(--color-accent-red);
+}
+.retry {
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 30%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-accent-cyan);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .retry:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-cyan) 20%,
+      transparent
+    );
+  }
+}
+.description {
+  margin-top: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-muted);
+}
+.notes {
+  margin-top: var(--space-4);
+  font-size: 11px;
+  color: var(--color-text-secondary);
+}
+:where(.notes > :not(:last-child)) {
+  margin-block-end: var(--space-2);
+}
+.optimize {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 30%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 10%,
+    transparent
+  );
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2-5);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-accent-cyan);
+  transition: all var(--default-transition-duration)
+    var(--default-transition-timing-function);
+}
+@media (hover: hover) {
+  .optimize:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-accent-cyan) 20%,
+      transparent
+    );
+  }
+}
+.optimize:disabled {
+  pointer-events: none;
+  opacity: 50%;
+}
+.reset {
+  width: 100%;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-4);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  color: var(--color-text-secondary);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .reset:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
+  }
+}
+.reset:disabled {
+  pointer-events: none;
+  opacity: 50%;
+}
+.metrics {
+  margin-top: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid
+    color-mix(in oklab, var(--color-accent-cyan) 20%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-cyan) 5%,
+    transparent
+  );
+  padding: var(--space-4);
+}
+.stats {
+  margin-top: var(--space-3);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-secondary);
+}
+:where(.stats > :not(:last-child)) {
+  margin-block-end: var(--space-2);
+}
+.original {
+  font-family: var(--font-mono);
+  color: var(--color-text-primary);
+}
+.saved {
+  font-family: var(--font-mono);
+  color: var(--color-accent-cyan);
+}
+.options {
+  margin-top: var(--space-5);
+}
+:where(.options > :not(:last-child)) {
+  margin-block-end: var(--space-1-5);
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  border-width: 1px;
+  padding-inline: var(--space-2-5);
+  padding-block: var(--space-2);
+}
+.optionLabel {
+  min-width: 0;
+  flex: 1;
+  text-align: left;
+}
+.help {
+  border-radius: var(--radius-md);
+  padding: var(--space-1);
+  color: var(--color-text-muted);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .help:hover {
+    background-color: var(--color-bg-card);
+    color: var(--color-text-primary);
+  }
+}
+.code {
+  max-height: 520px;
+  overflow: auto;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding: var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: var(--leading-relaxed);
+  word-break: break-all;
+  white-space: pre-wrap;
+  color: var(--color-text-primary);
+}

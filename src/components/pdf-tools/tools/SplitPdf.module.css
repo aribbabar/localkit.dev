@@ -1,0 +1,27 @@
+:where(.options > :not(:last-child)) {
+  margin-block-end: var(--space-3);
+}
+.option {
+  display: flex;
+  cursor: pointer;
+  align-items: center;
+  gap: var(--space-3);
+}
+.radio {
+  accent-color: var(--color-accent-red);
+}
+.count {
+  width: var(--space-16);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding-inline: var(--space-2);
+  padding-block: var(--space-1);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  color: var(--color-text-primary);
+  outline-style: none;
+}
+.count:focus {
+  border-color: var(--color-border-card-hover);
+}

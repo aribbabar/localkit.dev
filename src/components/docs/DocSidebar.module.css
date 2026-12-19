@@ -1,0 +1,60 @@
+.sidebar {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .sidebar {
+    display: block;
+  }
+}
+.sticky {
+  position: sticky;
+  top: var(--space-28);
+  width: var(--space-56);
+}
+.title {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+}
+:where(.links > :not(:last-child)) {
+  margin-block-end: calc(var(--space-1) * 1);
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-lg);
+  padding-inline: var(--space-3);
+  padding-block: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  transition: var(--transition-colors);
+}
+.current {
+  border: 1px solid var(--color-border-card-hover);
+  background-color: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+.inactive {
+  color: var(--color-text-muted);
+}
+@media (hover: hover) {
+  .inactive:hover {
+    background-color: color-mix(
+      in oklab,
+      var(--color-bg-card) 50%,
+      transparent
+    );
+    color: var(--color-text-secondary);
+  }
+}
+.divider {
+  margin-block: var(--space-3) !important;
+  border-top-width: 1px;
+  border-color: var(--color-border-card);
+}

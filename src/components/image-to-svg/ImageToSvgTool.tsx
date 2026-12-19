@@ -1,3 +1,5 @@
+import shared from "../ui/Shared.module.css";
+import styles from "./ImageToSvgTool.module.css";
 import CancelProcessing from "../CancelProcessing";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
@@ -285,18 +287,16 @@ export default function ImageToSvgTool() {
     : 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr,320px]">
+    <div className={shared.toolGrid}>
       {errorNotice}
       {isConverting && <CancelProcessing cancel={cancel} />}
 
       {/* ── Left column ──────────────────────────────────────────────── */}
-      <div className="space-y-6">
+      <div className={shared.sections}>
         {/* Drop zone */}
         <div
-          className={`relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed bg-bg-card/40 p-10 text-center transition-all duration-300 hover:bg-bg-card/60 ${
-            isDragging
-              ? "border-accent-purple bg-accent-purple/5"
-              : "border-border-card hover:border-border-card-hover"
+          className={`${shared.dropZone} ${
+            isDragging ? shared.dragActive : shared.dragIdle
           }`}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
@@ -306,13 +306,13 @@ export default function ImageToSvgTool() {
             type="file"
             multiple
             accept={ACCEPTED_INPUTS}
-            className="absolute inset-0 z-10 cursor-pointer opacity-0"
+            className={shared.fileInput}
             onChange={handleFileInputChange}
           />
 
-          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-xl border border-accent-purple/20 bg-accent-purple/10">
+          <div className={shared.uploadBadge}>
             <svg
-              className="h-7 w-7 text-accent-purple"
+              className={shared.uploadIcon}
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -326,24 +326,21 @@ export default function ImageToSvgTool() {
             </svg>
           </div>
 
-          <p className="font-display text-sm font-semibold text-text-primary">
-            Drop images here or{" "}
-            <span className="text-accent-purple">browse</span>
+          <p className={shared.heading}>
+            Drop images here or <span className={shared.highlight}>browse</span>
           </p>
-          <p className="mt-1.5 text-xs text-text-muted">
-            PNG, JPG, GIF, BMP, WebP, TIFF
-          </p>
-          <p className="mt-1 text-xs text-text-muted">
+          <p className={shared.fileHint}>PNG, JPG, GIF, BMP, WebP, TIFF</p>
+          <p className={shared.hint}>
             Multiple files supported for batch conversion
           </p>
         </div>
 
         {/* SVG Preview */}
         {hasFiles && previewFile && (
-          <div className="rounded-xl border border-border-card bg-bg-card overflow-hidden">
+          <div className={styles.preview}>
             {/* Preview toolbar */}
-            <div className="flex items-center justify-between border-b border-border-card px-4 py-2">
-              <div className="flex items-center gap-2">
+            <div className={styles.toolbar}>
+              <div className={shared.inline}>
                 {/* View mode toggle */}
                 {(["svg", "original", "side-by-side"] as ViewMode[]).map(
                   (mode) => (
@@ -351,10 +348,8 @@ export default function ImageToSvgTool() {
                       key={mode}
                       type="button"
                       onClick={() => setViewMode(mode)}
-                      className={`rounded-md px-2 py-1 text-[10px] font-medium transition-colors ${
-                        viewMode === mode
-                          ? "bg-accent-purple/20 text-accent-purple"
-                          : "text-text-muted hover:text-text-secondary"
+                      className={`${styles.tab} ${
+                        viewMode === mode ? styles.active : shared.quiet
                       }`}
                     >
                       {mode === "side-by-side"
@@ -366,12 +361,10 @@ export default function ImageToSvgTool() {
                   ),
                 )}
               </div>
-              <div className="flex items-center gap-3">
-                <div className="text-right">
-                  <p className="max-w-44 truncate text-[10px] font-medium text-text-secondary">
-                    {previewFile.name}
-                  </p>
-                  <p className="text-[10px] text-text-muted">
+              <div className={shared.row}>
+                <div className={styles.details}>
+                  <p className={styles.name}>{previewFile.name}</p>
+                  <p className={shared.microcopy}>
                     {isPreviewRendering
                       ? "Updating live preview..."
                       : `Live preview at ${POTRACE_PREVIEW_MAX_DIM}px max`}
@@ -383,10 +376,8 @@ export default function ImageToSvgTool() {
                     key={mode}
                     type="button"
                     onClick={() => setBgMode(mode)}
-                    className={`h-5 w-5 rounded border transition-colors ${
-                      bgMode === mode
-                        ? "border-accent-purple ring-1 ring-accent-purple"
-                        : "border-border-card"
+                    className={`${styles.swatch} ${
+                      bgMode === mode ? styles.selected : styles.idle
                     }`}
                     style={
                       mode === "checker"
@@ -408,7 +399,7 @@ export default function ImageToSvgTool() {
                 <select
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value))}
-                  className="rounded border border-border-card bg-bg-secondary px-1.5 py-0.5 text-[10px] text-text-secondary outline-none"
+                  className={styles.select}
                 >
                   {[50, 75, 100, 150, 200].map((z) => (
                     <option key={z} value={z}>
@@ -421,7 +412,7 @@ export default function ImageToSvgTool() {
 
             {/* Preview area */}
             <div
-              className="flex items-center justify-center overflow-hidden"
+              className={styles.controls}
               style={{
                 ...BG_STYLES[bgMode],
                 minHeight: "300px",
@@ -429,9 +420,9 @@ export default function ImageToSvgTool() {
               }}
             >
               {previewResult?.error ? (
-                <div className="flex flex-col items-center gap-2 p-6 text-center">
+                <div className={styles.error}>
                   <svg
-                    className="h-8 w-8 text-accent-red"
+                    className={styles.errorIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -443,24 +434,20 @@ export default function ImageToSvgTool() {
                       d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
                     />
                   </svg>
-                  <p className="text-xs text-accent-red font-medium">
-                    Preview Failed
-                  </p>
-                  <p className="text-[10px] text-text-muted max-w-xs">
-                    {previewResult.error}
-                  </p>
+                  <p className={styles.message}>Preview Failed</p>
+                  <p className={styles.hint}>{previewResult.error}</p>
                 </div>
               ) : viewMode === "side-by-side" ? (
                 <div
-                  className="flex w-full h-full"
+                  className={styles.comparison}
                   style={{ minHeight: "300px", maxHeight: "500px" }}
                 >
-                  <div className="flex-1 flex items-center justify-center border-r border-border-card/30 p-2 overflow-hidden">
+                  <div className={styles.original}>
                     {originalBlobUrl && (
                       <img
                         src={originalBlobUrl}
                         alt="Original"
-                        className="max-h-full max-w-full object-contain"
+                        className={styles.image}
                         style={{
                           transform: `scale(${zoom / 100})`,
                           transformOrigin: "center center",
@@ -468,12 +455,12 @@ export default function ImageToSvgTool() {
                       />
                     )}
                   </div>
-                  <div className="flex-1 flex items-center justify-center p-2 overflow-hidden">
+                  <div className={styles.result}>
                     {svgBlobUrl ? (
                       <img
                         src={svgBlobUrl}
                         alt="SVG Preview"
-                        className="max-h-full max-w-full object-contain"
+                        className={styles.image}
                         style={{
                           transform: `scale(${zoom / 100})`,
                           transformOrigin: "center center",
@@ -489,7 +476,7 @@ export default function ImageToSvgTool() {
                   <img
                     src={originalBlobUrl}
                     alt="Original"
-                    className="max-h-full max-w-full object-contain"
+                    className={styles.image}
                     style={{
                       transform: `scale(${zoom / 100})`,
                       transformOrigin: "center center",
@@ -500,7 +487,7 @@ export default function ImageToSvgTool() {
                 <img
                   src={svgBlobUrl}
                   alt="SVG Preview"
-                  className="max-h-full max-w-full object-contain p-2"
+                  className={styles.vector}
                   style={{
                     transform: `scale(${zoom / 100})`,
                     transformOrigin: "center center",
@@ -513,15 +500,15 @@ export default function ImageToSvgTool() {
 
             {/* File navigation for batch */}
             {selectedFiles.length > 1 && (
-              <div className="flex items-center justify-center gap-2 border-t border-border-card px-4 py-2">
+              <div className={styles.footer}>
                 <button
                   type="button"
                   onClick={() => setPreviewIndex((i) => Math.max(0, i - 1))}
                   disabled={previewIndex === 0}
-                  className="rounded p-1 text-text-muted transition-colors hover:text-text-primary disabled:opacity-30"
+                  className={styles.action}
                 >
                   <svg
-                    className="h-4 w-4"
+                    className={shared.icon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -534,7 +521,7 @@ export default function ImageToSvgTool() {
                     />
                   </svg>
                 </button>
-                <span className="text-xs text-text-secondary">
+                <span className={shared.description}>
                   {previewIndex + 1} / {selectedFiles.length}
                 </span>
                 <button
@@ -545,10 +532,10 @@ export default function ImageToSvgTool() {
                     )
                   }
                   disabled={previewIndex === selectedFiles.length - 1}
-                  className="rounded p-1 text-text-muted transition-colors hover:text-text-primary disabled:opacity-30"
+                  className={styles.action}
                 >
                   <svg
-                    className="h-4 w-4"
+                    className={shared.icon}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -568,44 +555,40 @@ export default function ImageToSvgTool() {
       </div>
 
       {/* ── Right column ─────────────────────────────────────────────── */}
-      <div className="space-y-4">
+      <div className={shared.stack}>
         {/* Selected files */}
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-4 flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold text-text-primary">
+          <div className={shared.panel}>
+            <div className={shared.sectionHeader}>
+              <h3 className={shared.heading}>
                 Selected Files{" "}
-                <span className="text-text-muted">
-                  ({selectedFiles.length})
-                </span>
+                <span className={shared.muted}>({selectedFiles.length})</span>
               </h3>
               <button
                 type="button"
                 onClick={clearFiles}
-                className="text-xs text-text-muted transition-colors hover:text-accent-red"
+                className={shared.clearButton}
               >
                 Clear all
               </button>
             </div>
 
-            <div className="max-h-56 space-y-2 overflow-y-auto pr-1">
+            <div className={shared.fileList}>
               {selectedFiles.map((file, index) => (
                 <div
                   key={`${file.name}-${file.size}-${index}`}
-                  className={`flex items-center gap-3 rounded-lg border px-3 py-2 transition-colors ${
-                    previewIndex === index
-                      ? "border-accent-purple/30 bg-accent-purple/5"
-                      : "border-border-card bg-bg-secondary hover:border-border-card-hover"
+                  className={`${styles.fileRow} ${
+                    previewIndex === index ? styles.current : shared.optionIdle
                   }`}
                 >
                   <button
                     type="button"
                     onClick={() => setPreviewIndex(index)}
-                    className="flex min-w-0 flex-1 items-center gap-3 text-left"
+                    className={styles.file}
                   >
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-accent-purple/10">
+                    <div className={styles.badge}>
                       <svg
-                        className="h-4 w-4 text-accent-purple"
+                        className={styles.fileIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -618,11 +601,9 @@ export default function ImageToSvgTool() {
                         />
                       </svg>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-medium text-text-primary">
-                        {file.name}
-                      </p>
-                      <p className="text-[10px] text-text-muted">
+                    <div className={shared.fileDetails}>
+                      <p className={shared.fileName}>{file.name}</p>
+                      <p className={shared.microcopy}>
                         {formatSize(file.size)}
                       </p>
                     </div>
@@ -630,11 +611,11 @@ export default function ImageToSvgTool() {
                   <button
                     type="button"
                     onClick={() => removeFile(index)}
-                    className="shrink-0 text-text-muted transition-colors hover:text-accent-red"
+                    className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
                     <svg
-                      className="h-4 w-4"
+                      className={shared.icon}
                       fill="none"
                       viewBox="0 0 24 24"
                       stroke="currentColor"
@@ -655,7 +636,7 @@ export default function ImageToSvgTool() {
 
         {/* Settings */}
         {hasFiles && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
+          <div className={shared.panel}>
             <TraceSettings
               potraceOpts={potraceOpts}
               setPotraceOpts={setPotraceOpts}
@@ -665,10 +646,10 @@ export default function ImageToSvgTool() {
               type="button"
               onClick={convertFiles}
               disabled={isConverting}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg bg-accent-purple px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-accent-purple/80 hover:shadow-[0_0_24px_rgba(168,85,247,0.25)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50"
+              className={styles.convert}
             >
               <svg
-                className="h-4 w-4"
+                className={shared.icon}
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -687,19 +668,17 @@ export default function ImageToSvgTool() {
 
         {/* Progress */}
         {isConverting && (
-          <div className="rounded-xl border border-border-card bg-bg-card p-5">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="text-xs font-medium text-text-secondary">
-                Converting...
-              </span>
-              <span className="font-mono text-xs text-text-muted">
+          <div className={shared.panel}>
+            <div className={shared.progressHeader}>
+              <span className={shared.label}>Converting...</span>
+              <span className={shared.fileSize}>
                 {Math.min(progress.fileIndex + 1, progress.total)}/
                 {progress.total}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-bg-secondary">
+            <div className={shared.progressTrack}>
               <div
-                className="h-full rounded-full bg-accent-purple transition-all duration-300"
+                className={shared.progressFill}
                 style={{ width: `${progressPercent}%` }}
               />
             </div>
@@ -715,14 +694,12 @@ export default function ImageToSvgTool() {
             const failCount = convertedResults.length - successCount;
 
             return (
-              <div className="rounded-xl border border-border-card bg-bg-card p-5">
-                <div className="mb-4 flex items-center justify-between">
+              <div className={shared.panel}>
+                <div className={shared.sectionHeader}>
                   <div>
-                    <h3 className="font-display text-sm font-semibold text-accent-green">
-                      Conversion Complete
-                    </h3>
+                    <h3 className={shared.successTitle}>Conversion Complete</h3>
                     {failCount > 0 && (
-                      <p className="text-[10px] text-accent-red mt-0.5">
+                      <p className={styles.warning}>
                         {failCount} file{failCount > 1 ? "s" : ""} failed
                       </p>
                     )}
@@ -732,10 +709,10 @@ export default function ImageToSvgTool() {
                       type="button"
                       onClick={downloadAll}
                       disabled={isZipping}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-accent-green/30 bg-accent-green/10 px-3 py-1.5 text-xs font-medium text-accent-green transition-all hover:bg-accent-green/20 disabled:pointer-events-none disabled:opacity-50"
+                      className={shared.secondaryButton}
                     >
                       <svg
-                        className="h-3.5 w-3.5"
+                        className={shared.actionIcon}
                         fill="none"
                         viewBox="0 0 24 24"
                         stroke="currentColor"
@@ -756,7 +733,7 @@ export default function ImageToSvgTool() {
                   )}
                 </div>
 
-                <div className="space-y-2">
+                <div className={shared.stackSmall}>
                   {convertedResults.map((result, index) => {
                     const originalSize = selectedFiles[index]?.size ?? 0;
                     const outputSize = result.buffer.byteLength;
@@ -765,25 +742,25 @@ export default function ImageToSvgTool() {
                     return (
                       <div
                         key={`${result.name}-${outputSize}-${index}`}
-                        className={`flex items-center gap-3 rounded-lg border px-3 py-2 cursor-pointer transition-colors ${
+                        className={`${styles.resultRow} ${
                           failed
                             ? previewIndex === index
-                              ? "border-accent-red/30 bg-accent-red/5"
-                              : "border-accent-red/20 bg-accent-red/5 hover:bg-accent-red/10"
+                              ? styles.failed
+                              : styles.errorRow
                             : previewIndex === index
-                              ? "border-accent-purple/30 bg-accent-purple/5"
-                              : "border-accent-green/20 bg-accent-green/5 hover:bg-accent-green/10"
+                              ? styles.current
+                              : styles.successRow
                         }`}
                         onClick={() => setPreviewIndex(index)}
                       >
                         <div
-                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded ${
-                            failed ? "bg-accent-red/10" : "bg-accent-green/10"
+                          className={`${styles.resultBadge} ${
+                            failed ? styles.failedBadge : styles.successBadge
                           }`}
                         >
                           {failed ? (
                             <svg
-                              className="h-4 w-4 text-accent-red"
+                              className={shared.errorIcon}
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -797,7 +774,7 @@ export default function ImageToSvgTool() {
                             </svg>
                           ) : (
                             <svg
-                              className="h-4 w-4 text-accent-green"
+                              className={shared.successIcon}
                               fill="none"
                               viewBox="0 0 24 24"
                               stroke="currentColor"
@@ -811,23 +788,16 @@ export default function ImageToSvgTool() {
                             </svg>
                           )}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-text-primary">
-                            {result.name}
-                          </p>
+                        <div className={shared.fileDetails}>
+                          <p className={shared.fileName}>{result.name}</p>
                           {failed ? (
-                            <p
-                              className="text-[10px] text-accent-red truncate"
-                              title={result.error}
-                            >
+                            <p className={styles.status} title={result.error}>
                               Failed
                             </p>
                           ) : (
-                            <p className="text-[10px] text-text-muted">
+                            <p className={shared.microcopy}>
                               {formatSize(originalSize)}
-                              <span className="mx-1 text-text-muted/60">
-                                &rarr;
-                              </span>
+                              <span className={shared.separator}>&rarr;</span>
                               {formatSize(outputSize)}
                             </p>
                           )}
@@ -839,7 +809,7 @@ export default function ImageToSvgTool() {
                               e.stopPropagation();
                               downloadFile(result);
                             }}
-                            className="shrink-0 rounded-md border border-accent-green/30 bg-accent-green/10 px-2 py-1 text-[10px] font-medium text-accent-green transition-colors hover:bg-accent-green/20"
+                            className={shared.downloadButton}
                           >
                             Save
                           </button>
@@ -860,12 +830,10 @@ export default function ImageToSvgTool() {
 
 function PreviewLoadingState() {
   return (
-    <div className="flex flex-col items-center gap-2 p-6 text-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-2 border-accent-purple/20 border-t-accent-purple" />
-      <p className="text-xs font-medium text-text-secondary">
-        Rendering preview
-      </p>
-      <p className="max-w-xs text-[10px] text-text-muted">
+    <div className={styles.error}>
+      <div className={styles.spinner} />
+      <p className={shared.label}>Rendering preview</p>
+      <p className={styles.progressHint}>
         Potrace is retracing the selected image with the latest settings.
       </p>
     </div>

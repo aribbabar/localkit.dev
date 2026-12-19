@@ -1,4 +1,6 @@
 ---
+import styles from "../../layouts/ToolPage.module.css";
+import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -47,40 +49,31 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class="relative pt-20 pb-12 md:pt-24 md:pb-16">
-    <div class="relative mx-auto max-w-7xl px-6">
-      <div class="mb-4">
-        <a
-          href="/"
-          class="mb-3 inline-flex items-center gap-1.5 text-xs text-text-muted transition-colors hover:text-text-secondary"
-        >
-          <ArrowLeft class="h-3.5 w-3.5" />
+  <main class={styles.compactPage}>
+    <div class={shared.container}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
+          <ArrowLeft class={shared.actionIcon} />
           Back to tools
         </a>
-        <div class="flex items-center gap-3">
-          <div
-            class="flex h-10 w-10 items-center justify-center rounded-lg border border-accent-teal/20 bg-accent-teal/10"
-          >
-            <QrCode class="h-5 w-5 text-accent-teal" />
+        <div class={shared.row}>
+          <div class={shared.tealBadge}>
+            <QrCode class={shared.tealIcon} />
           </div>
           <div>
-            <h1 class="font-display text-2xl font-bold text-text-primary">
-              QR Code Generator
-            </h1>
-            <p class="text-sm text-text-muted">
+            <h1 class={shared.pageTitle}>QR Code Generator</h1>
+            <p class={shared.helper}>
               Generate styled QR codes with saved local preferences
             </p>
           </div>
         </div>
       </div>
 
-      <div
-        class="mb-4 inline-flex items-center gap-2 rounded-full border border-border-card bg-bg-secondary px-3 py-1"
-      >
-        <ShieldCheck class="h-3.5 w-3.5 text-accent-green" />
-        <span class="text-xs text-text-secondary"
-          >Runs locally — QR content is not uploaded or saved</span
-        >
+      <div class={styles.compactPrivacyBadge}>
+        <ShieldCheck class={shared.privacyIcon} />
+        <span class={shared.description}>
+          Runs locally — QR content is not uploaded or saved
+        </span>
       </div>
 
       <QrCodeGeneratorApp client:load />
@@ -90,18 +83,17 @@ const jsonLd = {
         tip="What if the QR code won’t scan?"
         guide="QR Code Generator"
       >
-        <Fragment slot="example"
-          >Paste the full menu URL, including https://, and scan the preview
-          with a phone. Check that it opens the intended page. Choose SVG when
-          the printer needs to scale the code or PNG for a fixed-size digital
-          sign.</Fragment
-        >
-        <Fragment slot="tip"
-          >Try dark dots on a plain light background and increase the clear
+        <Fragment slot="example">
+          Paste the full menu URL, including https://, and scan the preview with
+          a phone. Check that it opens the intended page. Choose SVG when the
+          printer needs to scale the code or PNG for a fixed-size digital sign.
+        </Fragment>
+        <Fragment slot="tip">
+          Try dark dots on a plain light background and increase the clear
           margin. If you added a logo, shrink or remove it and scan again. Test
           a printed sample at its final size and at the distance customers will
-          use.</Fragment
-        >
+          use.
+        </Fragment>
         <a href="/tools/svg-viewer/">Preview exported SVG markup</a>
       </ToolGuide>
     </div>

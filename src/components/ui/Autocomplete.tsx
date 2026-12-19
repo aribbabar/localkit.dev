@@ -1,3 +1,5 @@
+import styles from "./Autocomplete.module.css";
+import shared from "./Shared.module.css";
 import { isComposing } from "../../lib/keyboard";
 import {
   useEffect,
@@ -125,14 +127,11 @@ export default function Autocomplete({
   }
 
   return (
-    <div ref={rootRef} className="relative">
-      <label
-        htmlFor={id}
-        className="mb-1.5 block text-xs font-medium text-text-secondary"
-      >
+    <div ref={rootRef} className={styles.container}>
+      <label htmlFor={id} className={shared.fieldLabel}>
         {label}
       </label>
-      <div className="relative">
+      <div className={styles.container}>
         <input
           ref={inputRef}
           id={id}
@@ -157,7 +156,7 @@ export default function Autocomplete({
           }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
-          className="w-full rounded-lg border border-border-card bg-bg-secondary px-3 py-2.5 pr-10 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted/50 focus:border-accent-teal/40 focus:ring-1 focus:ring-accent-teal/20"
+          className={styles.input}
         />
         <button
           type="button"
@@ -173,10 +172,10 @@ export default function Autocomplete({
             openList();
             focusInput();
           }}
-          className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-text-muted transition-colors hover:bg-bg-card hover:text-text-secondary"
+          className={styles.toggle}
         >
           <svg
-            className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`}
+            className={`${styles.chevron} ${isOpen ? shared.expanded : ""}`}
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -192,11 +191,7 @@ export default function Autocomplete({
       </div>
 
       {isOpen && (
-        <div
-          id={listboxId}
-          role="listbox"
-          className="absolute z-30 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-border-card bg-bg-card p-1.5 shadow-[0_24px_80px_rgba(0,0,0,0.35)]"
-        >
+        <div id={listboxId} role="listbox" className={styles.menu}>
           {filteredOptions.length > 0 ? (
             filteredOptions.map((option, index) => (
               <button
@@ -208,26 +203,20 @@ export default function Autocomplete({
                 onMouseDown={(event) => event.preventDefault()}
                 onMouseEnter={() => setActiveIndex(index)}
                 onClick={() => chooseOption(option)}
-                className={`block w-full rounded-lg px-3 py-2 text-left transition-colors ${
-                  index === activeIndex
-                    ? "bg-bg-card-hover text-text-primary"
-                    : "text-text-secondary hover:bg-bg-card-hover hover:text-text-primary"
+                className={`${styles.option} ${
+                  index === activeIndex ? styles.active : styles.inactive
                 }`}
               >
-                <span className="block text-sm font-medium">
-                  {option.label}
-                </span>
+                <span className={styles.title}>{option.label}</span>
                 {option.description && (
-                  <span className="mt-0.5 block text-xs text-text-muted">
+                  <span className={styles.description}>
                     {option.description}
                   </span>
                 )}
               </button>
             ))
           ) : (
-            <div className="px-3 py-6 text-center text-sm text-text-muted">
-              {emptyLabel}
-            </div>
+            <div className={styles.empty}>{emptyLabel}</div>
           )}
         </div>
       )}

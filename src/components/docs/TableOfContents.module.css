@@ -1,0 +1,52 @@
+.navigation {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .navigation {
+    display: block;
+  }
+}
+.sticky {
+  position: sticky;
+  top: var(--space-28);
+}
+.title {
+  margin-bottom: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--tracking-wider);
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+}
+:where(.list > :not(:last-child)) {
+  margin-block-end: var(--space-1-5);
+}
+.list {
+  border-left-width: 1px;
+  border-color: var(--color-border-card);
+}
+.link {
+  display: block;
+  border-left-width: 2px;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-line-height);
+  transition: var(--transition-colors);
+}
+@media (hover: hover) {
+  .link:hover {
+    border-color: var(--color-text-secondary);
+    color: var(--color-text-primary);
+  }
+}
+.heading {
+  border-color: transparent;
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+}
+.subheading {
+  border-color: transparent;
+  padding-left: var(--space-7);
+  color: color-mix(in oklab, var(--color-text-muted) 70%, transparent);
+}
