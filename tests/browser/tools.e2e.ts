@@ -102,9 +102,64 @@ test("password is only generated after mount", async ({ browser, page }) => {
   await openTool(page, "password-generator");
   await expect(page.locator("[data-password-output]")).toHaveText(/^.{16}$/);
 });
+test("pay-calculator preserves precision and recalculates overtime", async ({
+  page,
+}) => {
+  await openTool(page, "pay-calculator");
+  await expect(page.getByText("$28.85", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Hourly", exact: true }).click();
+  await expect(page.getByText("$60,000", { exact: true })).toBeVisible();
+  await page.getByLabel("Hourly pay", { exact: true }).fill("40");
+  const overtime = page.getByLabel("Overtime hrs / week", { exact: true });
+  const multiplier = page.getByLabel("Multiplier", { exact: true });
+  await expect(multiplier).toBeDisabled();
+  await overtime.fill("5");
+  await expect(page.getByText("$98,800", { exact: true })).toBeVisible();
+  await multiplier.fill("2");
+  await expect(page.getByText("$104,000", { exact: true })).toBeVisible();
+  await overtime.fill("0");
+  await expect(multiplier).toBeDisabled();
+  await expect(page.getByText("$83,200", { exact: true })).toBeVisible();
+});
+
+test("pay-calculator compares two named jobs and restores changes", async ({
+  page,
+}) => {
+  await openTool(page, "pay-calculator");
+  await page.getByRole("button", { name: "Hourly", exact: true }).click();
+  await page.getByLabel("Hourly pay", { exact: true }).fill("40");
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await expect(page.getByText("Equal annual pay")).toBeVisible();
+  await page.getByLabel("Scenario A name").fill("Current job");
+  await page.getByLabel("Scenario B name").fill("New offer");
+  const offer = page.getByRole("region", { name: "Scenario B", exact: true });
+  await offer.getByRole("button", { name: "Annual", exact: true }).click();
+  await offer.getByLabel("Annual pay", { exact: true }).fill("90000");
+  await offer.getByRole("button", { name: /Contract/ }).click();
+  for (const text of [
+    "New offer pays more",
+    "+$6,800",
+    "+$566.67",
+    "+8.17%",
+    "$45",
+  ]) {
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByText("New offer pays more")).toBeVisible();
+  await page.getByRole("button", { name: "Copy A to B" }).click();
+  await expect(page.getByText("Equal annual pay")).toBeVisible();
+  await expect(page.getByLabel("Scenario B name")).toHaveValue("New offer");
+  await offer.getByLabel("Hourly pay", { exact: true }).fill("30");
+  await expect(page.getByText("Current job pays more")).toBeVisible();
+  await page.getByRole("button", { name: "Reset", exact: true }).click();
+  await expect(offer).toHaveCount(0);
+});
+
 test("saved comparison survives reload", async ({ page }) => {
   await openTool(page, "pay-calculator");
-  await page.getByText("Compare another pay", { exact: true }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
   await page.reload();
   await page.waitForLoadState("networkidle");
   expect(
@@ -363,7 +418,7 @@ test("storage blocked by browser", async ({ page }) => {
     }),
   );
   await openTool(page, "pay-calculator");
-  await page.getByText("Compare another pay", { exact: true }).click();
+  await page.getByRole("button", { name: "Compare", exact: true }).click();
   await page.waitForLoadState("networkidle");
 });
 test("homepage and docs stay static", async ({ page }) => {

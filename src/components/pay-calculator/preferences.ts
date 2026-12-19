@@ -9,6 +9,9 @@ import {
 export const PAY_CALCULATOR_PREFERENCES_KEY = "localkit:pay-calculator";
 
 export interface PayCalculatorScenarioPreferences {
+  name?: string;
+  // Switching views alone should not recompute a salary from a rounded rate.
+  displayMode?: PayInputMode;
   annualPay: string;
   hourlyPay: string;
   hoursPerWeek: string;
@@ -21,6 +24,7 @@ export interface PayCalculatorScenarioPreferences {
 
 export interface PayCalculatorPreferences {
   compareMode: boolean;
+  hasCompared?: boolean;
   scenarioA: PayCalculatorScenarioPreferences;
   scenarioB: PayCalculatorScenarioPreferences;
 }
@@ -166,6 +170,24 @@ function sanitizeScenario(
 
   const candidate = value as Partial<PayCalculatorScenarioPreferences>;
 
+  const name =
+    typeof candidate.name === "string"
+      ? candidate.name.trim().slice(0, 40)
+      : "";
+  const lastEdited = sanitizeInputMode(
+    candidate.lastEdited,
+    fallback.lastEdited,
+  );
+  const displayMode = sanitizeInputMode(candidate.displayMode, lastEdited);
+  // Older versions kept the hours field populated when overtime was off.
+  const hours =
+    candidate.overtimeEnabled === false
+      ? "0"
+      : sanitizeNumericString(
+          candidate.overtimeHoursPerWeek,
+          fallback.overtimeHoursPerWeek,
+          { min: 0 },
+        );
   return reconcileScenario({
     annualPay: sanitizeNumericString(candidate.annualPay, fallback.annualPay, {
       allowEmpty: true,
@@ -187,21 +209,16 @@ function sanitizeScenario(
       fallback.weeksPerYear,
       { allowEmpty: true, minExclusive: 0 },
     ),
-    overtimeEnabled:
-      typeof candidate.overtimeEnabled === "boolean"
-        ? candidate.overtimeEnabled
-        : fallback.overtimeEnabled,
-    overtimeHoursPerWeek: sanitizeNumericString(
-      candidate.overtimeHoursPerWeek,
-      fallback.overtimeHoursPerWeek,
-      { allowEmpty: true, min: 0 },
-    ),
+    overtimeEnabled: Number(hours) > 0,
+    overtimeHoursPerWeek: hours,
     overtimeMultiplier: sanitizeNumericString(
       candidate.overtimeMultiplier,
       fallback.overtimeMultiplier,
       { allowEmpty: true, min: 1 },
     ),
-    lastEdited: sanitizeInputMode(candidate.lastEdited, fallback.lastEdited),
+    lastEdited,
+    ...(displayMode !== lastEdited ? { displayMode } : {}),
+    ...(name ? { name } : {}),
   });
 }
 
@@ -219,6 +236,7 @@ export function sanitizePayCalculatorPreferences(
   const candidate = value as Partial<PayCalculatorPreferences>;
 
   return {
+    ...(candidate.hasCompared === true ? { hasCompared: true } : {}),
     compareMode:
       typeof candidate.compareMode === "boolean"
         ? candidate.compareMode

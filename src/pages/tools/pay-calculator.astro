@@ -1,7 +1,6 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { CalculatorIcon } from "@phosphor-icons/react/dist/ssr/Calculator";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -55,7 +54,7 @@ const jsonLd = {
     </div>
 
     <div class={shared.container}>
-      <div class={shared.pageHeader}>
+      <div class={styles.toolHeading}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
@@ -66,13 +65,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>Pay Calculator</h1>
         </div>
-      </div>
-
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your pay inputs and preferences stay in this browser
-        </span>
       </div>
 
       <PayCalculatorApp client:load />

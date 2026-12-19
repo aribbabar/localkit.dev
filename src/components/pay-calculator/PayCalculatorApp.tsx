@@ -1,7 +1,11 @@
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
+import { CopySimpleIcon } from "@phosphor-icons/react/dist/ssr/CopySimple";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { TrendUpIcon } from "@phosphor-icons/react/dist/ssr/TrendUp";
 import styles from "./PayCalculatorApp.module.css";
 import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   comparePayBreakdowns,
   derivePayBreakdown,
@@ -13,6 +17,7 @@ import {
   DEFAULT_PAY_CALCULATOR_PREFERENCES,
   loadPayCalculatorPreferences,
   savePayCalculatorPreferences,
+  type PayCalculatorPreferences,
   type PayCalculatorScenarioPreferences,
 } from "./preferences";
 
@@ -28,25 +33,24 @@ interface SchedulePreset {
 interface ScenarioDerivedState {
   breakdown: PayBreakdown | null;
   errors: string[];
-  sourceLabel: string;
 }
 
 const SCHEDULE_PRESETS: SchedulePreset[] = [
   {
     id: "full-time",
-    label: "Full-time 40x52",
+    label: "Full-time",
     hoursPerWeek: "40",
     weeksPerYear: "52",
   },
   {
     id: "part-time",
-    label: "Part-time 20x52",
+    label: "Part-time",
     hoursPerWeek: "20",
     weeksPerYear: "52",
   },
   {
     id: "contract",
-    label: "Contract 40x50",
+    label: "Contract",
     hoursPerWeek: "40",
     weeksPerYear: "50",
   },
@@ -60,21 +64,21 @@ const INPUT_LABELS: Record<PayInputMode, string> = {
 const CURRENCY_FORMATTER = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
+  minimumFractionDigits: 0,
   maximumFractionDigits: 2,
 });
 
+const PAY_INPUT_FORMATTER = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 10,
+});
 const PERCENT_FORMATTER = new Intl.NumberFormat("en-US", {
   style: "percent",
-  minimumFractionDigits: 1,
-  maximumFractionDigits: 1,
+  maximumFractionDigits: 2,
+  signDisplay: "exceptZero",
 });
 
 function formatCurrency(value: number) {
   return CURRENCY_FORMATTER.format(value);
-}
-
-function formatPercent(value: number) {
-  return PERCENT_FORMATTER.format(value / 100);
 }
 
 function formatEditableNumber(value: number) {
@@ -146,7 +150,6 @@ function deriveScenarioState(
     return {
       breakdown: null,
       errors,
-      sourceLabel: INPUT_LABELS[scenario.lastEdited],
     };
   }
 
@@ -161,7 +164,6 @@ function deriveScenarioState(
       overtimeMultiplier,
     }),
     errors,
-    sourceLabel: INPUT_LABELS[scenario.lastEdited],
   };
 }
 
@@ -195,603 +197,433 @@ function syncScenario(
   };
 }
 
-function areScenariosEqual(
-  left: PayCalculatorScenarioPreferences,
-  right: PayCalculatorScenarioPreferences,
-) {
-  return JSON.stringify(left) === JSON.stringify(right);
-}
+const defaults = DEFAULT_PAY_CALCULATOR_PREFERENCES;
+type Scenario = PayCalculatorScenarioPreferences;
 
-function ResultGrid({
-  breakdown,
-  accentClass,
-}: {
-  breakdown: PayBreakdown;
-  accentClass: "teal" | "blue";
-}) {
-  return (
-    <div className={styles.overview}>
-      <ResultStat
-        label="Hourly"
-        value={formatCurrency(breakdown.hourly)}
-        accentClass={accentClass}
-      />
-      <ResultStat
-        label="Weekly"
-        value={formatCurrency(breakdown.weekly)}
-        accentClass={accentClass}
-      />
-      <ResultStat
-        label="Biweekly"
-        value={formatCurrency(breakdown.biweekly)}
-        accentClass={accentClass}
-      />
-      <ResultStat
-        label="Monthly"
-        value={formatCurrency(breakdown.monthly)}
-        accentClass={accentClass}
-      />
-      <ResultStat
-        label="Annual"
-        value={formatCurrency(breakdown.annual)}
-        accentClass={accentClass}
-      />
-    </div>
-  );
+function displayMode(scenario: Scenario) {
+  return scenario.displayMode ?? scenario.lastEdited;
 }
 
 export default function PayCalculatorApp() {
-  const savedPreferences = DEFAULT_PAY_CALCULATOR_PREFERENCES;
-  const [compareMode, setCompareMode] = useState(savedPreferences.compareMode);
-  const [scenarioA, setScenarioA] = useState(() =>
-    syncScenario(savedPreferences.scenarioA),
-  );
-  const [scenarioB, setScenarioB] = useState(() =>
-    syncScenario(savedPreferences.scenarioB),
-  );
-
-  const derivedA = useMemo(() => deriveScenarioState(scenarioA), [scenarioA]);
-  const derivedB = useMemo(() => deriveScenarioState(scenarioB), [scenarioB]);
-  const comparison = useMemo(() => {
-    if (!compareMode || !derivedA.breakdown || !derivedB.breakdown) {
-      return null;
-    }
-
-    return comparePayBreakdowns(derivedA.breakdown, derivedB.breakdown);
-  }, [compareMode, derivedA.breakdown, derivedB.breakdown]);
-
-  const preferencesReady = useRestorePreferences(
+  const [settings, setSettings] = useState<PayCalculatorPreferences>(defaults);
+  const ready = useRestorePreferences(
     loadPayCalculatorPreferences,
-    (value) => {
-      setCompareMode(value.compareMode);
-      setScenarioA(value.scenarioA);
-      setScenarioB(value.scenarioB);
-    },
+    setSettings,
   );
   useEffect(() => {
-    if (!preferencesReady) return;
-    savePayCalculatorPreferences({
-      compareMode,
-      scenarioA,
-      scenarioB,
+    if (ready) savePayCalculatorPreferences(settings);
+  }, [settings, ready]);
+  const { compareMode, scenarioA, scenarioB } = settings;
+  const a = deriveScenarioState(scenarioA);
+  const b = deriveScenarioState(scenarioB);
+  const comparison =
+    compareMode && a.breakdown && b.breakdown
+      ? comparePayBreakdowns(a.breakdown, b.breakdown)
+      : null;
+
+  function update(key: ScenarioId, value: Scenario) {
+    setSettings((previous) => ({ ...previous, [key]: value }));
+  }
+  function copyA() {
+    setSettings({
+      ...settings,
+      scenarioB: { ...scenarioA, name: scenarioB.name },
     });
-  }, [preferencesReady, compareMode, scenarioA, scenarioB]);
-
-  function updateScenario(
-    scenarioId: ScenarioId,
-    updater: (
-      previous: PayCalculatorScenarioPreferences,
-    ) => PayCalculatorScenarioPreferences,
-  ) {
-    const setter = scenarioId === "scenarioA" ? setScenarioA : setScenarioB;
-    setter((previous) => syncScenario(updater(previous)));
   }
-
-  function updatePayInput(
-    scenarioId: ScenarioId,
-    inputMode: PayInputMode,
-    value: string,
-  ) {
-    updateScenario(scenarioId, (previous) => ({
-      ...previous,
-      annualPay: inputMode === "annual" ? value : previous.annualPay,
-      hourlyPay: inputMode === "hourly" ? value : previous.hourlyPay,
-      lastEdited: inputMode,
-    }));
+  function selectView(compare: boolean) {
+    if (compare === compareMode) return;
+    const firstComparison =
+      compare &&
+      !settings.hasCompared &&
+      JSON.stringify(scenarioB) === JSON.stringify(defaults.scenarioB);
+    setSettings({
+      ...settings,
+      compareMode: compare,
+      hasCompared: true,
+      scenarioB: firstComparison
+        ? { ...scenarioA, name: undefined }
+        : scenarioB,
+    });
   }
-
-  function updateScenarioField(
-    scenarioId: ScenarioId,
-    key: keyof PayCalculatorScenarioPreferences,
-    value: string | boolean,
-  ) {
-    updateScenario(scenarioId, (previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
-
-  function applyPreset(scenarioId: ScenarioId, preset: SchedulePreset) {
-    updateScenario(scenarioId, (previous) => ({
-      ...previous,
-      hoursPerWeek: preset.hoursPerWeek,
-      weeksPerYear: preset.weeksPerYear,
-    }));
-  }
-
-  function handleToggleCompare() {
-    const nextValue = !compareMode;
-    if (
-      nextValue &&
-      areScenariosEqual(scenarioB, DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioB)
-    ) {
-      setScenarioB(syncScenario({ ...scenarioA }));
-    }
-    setCompareMode(nextValue);
-  }
-
-  function copyScenarioAToB() {
-    setScenarioB(syncScenario({ ...scenarioA }));
-  }
-
-  function resetToDefaults() {
-    setCompareMode(DEFAULT_PAY_CALCULATOR_PREFERENCES.compareMode);
-    setScenarioA(
-      syncScenario({ ...DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioA }),
-    );
-    setScenarioB(
-      syncScenario({ ...DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioB }),
-    );
-  }
-
-  const winnerLabel = comparison
-    ? comparison.higherScenario === "equal"
-      ? "Both scenarios pay the same."
-      : comparison.higherScenario === "b"
-        ? `Scenario B pays ${formatCurrency(
-            comparison.annualDifference,
-          )} more annually.`
-        : `Scenario A pays ${formatCurrency(
-            Math.abs(comparison.annualDifference),
-          )} more annually.`
-    : null;
 
   return (
-    <div className={shared.sections}>
-      <div className={styles.header}>
-        <div>
-          <h2 className={shared.heading}>Gross pay</h2>
-          <p className={shared.caption}>
-            Weekly pay follows your schedule. Biweekly and monthly pay use
-            calendar periods.
-          </p>
-        </div>
-        <div className={shared.options}>
+    <div className={styles.calculator}>
+      <div className={styles.toolbar}>
+        <div
+          role="group"
+          aria-label="Calculator view"
+          className={shared.segments}
+        >
           <button
-            type="button"
-            onClick={handleToggleCompare}
-            className={`${styles.compare} ${
-              compareMode ? styles.selected : styles.idle
-            }`}
+            className={styles.segment}
+            aria-pressed={!compareMode}
+            onClick={() => selectView(false)}
           >
-            <ToggleGlyph enabled={compareMode} />
-            Compare another pay
+            Single
           </button>
+          <button
+            className={styles.segment}
+            aria-pressed={compareMode}
+            onClick={() => selectView(true)}
+          >
+            Compare
+          </button>
+        </div>
+        <div className={styles.actions}>
           {compareMode && (
-            <button
-              type="button"
-              onClick={copyScenarioAToB}
-              className={styles.reset}
-            >
+            <button onClick={copyA} className={styles.action}>
+              <CopySimpleIcon size={16} aria-hidden="true" />
               Copy A to B
             </button>
           )}
           <button
-            type="button"
-            onClick={resetToDefaults}
-            className={styles.reset}
+            onClick={() => setSettings(defaults)}
+            className={styles.action}
+            title="Reset defaults"
           >
-            Reset defaults
+            <ArrowCounterClockwiseIcon size={16} aria-hidden="true" />
+            Reset
           </button>
         </div>
       </div>
 
-      <div className={`${styles.layout} ${compareMode ? styles.dual : ""}`}>
+      {compareMode && (
+        <div className={styles.summary} aria-live="polite">
+          <div className={styles.summaryTitle}>
+            <span>B vs A</span>
+            <strong>
+              {!comparison
+                ? "—"
+                : comparison.higherScenario === "equal"
+                  ? "Equal annual pay"
+                  : (comparison.higherScenario === "a"
+                      ? scenarioA.name?.trim() || "Scenario A"
+                      : scenarioB.name?.trim() || "Scenario B") + " pays more"}
+            </strong>
+          </div>
+          <dl className={styles.differences}>
+            <Metric
+              label={
+                <>
+                  Annual<span className={styles.suffix}> difference</span>
+                </>
+              }
+              value={difference(comparison?.annualDifference)}
+            />
+            <Metric
+              label={
+                <>
+                  Monthly<span className={styles.suffix}> difference</span>
+                </>
+              }
+              value={difference(comparison?.monthlyDifference)}
+            />
+            <Metric
+              label="Change"
+              value={
+                comparison?.percentAnnualDifference == null
+                  ? "—"
+                  : PERCENT_FORMATTER.format(
+                      comparison.percentAnnualDifference / 100,
+                    )
+              }
+            />
+          </dl>
+        </div>
+      )}
+      <div className={compareMode ? styles.compare : styles.single}>
         <ScenarioPanel
-          accentClass="teal"
-          derived={derivedA}
-          onApplyPreset={(preset) => applyPreset("scenarioA", preset)}
-          onFieldChange={(key, value) =>
-            updateScenarioField("scenarioA", key, value)
-          }
-          onPayInputChange={(mode, value) =>
-            updatePayInput("scenarioA", mode, value)
-          }
-          presets={SCHEDULE_PRESETS}
+          id="A"
+          comparing={compareMode}
           scenario={scenarioA}
-          title="Scenario A"
+          derived={a}
+          higher={comparison?.higherScenario === "a"}
+          onChange={(value) => update("scenarioA", value)}
         />
-
         {compareMode && (
           <ScenarioPanel
-            accentClass="blue"
-            derived={derivedB}
-            onApplyPreset={(preset) => applyPreset("scenarioB", preset)}
-            onFieldChange={(key, value) =>
-              updateScenarioField("scenarioB", key, value)
-            }
-            onPayInputChange={(mode, value) =>
-              updatePayInput("scenarioB", mode, value)
-            }
-            presets={SCHEDULE_PRESETS}
+            id="B"
+            comparing
             scenario={scenarioB}
-            title="Scenario B"
+            derived={b}
+            higher={comparison?.higherScenario === "b"}
+            onChange={(value) => update("scenarioB", value)}
           />
         )}
       </div>
-
-      {compareMode && comparison && (
-        <div className={styles.results}>
-          <div className={styles.breakdown}>
-            <div>
-              <p className={styles.caption}>Comparison</p>
-              <h3 className={styles.title}>{winnerLabel}</h3>
-              <p className={styles.description}>
-                {comparison.percentAnnualDifference === null
-                  ? "Percent difference is unavailable when Scenario A has no annual pay."
-                  : `${
-                      comparison.higherScenario === "a"
-                        ? "Scenario A"
-                        : comparison.higherScenario === "b"
-                          ? "Scenario B"
-                          : "Neither scenario"
-                    } is ${formatPercent(
-                      Math.abs(comparison.percentAnnualDifference),
-                    )} relative to Scenario A.`}
-              </p>
-            </div>
-
-            <div className={styles.metrics}>
-              <ResultStat
-                label="Annual delta"
-                value={formatCurrency(comparison.annualDifference)}
-                accentClass="blue"
-              />
-              <ResultStat
-                label="Hourly delta"
-                value={formatCurrency(comparison.hourlyDifference)}
-                accentClass="blue"
-              />
-              <ResultStat
-                label="Percent delta"
-                value={
-                  comparison.percentAnnualDifference === null
-                    ? "N/A"
-                    : formatPercent(comparison.percentAnnualDifference)
-                }
-                accentClass="blue"
-              />
-            </div>
-          </div>
-
-          <div className={styles.totals}>
-            <DeltaStat
-              label="Weekly difference"
-              value={comparison.weeklyDifference}
-            />
-            <DeltaStat
-              label="Biweekly difference"
-              value={comparison.biweeklyDifference}
-            />
-            <DeltaStat
-              label="Monthly difference"
-              value={comparison.monthlyDifference}
-            />
-            <DeltaStat
-              label="Annual difference"
-              value={comparison.annualDifference}
-            />
-          </div>
-        </div>
-      )}
     </div>
   );
 }
 
-function ScenarioPanel({
-  accentClass,
-  derived,
-  onApplyPreset,
-  onFieldChange,
-  onPayInputChange,
-  presets,
-  scenario,
-  title,
+function difference(amount?: number) {
+  if (amount === undefined) return "—";
+  return (amount > 0 ? "+" : "") + formatCurrency(amount);
+}
+
+function Metric({ label, value }: { label: React.ReactNode; value: string }) {
+  return (
+    <div className={styles.metric}>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function Results({
+  mode,
+  pay,
 }: {
-  accentClass: "teal" | "blue";
-  derived: ScenarioDerivedState;
-  onApplyPreset: (preset: SchedulePreset) => void;
-  onFieldChange: (
-    key: keyof PayCalculatorScenarioPreferences,
-    value: string | boolean,
-  ) => void;
-  onPayInputChange: (mode: PayInputMode, value: string) => void;
-  presets: SchedulePreset[];
-  scenario: PayCalculatorScenarioPreferences;
-  title: string;
+  mode: PayInputMode;
+  pay: PayBreakdown | null;
 }) {
-  const accent =
-    accentClass === "blue"
-      ? {
-          badge: styles.blueBadge,
-          active: styles.blueActive,
-          button: styles.blueButton,
-        }
-      : {
-          badge: styles.tealBadge,
-          active: styles.tealActive,
-          button: styles.tealButton,
-        };
+  const annual = mode === "hourly";
+  return (
+    <dl
+      className={styles.results}
+      aria-label="Gross pay breakdown"
+      aria-live="polite"
+    >
+      <Metric
+        label={annual ? "Annual gross" : "Hourly rate"}
+        value={pay ? formatCurrency(annual ? pay.annual : pay.hourly) : "—"}
+      />
+      <Metric label="Weekly" value={pay ? formatCurrency(pay.weekly) : "—"} />
+      <Metric
+        label="Biweekly"
+        value={pay ? formatCurrency(pay.biweekly) : "—"}
+      />
+      <Metric label="Monthly" value={pay ? formatCurrency(pay.monthly) : "—"} />
+    </dl>
+  );
+}
+
+interface PanelProps {
+  id: "A" | "B";
+  comparing: boolean;
+  scenario: Scenario;
+  derived: ScenarioDerivedState;
+  higher: boolean;
+  onChange: (value: Scenario) => void;
+}
+
+function ScenarioPanel({
+  id,
+  comparing,
+  scenario,
+  derived,
+  higher,
+  onChange,
+}: PanelProps) {
+  const mode = displayMode(scenario);
+  const [editingAmount, setEditingAmount] = useState(false);
+  const fallback = "Scenario " + id;
+  const amountKey = mode === "annual" ? "annualPay" : "hourlyPay";
+  const amount = normalizeNumericInput(scenario[amountKey]);
+  const activePreset = SCHEDULE_PRESETS.find(
+    (preset) =>
+      normalizeNumericInput(scenario.hoursPerWeek) ===
+        Number(preset.hoursPerWeek) &&
+      normalizeNumericInput(scenario.weeksPerYear) ===
+        Number(preset.weeksPerYear),
+  );
+  function edit(fields: Partial<Scenario>) {
+    const next = {
+      ...scenario,
+      ...fields,
+      lastEdited: mode,
+      displayMode: undefined,
+    };
+    next.overtimeEnabled =
+      next.overtimeHoursPerWeek.trim() !== "" &&
+      normalizeNumericInput(next.overtimeHoursPerWeek) !== 0;
+    onChange(syncScenario(next));
+  }
+  function selectMode(next: PayInputMode) {
+    if (!derived.breakdown) {
+      onChange(
+        syncScenario({
+          ...scenario,
+          lastEdited: next,
+          displayMode: undefined,
+          [next === "annual" ? "annualPay" : "hourlyPay"]: scenario[amountKey],
+        }),
+      );
+    } else {
+      onChange({ ...scenario, displayMode: next });
+    }
+  }
 
   return (
-    <section className={styles.scenario}>
-      <div className={styles.scenarioHeader}>
-        <div className={`${styles.badge} ${accent.badge}`}>{title}</div>
-
-        <div className={shared.options}>
-          {presets.map((preset) => (
-            <button
-              key={preset.id}
-              type="button"
-              onClick={() => onApplyPreset(preset)}
-              className={`${styles.action} ${accent.button}`}
+    <section
+      aria-label={comparing ? fallback : "Pay calculator"}
+      className={styles.scenario}
+      data-higher={higher}
+    >
+      {comparing && (
+        <div className={styles.scenarioHeader}>
+          <span className={styles.letter}>{id}</span>
+          <label className={styles.rename}>
+            <input
+              aria-label={fallback + " name"}
+              placeholder={fallback}
+              value={scenario.name ?? ""}
+              maxLength={40}
+              onChange={(e) => onChange({ ...scenario, name: e.target.value })}
+              onBlur={(e) =>
+                onChange({ ...scenario, name: e.target.value.trim() })
+              }
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.nativeEvent.isComposing)
+                  e.currentTarget.blur();
+              }}
+            />
+            <PencilSimpleIcon size={15} aria-hidden="true" />
+          </label>
+          {higher && (
+            <span className={styles.winner}>
+              <TrendUpIcon size={16} aria-hidden="true" />
+              Higher pay
+            </span>
+          )}
+        </div>
+      )}
+      <div className={styles.editor}>
+        <div className={styles.top}>
+          <div className={styles.pay}>
+            <div className={styles.payHeader}>
+              <label htmlFor={"pay-" + id}>
+                Gross pay <span>USD</span>
+              </label>
+              <div
+                className={shared.segments}
+                role="group"
+                aria-label="Pay basis"
+              >
+                {(["hourly", "annual"] as const).map((key) => (
+                  <button
+                    key={key}
+                    aria-pressed={mode === key}
+                    className={styles.segment}
+                    onClick={() => selectMode(key)}
+                  >
+                    {key === "hourly" ? "Hourly" : "Annual"}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className={styles.amount}>
+              <span>$</span>
+              <input
+                id={"pay-" + id}
+                inputMode="decimal"
+                aria-label={INPUT_LABELS[mode]}
+                placeholder="0"
+                value={
+                  editingAmount || amount === null
+                    ? scenario[amountKey]
+                    : PAY_INPUT_FORMATTER.format(amount)
+                }
+                onBlur={() => setEditingAmount(false)}
+                onChange={(e) => {
+                  setEditingAmount(true);
+                  edit({ [amountKey]: e.target.value });
+                }}
+              />
+              <span>{mode === "annual" ? "/yr" : "/hr"}</span>
+            </div>
+          </div>
+          <div className={styles.schedule}>
+            <span>Schedule</span>
+            <div
+              className={styles.presets}
+              role="group"
+              aria-label="Schedule presets"
             >
-              {preset.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className={styles.fields}>
-        <MoneyInput
-          accentClass={accentClass}
-          active={scenario.lastEdited === "annual"}
-          label="Annual pay"
-          onChange={(value) => onPayInputChange("annual", value)}
-          sourceLabel={derived.sourceLabel}
-          value={scenario.annualPay}
-        />
-        <MoneyInput
-          accentClass={accentClass}
-          active={scenario.lastEdited === "hourly"}
-          label="Hourly pay"
-          onChange={(value) => onPayInputChange("hourly", value)}
-          sourceLabel={derived.sourceLabel}
-          value={scenario.hourlyPay}
-        />
-      </div>
-
-      <div className={styles.options}>
-        <TextField
-          accentClass={accentClass}
-          label="Hours per week"
-          onChange={(value) => onFieldChange("hoursPerWeek", value)}
-          placeholder="40"
-          value={scenario.hoursPerWeek}
-        />
-        <TextField
-          accentClass={accentClass}
-          label="Weeks per year"
-          onChange={(value) => onFieldChange("weeksPerYear", value)}
-          placeholder="52"
-          value={scenario.weeksPerYear}
-        />
-      </div>
-
-      <div
-        className={`${styles.settings} ${
-          scenario.overtimeEnabled ? accent.active : styles.neutral
-        }`}
-      >
-        <div className={styles.toolbar}>
-          <div>
-            <p className={shared.title}>Overtime</p>
-            <p className={shared.hint}>
-              Add overtime hours per week on top of the base schedule.
-            </p>
+              {SCHEDULE_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  aria-pressed={activePreset === preset}
+                  onClick={() =>
+                    activePreset !== preset &&
+                    edit({
+                      hoursPerWeek: preset.hoursPerWeek,
+                      weeksPerYear: preset.weeksPerYear,
+                    })
+                  }
+                >
+                  {preset.label}{" "}
+                  <span>
+                    {preset.hoursPerWeek}×{preset.weeksPerYear}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-
-          <button
-            type="button"
-            onClick={() =>
-              onFieldChange("overtimeEnabled", !scenario.overtimeEnabled)
+        </div>
+        <div className={styles.fields}>
+          <Field
+            label="Hours / week"
+            value={scenario.hoursPerWeek}
+            change={(hoursPerWeek) => edit({ hoursPerWeek })}
+          />
+          <Field
+            label="Paid weeks / year"
+            value={scenario.weeksPerYear}
+            change={(weeksPerYear) => edit({ weeksPerYear })}
+          />
+          <Field
+            label="Overtime hrs / week"
+            value={scenario.overtimeHoursPerWeek}
+            change={(overtimeHoursPerWeek) => edit({ overtimeHoursPerWeek })}
+          />
+          <Field
+            label="Multiplier"
+            suffix="×"
+            value={scenario.overtimeMultiplier}
+            disabled={
+              (normalizeNumericInput(scenario.overtimeHoursPerWeek) ?? 0) <= 0
             }
-            className={`${styles.toggle} ${
-              scenario.overtimeEnabled ? accent.badge : styles.inactive
-            }`}
-          >
-            <ToggleGlyph enabled={scenario.overtimeEnabled} />
-            {scenario.overtimeEnabled ? "Overtime enabled" : "Enable overtime"}
-          </button>
+            change={(overtimeMultiplier) => edit({ overtimeMultiplier })}
+          />
         </div>
-
-        {scenario.overtimeEnabled && (
-          <div className={styles.options}>
-            <TextField
-              accentClass={accentClass}
-              label="Overtime hours / week"
-              onChange={(value) => onFieldChange("overtimeHoursPerWeek", value)}
-              placeholder="0"
-              value={scenario.overtimeHoursPerWeek}
-            />
-            <TextField
-              accentClass={accentClass}
-              label="Overtime multiplier"
-              onChange={(value) => onFieldChange("overtimeMultiplier", value)}
-              placeholder="1.5"
-              value={scenario.overtimeMultiplier}
-            />
-          </div>
+        {derived.errors.length > 0 && (
+          <p role="alert" className={styles.error}>
+            {derived.errors.join(" ")}
+          </p>
         )}
       </div>
-
-      {derived.errors.length > 0 ? (
-        <div className={styles.summaryPanel}>{derived.errors[0]}</div>
-      ) : derived.breakdown ? (
-        <div className={styles.rows}>
-          <div className={shared.splitRow}>
-            <p className={styles.label}>Breakdown</p>
-            <p className={shared.caption}>
-              Weighted hours/year:{" "}
-              {formatEditableNumber(derived.breakdown.annualWeightedHours)}
-            </p>
-          </div>
-          <ResultGrid breakdown={derived.breakdown} accentClass={accentClass} />
-        </div>
-      ) : null}
+      <Results mode={mode} pay={derived.breakdown} />
     </section>
   );
 }
 
-function MoneyInput({
-  accentClass,
-  active,
+function Field({
   label,
-  onChange,
-  sourceLabel,
   value,
+  change,
+  disabled,
+  suffix,
 }: {
-  accentClass: "teal" | "blue";
-  active: boolean;
   label: string;
-  onChange: (value: string) => void;
-  sourceLabel: string;
   value: string;
+  change: (value: string) => void;
+  disabled?: boolean;
+  suffix?: string;
 }) {
   return (
-    <label
-      className={`${styles.field} ${
-        active
-          ? accentClass === "blue"
-            ? styles.blueActive
-            : styles.tealActive
-          : styles.neutral
-      }`}
-    >
-      <div className={shared.toolbar}>
-        <span className={styles.fieldName}>{label}</span>
-        {sourceLabel === label && (
-          <span
-            className={`${styles.tag} ${
-              accentClass === "blue" ? styles.blueTag : styles.tealTag
-            }`}
-          >
-            driving output
-          </span>
-        )}
-      </div>
-      <div className={styles.inputGroup}>
-        <span className={styles.currency}>$</span>
+    <label className={styles.field}>
+      <span>{label}</span>
+      <span className={styles.numeric}>
         <input
-          type="text"
           inputMode="decimal"
+          aria-label={label}
           value={value}
-          onChange={(event) => onChange(event.target.value)}
           placeholder="0"
-          className={styles.amount}
+          disabled={disabled}
+          onChange={(event) => change(event.target.value)}
         />
-      </div>
+        {suffix && <span aria-hidden="true">{suffix}</span>}
+      </span>
     </label>
-  );
-}
-
-function TextField({
-  accentClass,
-  label,
-  onChange,
-  placeholder,
-  value,
-}: {
-  accentClass: "teal" | "blue";
-  label: string;
-  onChange: (value: string) => void;
-  placeholder: string;
-  value: string;
-}) {
-  return (
-    <label className={shared.block}>
-      <span className={shared.fieldLabel}>{label}</span>
-      <input
-        type="text"
-        inputMode="decimal"
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        placeholder={placeholder}
-        className={`${styles.input} ${
-          accentClass === "blue" ? styles.blueInput : styles.tealInput
-        }`}
-      />
-    </label>
-  );
-}
-
-function ResultStat({
-  label,
-  value,
-  accentClass,
-}: {
-  label: string;
-  value: string;
-  accentClass: "teal" | "blue";
-}) {
-  return (
-    <div className={styles.metric}>
-      <p className={styles.fieldName}>{label}</p>
-      <p
-        className={`${styles.value} ${
-          accentClass === "blue" ? styles.blue : styles.teal
-        }`}
-      >
-        {value}
-      </p>
-    </div>
-  );
-}
-
-function DeltaStat({ label, value }: { label: string; value: number }) {
-  const isPositive = value > 0;
-  const isNegative = value < 0;
-
-  return (
-    <div className={styles.metric}>
-      <p className={styles.fieldName}>{label}</p>
-      <p
-        className={`${styles.value} ${
-          isPositive
-            ? shared.success
-            : isNegative
-              ? styles.negative
-              : shared.primary
-        }`}
-      >
-        {formatCurrency(value)}
-      </p>
-    </div>
-  );
-}
-
-function ToggleGlyph({ enabled }: { enabled: boolean }) {
-  return (
-    <span
-      className={`${styles.track} ${
-        enabled ? shared.selected : shared.inactive
-      }`}
-    >
-      <span
-        className={`${styles.thumb} ${
-          enabled ? styles.thumbOn : shared.thumbOff
-        }`}
-      />
-    </span>
   );
 }

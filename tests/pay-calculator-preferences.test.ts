@@ -45,6 +45,27 @@ describe("pay calculator preferences", () => {
     expect(loaded.scenarioB.lastEdited).toBe("hourly");
   });
 
+  it("restores the displayed rate without rounding the salary or enabling old overtime", () => {
+    const { scenarioA } = sanitizePayCalculatorPreferences({
+      scenarioA: {
+        ...DEFAULT_PAY_CALCULATOR_PREFERENCES.scenarioA,
+        name: " Current job ",
+        displayMode: "hourly",
+        overtimeEnabled: false,
+        overtimeHoursPerWeek: "5",
+      },
+    });
+    expect(scenarioA).toMatchObject({
+      name: "Current job",
+      displayMode: "hourly",
+      lastEdited: "annual",
+      annualPay: "60000",
+      hourlyPay: "28.85",
+      overtimeEnabled: false,
+      overtimeHoursPerWeek: "0",
+    });
+  });
+
   it("falls back to defaults for malformed storage data", () => {
     const storage = {
       getItem: vi.fn(() => "{not-json"),
