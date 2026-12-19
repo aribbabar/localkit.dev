@@ -593,11 +593,12 @@ test("formatter loads only the selected plugins and themes", async ({
     if (path.endsWith(".js") || path.endsWith(".wasm")) assets.add(path);
   });
   const tool = page.locator("astro-island").first();
-  const language = tool.locator("select").nth(0);
-  const theme = tool.locator("select").nth(1);
+  const language = tool.getByRole("combobox", { name: "Language" });
+  const theme = tool.getByRole("combobox", { name: "Theme" });
   const format = tool.getByRole("button", { name: "Format Code" });
   const output = tool.locator("pre.shiki").first();
-  await language.selectOption("json");
+  await language.fill("json");
+  await language.press("Enter");
   await tool.locator("textarea").fill('{"example":true}');
   await format.click();
   await expect(output).toContainText('"example": true');
@@ -612,11 +613,14 @@ test("formatter loads only the selected plugins and themes", async ({
     /\/(flow|typescript|angular|markdown|glimmer|yaml|graphql|html|postcss|nord)[.-]/,
   );
   assets.clear();
-  await theme.selectOption("nord");
+  await tool.getByRole("button", { name: "Image", exact: true }).click();
+  await theme.fill("nord");
+  await theme.press("Enter");
   await expect(output).toHaveClass(/nord/);
   expect([...assets].some((path) => path.includes("/nord."))).toBe(true);
   assets.clear();
-  await language.selectOption("typescript");
+  await language.fill("typescript");
+  await language.press("Enter");
   await tool.locator("textarea").fill("const count:number=1");
   await format.click();
   await expect(output).toContainText("const count: number = 1;");
@@ -1079,4 +1083,163 @@ test("svg-optimizer compares artwork and code and preserves unchanged downloads"
   await expect(button("Download sample1.svg")).toBeEnabled();
   await button("Clear").click();
   await expect(page.getByText("Browse files")).toBeVisible();
+});
+
+test("code-formatter opens files, resets stale output and exports a PNG", async ({
+  page,
+}) => {
+  await openTool(page, "code-formatter");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const lang = page.getByRole("combobox", { name: "Language" });
+  const editor = page.getByRole("textbox", { name: "Input", exact: true });
+  const output = page.getByRole("region", { name: "Formatted output" });
+  await lang.fill("json");
+  await lang.press("Enter");
+  await expect(editor).toHaveValue("");
+  const chooser = page.waitForEvent("filechooser");
+  await button("Open file").click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "example.ts",
+    mimeType: "text/plain",
+    buffer: Buffer.from("const name:string='sample'"),
+  });
+  await expect(lang).toHaveValue("TypeScript");
+  await editor.press("Control+Enter");
+  await expect(output.locator("pre.shiki")).toContainText(
+    'const name: string = "sample";',
+  );
+  const download = page.waitForEvent("download");
+  await button("Download").click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("formatted.ts");
+  expect(readFileSync(await file.path(), "utf8")).toContain(
+    'const name: string = "sample";',
+  );
+  await button("Image").click();
+  await page.setViewportSize({ width: 375, height: 812 });
+  const png = page.waitForEvent("download");
+  await button("Download PNG").click();
+  const data = readFileSync(await (await png).path());
+  expect(data.subarray(1, 4).toString()).toBe("PNG");
+  await editor.fill("const next=1");
+  await expect(output).toHaveCount(0);
+  await button("Format Code").click();
+  await expect(button("Copy")).toBeVisible();
+  await page.getByRole("combobox", { name: "Indentation" }).selectOption("4");
+  await expect(output).toHaveCount(0);
+  await button("Format Code").click();
+  await expect(output).toBeVisible();
+  await button("Formatting settings").click();
+  await page.getByRole("switch", { name: "Semicolons" }).click();
+  await button("Done").click();
+  await expect(output).toHaveCount(0);
+  await button("Clear").click();
+  await expect(editor).toHaveValue("");
+});
+
+test("code-formatter drops C++ files and supports clipboard input", async ({
+  page,
+  context,
+}) => {
+  await openTool(page, "code-formatter");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const editor = page.getByRole("textbox", { name: "Input", exact: true });
+  const transfer = await page.evaluateHandle(() => {
+    const dt = new DataTransfer();
+    dt.items.add(
+      new File(["int main(){return 0;}"], "main.cpp", { type: "text/plain" }),
+    );
+    return dt;
+  });
+  await editor.dispatchEvent("drop", { dataTransfer: transfer });
+  await expect(page.getByRole("combobox", { name: "Language" })).toHaveValue(
+    "C++",
+  );
+  await expect(
+    page.getByText("Powered by Clang-format WebAssembly"),
+  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Quotes" })).toHaveCount(0);
+  await button("Formatting settings").click();
+  await expect(
+    page.getByRole("combobox", { name: "Base Style" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button("Format Code").click();
+  await expect(page.locator("pre.shiki")).toContainText("return 0;");
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => navigator.clipboard.writeText("int value=42;"));
+  await button("Paste").click();
+  await expect(editor).toHaveValue("int value=42;");
+  await expect(button("Copy")).toHaveCount(0);
+});
+
+test("code-formatter searches grouped languages and themes without committing partial queries", async ({
+  page,
+}) => {
+  await openTool(page, "code-formatter");
+  const field = (name: string) =>
+    page.getByRole("combobox", { name, exact: true });
+  const language = field("Language");
+  const list = page.getByRole("listbox");
+  await language.click();
+  await expect(list.getByRole("group", { name: "Markup" })).toBeVisible();
+  await expect(
+    list.getByRole("option", { name: "JavaScript", exact: true }),
+  ).toHaveAttribute("aria-selected", "true");
+  for (const [alias, label] of [
+    ["JS", "JavaScript"],
+    ["ts", "TypeScript"],
+    ["cpp", "C++"],
+    ["cs", "C#"],
+    ["md", "Markdown"],
+  ]) {
+    await language.fill(alias);
+    await expect(list.getByRole("option").first()).toHaveText(label);
+  }
+  await language.fill("xyzzy");
+  await expect(list.getByRole("status")).toHaveText("No languages found");
+  await language.press("Escape");
+  await expect(language).toHaveValue("JavaScript");
+  await language.click();
+  await language.fill("ts");
+  await language.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(language).toHaveAttribute("aria-expanded", "true");
+  await language.press("Enter");
+  await expect(language).toHaveValue("TypeScript");
+  await page
+    .getByRole("textbox", { name: "Input", exact: true })
+    .fill("const count:number=1");
+  await page.getByRole("button", { name: "Format Code" }).click();
+  await page.getByRole("button", { name: "Image", exact: true }).click();
+  const theme = field("Theme");
+  await theme.fill("solar");
+  await expect(list.getByRole("option")).toHaveCount(2);
+  await theme.press("ArrowDown");
+  await theme.press("Enter");
+  await expect(theme).toHaveValue("Solarized Light");
+  await expect(page.locator("pre.shiki")).toHaveClass(/solarized-light/);
+  await theme.click();
+  await theme.fill("rose");
+  await expect(list.getByRole("option")).toHaveCount(2);
+  await theme.press("Tab");
+  await expect(list).toHaveCount(0);
+  await expect(theme).toHaveValue("Solarized Light");
+  await language.click();
+  await language.fill("json");
+  await language.press("Escape");
+  await expect(
+    page.getByRole("region", { name: "Formatted output" }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(language).toHaveValue("TypeScript");
+  await language.click();
+  await expect(
+    list.getByRole("option", { name: "HTML", exact: true }),
+  ).toBeVisible();
+  await list.getByRole("option", { name: "HTML", exact: true }).click();
+  await expect(language).toHaveValue("HTML");
 });

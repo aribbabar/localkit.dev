@@ -3,6 +3,7 @@ import path from "path";
 import { describe, it, expect } from "vitest";
 import {
   formatCode,
+  languageForFile,
   highlightCode,
   THEMES,
   LANGUAGES,
@@ -140,5 +141,22 @@ describe("formatter language coverage", () => {
       );
       for (const snippet of expected) expect(result).toContain(snippet);
     },
+  );
+});
+describe("languageForFile", () => {
+  it.each([
+    ["App.TSX", "tsx"],
+    ["lib.mjs", "javascript"],
+    ["file.json", "json"],
+    ["app.component.html", "angular"],
+    ["index.html", "html"],
+    [".github.yml", "yaml"],
+    ["source.hpp", "cpp"],
+    ["data.proto", "protobuf"],
+    ["main.cs", "csharp"],
+    ["readme.txt", undefined],
+    ["js", undefined],
+  ])("detects %s", (file, expected) =>
+    expect(languageForFile(file)).toBe(expected),
   );
 });

@@ -4,15 +4,17 @@ description: "Format code with Prettier or Clang-format and export a highlighted
 tool: "code-formatter"
 accent: "teal"
 icon: "Code"
-lastUpdated: 2026-03-10
+lastUpdated: 2026-12-19
 order: 9
 ---
 
 ## Getting started
 
-Choose the language and paste your code. You can copy the formatted result or save a highlighted snippet as a PNG.
+Open or drop a source file, or choose a language and paste your code. Select **Format Code** or press Ctrl + Enter (Command + Enter on Mac). Changing the input or formatting settings clears the previous result.
 
-Adjust the tab size, line width and quote style where the selected formatter supports them. Choose a Shiki theme to change how the code looks in the preview and exported image.
+Choose **Code** to copy or download the formatted text. Choose **Image** to adjust the theme, background, padding and line numbers before downloading a PNG.
+
+Adjust the tab size, line width and quote style where the selected formatter supports them. Use **Formatting settings** for other options, including Prettier’s semicolons or Clang-format’s base style.
 
 ## How it works
 
@@ -57,7 +59,7 @@ Yes. You can change the tab size, print width and quote style. The available set
 
 ### Does it auto-detect the language?
 
-Choose the language from the dropdown before formatting. Automatic detection is planned for a future update.
+Opening a file selects a language by extension. JavaScript and JSON default to Prettier. For pasted text or unrecognized extensions, search **Language** by name or abbreviation, such as `js`, `ts`, `cpp`, `cs` or `md`. In **Image**, search **Theme** by name or type `dark` or `light`. Use the arrow keys and Enter to choose a result, or Escape to keep your selection.
 
 ### How does the image export work?
 

@@ -22,6 +22,36 @@ export interface LanguageDef {
   placeholder: string;
 }
 
+const extensionAliases: Record<string, string> = {
+  mjs: "js",
+  cjs: "js",
+  mts: "ts",
+  cts: "ts",
+  htm: "html",
+  handlebars: "hbs",
+  gql: "graphql",
+  yml: "yaml",
+  markdown: "md",
+  cc: "cpp",
+  cxx: "cpp",
+  hpp: "cpp",
+  hxx: "cpp",
+  hh: "cpp",
+  h: "c",
+  mm: "m",
+};
+
+export function languageForFile(name: string) {
+  const lower = name.toLowerCase();
+  if (!lower.includes(".")) return;
+  if (lower.endsWith(".component.html")) return "angular";
+  const ext = lower.split(".").pop()!;
+  // JavaScript and JSON have multiple engines. Prefer the first (Prettier).
+  return LANGUAGES.find((lang) =>
+    lang.filename?.endsWith("." + (extensionAliases[ext] ?? ext)),
+  )?.id;
+}
+
 export const LANGUAGES: LanguageDef[] = [
   // ── Prettier: JavaScript / TypeScript ─────────────────────────────
   {

@@ -1,4 +1,7 @@
 .container {
+  min-width: 0;
+}
+.control {
   position: relative;
 }
 .input {
@@ -7,7 +10,9 @@
   border: 1px solid var(--color-border-card);
   background-color: var(--color-bg-secondary);
   padding-inline: var(--space-3);
-  padding-block: var(--space-2-5);
+  height: 2.5rem;
+  padding-block: var(--space-2);
+  text-overflow: ellipsis;
   padding-right: var(--space-10);
   font-size: var(--text-sm);
   line-height: var(--text-sm-line-height);
@@ -16,7 +21,7 @@
   outline-style: none;
 }
 .input::placeholder {
-  color: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
+  color: var(--color-text-muted);
 }
 .input:focus {
   border-color: color-mix(in oklab, var(--color-accent-teal) 40%, transparent);
@@ -30,7 +35,7 @@
   display: flex;
   height: var(--space-7);
   width: var(--space-7);
-  translate: 0 calc(calc(1 / 2 * 100%) * -1);
+  translate: 0 -50%;
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-md);
@@ -53,31 +58,51 @@
 .menu {
   position: absolute;
   z-index: 30;
-  margin-top: var(--space-2);
-  max-height: var(--space-72);
+  top: calc(100% + var(--space-1));
+  max-height: min(var(--space-72), var(--available, 18rem));
+  overscroll-behavior: contain;
   width: 100%;
+  min-width: min(14rem, calc(100vw - 3rem));
   overflow-y: auto;
   border-radius: var(--radius-xl);
   border: 1px solid var(--color-border-card);
   background-color: var(--color-bg-card);
   padding: var(--space-1-5);
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 14%);
 }
-.active {
-  background-color: var(--color-bg-card-hover);
+.menu[data-above="true"] {
+  bottom: calc(100% + var(--space-1));
+  top: auto;
+}
+.group {
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+}
+.menu [role="group"] + [role="group"] {
+  border-top: 1px solid var(--color-border-card);
+  margin-top: var(--space-1);
+}
+.option[data-active="true"],
+.option:hover {
+  background: var(--color-bg-card-hover);
   color: var(--color-text-primary);
 }
-.inactive {
-  color: var(--color-text-secondary);
+.option[aria-selected="true"] {
+  color: var(--accent, var(--color-accent-teal));
+  background: var(--tint, var(--color-bg-secondary));
 }
-@media (hover: hover) {
-  .inactive:hover {
-    background-color: var(--color-bg-card-hover);
-    color: var(--color-text-primary);
-  }
+.option svg {
+  flex: none;
 }
 .option {
-  display: block;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
   width: 100%;
   border-radius: var(--radius-lg);
   padding-inline: var(--space-3);
