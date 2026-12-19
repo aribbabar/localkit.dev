@@ -1,3 +1,9 @@
+import {
+  imageLayout,
+  type ImagePage,
+  type PageSettings,
+} from "./pdf-image-layout";
+
 import type * as MuPDFModule from "mupdf";
 
 export interface ConvertedFile {
@@ -709,3 +715,106 @@ export async function pdfToDocx(
 }
 
 export { parsePageRange, splitEveryNPages } from "./page-ranges";
+// Preserve the compressed JPEG stream when no orientation correction is needed.
+async function pageBytes({ file, rotation }: ImagePage) {
+  if (!rotation && /\.jpe?g$/i.test(file.name)) {
+    const data = await file.arrayBuffer();
+    const { orientation } = await import("exifr");
+    if (
+      new DataView(data).getUint16(0) === 0xffd8 &&
+      ((await orientation(data).catch(() => 2)) ?? 1) === 1
+    )
+      return new Uint8Array(data);
+  }
+  const bitmap = await createImageBitmap(file);
+  try {
+    const swap = rotation % 180 !== 0;
+    const canvas = new OffscreenCanvas(
+      swap ? bitmap.height : bitmap.width,
+      swap ? bitmap.width : bitmap.height,
+    );
+    const ctx = canvas.getContext("2d", { alpha: false });
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((rotation * Math.PI) / 180);
+    ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+    const png = await canvas.convertToBlob();
+    return new Uint8Array(await png.arrayBuffer());
+  } finally {
+    bitmap.close();
+  }
+}
+
+export async function imagesToPdf(
+  pages: ImagePage[],
+  settings: PageSettings,
+  name: string,
+  onProgress?: (done: number, total: number) => void,
+): Promise<ConvertedFile> {
+  if (!pages.length) throw new Error("Choose at least one image.");
+  const m = await getMuPDF();
+  const doc = new m.PDFDocument();
+  try {
+    for (const [index, source] of pages.entries()) {
+      try {
+        const image = new m.Image(await pageBytes(source));
+        try {
+          const {
+            width,
+            height,
+            margin,
+            innerWidth,
+            innerHeight,
+            drawWidth,
+            drawHeight,
+            x,
+            y,
+          } = imageLayout(image.getWidth(), image.getHeight(), settings);
+          const ref = doc.addImage(image);
+          try {
+            // Clip Fill to the inner box so the crop never paints over margins.
+            const page = doc.addPage(
+              [0, 0, width, height],
+              0,
+              { XObject: { Photo: ref } },
+              `q ${margin} ${margin} ${innerWidth} ${innerHeight} re W n ${drawWidth.toFixed(6)} 0 0 ${drawHeight.toFixed(6)} ${x.toFixed(6)} ${y.toFixed(6)} cm /Photo Do Q`,
+            );
+            try {
+              doc.insertPage(-1, page);
+            } finally {
+              page.destroy();
+            }
+          } finally {
+            ref.destroy();
+          }
+        } finally {
+          image.destroy();
+        }
+      } catch {
+        throw new Error(
+          `Could not convert ${source.file.name}. Try a smaller image or another format.`,
+        );
+      }
+      onProgress?.(index + 1, pages.length);
+    }
+    const output = doc.saveToBuffer("compress");
+    try {
+      const buffer = output.asUint8Array().slice().buffer;
+      return {
+        name:
+          (name
+            .trim()
+            .replace(/\.pdf$/i, "")
+            .trim() || "images") + ".pdf",
+        buffer,
+        blob: new Blob([buffer], { type: "application/pdf" }),
+      };
+    } finally {
+      output.destroy();
+    }
+  } finally {
+    doc.destroy();
+  }
+}

@@ -8,6 +8,7 @@ import {
   pdfToDocx,
   extractPages,
   mergePdfs,
+  imagesToPdf,
   splitPdf,
   compressPdf,
 } from "../lib/mupdf";
@@ -20,6 +21,7 @@ serve({
   pdfToDocx,
   extractPages,
   mergePdfs,
+  imagesToPdf,
   splitPdf,
   compressPdf,
 });

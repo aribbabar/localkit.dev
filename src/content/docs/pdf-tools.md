@@ -10,21 +10,30 @@ order: 5
 
 ## Getting started
 
-Choose the operation you need. All seven run in your browser.
+Choose the operation you need. All eight run in your browser.
 
-| Tool      | Result                                         |
-| --------- | ---------------------------------------------- |
-| Merge     | One PDF with the files in the order you choose |
-| Split     | One PDF per page, per group or for a selection |
-| Extract   | A PDF containing selected pages                |
-| To Images | PNG or JPEG files                              |
-| To Text   | Plain text or HTML                             |
-| To Word   | An editable Word document (`.docx`)            |
-| Compress  | A PDF optimized for file size                  |
+| Tool          | Result                                         |
+| ------------- | ---------------------------------------------- |
+| Merge         | One PDF with the files in the order you choose |
+| Split         | One PDF per page, per group or for a selection |
+| Extract       | A PDF containing selected pages                |
+| To Images     | PNG or JPEG files                              |
+| Images to PDF | One PDF with one image per page                |
+| To Text       | Plain text or HTML                             |
+| To Word       | An editable Word document (`.docx`)            |
+| Compress      | A PDF optimized for file size                  |
 
 Switch tools to keep working with the same PDF. If you added several files in Merge, use the filename menu to choose the active PDF.
 
 In Merge, drag files or use the arrows to reorder them. In Split and Extract, select page previews or type a range such as `1-3, 5`.
+
+## Create a PDF from images
+
+Open [Images to PDF](/tools/images-to-pdf/) or choose it in PDF Tools. Add JPG, PNG, WebP or BMP files. Drag the previews or use the arrows to change the order. Each rotation turns a page 90° clockwise.
+
+**Original** sizes each page at 96 pixels per inch and adds the selected margins. Choose **A4** or **US Letter** for printing. Automatic orientation follows each rotated image. Small, medium and large margins are ¼, ½ and 1 inch.
+
+**Fit** shows the whole image. **Fill** crops from the center to cover the printable area. Transparent areas appear white. Check the previews, enter a filename, select **Create PDF**, then download the result.
 
 ## How it works
 
@@ -52,7 +61,7 @@ src/lib/mupdf.ts                        → MuPDF WASM singleton
 
 ### Switching tools
 
-Choose a tool in the sidebar to switch operations. `PdfToolsApp.tsx` renders the selected component. All seven tools share the MuPDF instance from `mupdf.ts`.
+Choose a tool in the sidebar to switch operations. `PdfToolsApp.tsx` renders the selected component. All eight tools share the MuPDF instance from `mupdf.ts`.
 
 ## Privacy
 

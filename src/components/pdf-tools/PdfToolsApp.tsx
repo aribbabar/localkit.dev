@@ -11,6 +11,7 @@ import { cancel, getPageCount } from "../../workers/pdf";
 import { useEffect, useState } from "react";
 import { PdfDropZone, formatSize } from "./shared";
 import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr/FilePdf";
+import ImagesToPdf from "./tools/ImagesToPdf";
 import MergePdf from "./tools/MergePdf";
 import SplitPdf from "./tools/SplitPdf";
 import PdfToImages from "./tools/PdfToImages";
@@ -43,6 +44,12 @@ const TOOLS = [
     label: "To Images",
     description: "Convert pages to PNG or JPEG",
     icon: <ImageIcon aria-hidden="true" className={shared.icon} />,
+  },
+  {
+    id: "from-images",
+    label: "Images to PDF",
+    description: "Create a PDF from images",
+    icon: <FilePdfIcon aria-hidden="true" className={shared.icon} />,
   },
   {
     id: "to-text",
@@ -106,7 +113,9 @@ export default function PdfToolsApp() {
           </button>
         ))}
       </nav>
-      {activeTool === "merge" ? (
+      {activeTool === "from-images" ? (
+        <ImagesToPdf />
+      ) : activeTool === "merge" ? (
         <MergePdf files={files} onChange={updateFiles} />
       ) : !files.length ? (
         <PdfDropZone multiple={false} onFiles={updateFiles} />

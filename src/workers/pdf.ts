@@ -15,3 +15,4 @@ export const mergePdfs = engine.method("mergePdfs");
 export const splitPdf = engine.method("splitPdf");
 export const compressPdf = engine.method("compressPdf");
 export { parsePageRange, splitEveryNPages } from "../lib/page-ranges";
+export const imagesToPdf = engine.method("imagesToPdf");

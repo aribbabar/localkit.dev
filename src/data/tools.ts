@@ -66,6 +66,15 @@ const catalog: Tool[] = [
     slug: "pdf-tools",
   },
   {
+    title: "Images to PDF",
+    description:
+      "Convert an image to PDF or combine several JPG, PNG, WebP or BMP files into one document.",
+    icon: "FilePdf",
+    accentColor: "red",
+    category: "document",
+    slug: "images-to-pdf",
+  },
+  {
     title: "Info Redactor",
     description:
       "Securely redact sensitive data from documents or images before sharing.",
