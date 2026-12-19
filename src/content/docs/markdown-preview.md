@@ -10,9 +10,9 @@ order: 6
 
 ## Getting started
 
-Type or paste Markdown in the editor. The preview beside it updates as you type.
+Type, paste, or drop a single `.md`, `.markdown`, or `.txt` file into the editor. You can also choose **Open file** or **Load example**.
 
-Try a table, a task list or a fenced code block to check how GitHub Flavored Markdown (GFM) renders. External images stay blocked until you choose to load them. You can copy the rendered HTML or download an HTML file.
+Use **Split** to see your edits alongside the preview. On small screens, switch between **Editor** and **Preview**. The icons in each pane copy or download Markdown and HTML respectively. Downloads use the imported file's base name.
 
 ## How it works
 
@@ -32,7 +32,7 @@ src/lib/markdown.ts                     → sample, text statistics and HTML exp
 
 Markdown is processed in your browser. External images appear as placeholders. If you enable HTTPS images, the browser contacts those image hosts, which can see your IP address and the requested URLs. Editing the document resets that permission. Copied and downloaded HTML retain placeholders. Embedded PNG, JPEG, GIF, WebP and AVIF data images can display locally.
 
-Copy MD and the .md download preserve your original text, including any raw HTML.
+Copy Markdown and the .md download preserve your original text, including any raw HTML.
 
 ## Technical details
 

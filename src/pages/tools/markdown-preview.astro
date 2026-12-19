@@ -1,16 +1,12 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { BookOpenIcon } from "@phosphor-icons/react/dist/ssr/BookOpen";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
 import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import MarkdownPreviewApp from "../../components/markdown-preview/MarkdownPreviewApp";
-
-import { SAMPLE_MARKDOWN } from "../../lib/markdown";
-import { renderMarkdown } from "../../lib/render-markdown";
 
 const pageTitle = "Markdown Preview – Live Editor & HTML Export | LocalKit";
 const pageDescription =
@@ -26,6 +22,7 @@ const jsonLd = {
   operatingSystem: "Any (browser-based)",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   featureList: [
+    "Open Markdown and plain text files",
     "Real-time Markdown rendering",
     "GitHub Flavored Markdown (GFM) support",
     "Tables, task lists, and strikethrough",
@@ -55,17 +52,10 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={shared.cyanGlow}></div>
-      <div class={styles.markupHalo}></div>
-    </div>
-
+  <main class={styles.compactPage}>
     <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.pageHeader}>
-        <a href="/" class={shared.backLink}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
@@ -77,18 +67,7 @@ const jsonLd = {
         </div>
       </div>
 
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Local GFM preview · Remote images are blocked by default
-        </span>
-      </div>
-
-      <MarkdownPreviewApp
-        initialHtml={renderMarkdown(SAMPLE_MARKDOWN).html}
-        client:load
-      />
+      <MarkdownPreviewApp client:load />
     </div>
   </main>
 

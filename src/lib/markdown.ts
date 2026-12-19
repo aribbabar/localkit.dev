@@ -1,39 +1,21 @@
-export const SAMPLE_MARKDOWN = `## Hello, Markdown!
+export const SAMPLE_MARKDOWN = `# Weekend in Kyoto
 
-This is a **live preview** of your Markdown. Start typing on the left to see it rendered here.
+A two-day trip by **train** with time to explore on foot.
 
-### Features
+## Itinerary
 
-- **Bold**, *italic*, ~~strikethrough~~, and \`inline code\`
-- [Links](https://example.com) and images
-- Tables, blockquotes, and task lists
+| Day | Morning | Afternoon |
+| --- | --- | --- |
+| Sat | Bamboo grove | River walk |
+| Sun | Nishiki Market | Gion |
 
-### Code Block
+## Before we leave
 
-\`\`\`javascript
-function greet(name) {
-  return \`Hello, \${name}!\`;
-}
-\`\`\`
+- [x] Book the hotel
+- [x] Reserve train seats
+- [ ] Download offline maps
 
-### Table
-
-| Feature | Supported |
-|---------|-----------|
-| GFM     | Yes       |
-| Tables  | Yes       |
-| Tasks   | Yes       |
-
-### Task List
-
-- [x] Write Markdown
-- [x] Preview in real-time
-- [ ] Export to HTML
-
-> "Markdown is intended to be as easy-to-read and easy-to-write as is feasible."
->
-> *John Gruber*
-`;
+> Meet at the station at **8 AM**.`;
 
 /** Word count from raw Markdown text. */
 export function wordCount(source: string): number {
@@ -42,7 +24,7 @@ export function wordCount(source: string): number {
   return trimmed.split(/\s+/).length;
 }
 
-/** Character count (excluding leading/trailing whitespace). */
+/** Character count. */
 export function charCount(source: string): number {
   return source.length;
 }
@@ -72,6 +54,7 @@ export function wrapHtmlDocument(html: string): string {
   th { background: #f5f5f5; }
   img { max-width: 100%; height: auto; }
   hr { border: none; border-top: 1px solid #ddd; margin: 1.5rem 0; }
+  li:has(> input[type="checkbox"]:first-child) { list-style: none; }
   input[type="checkbox"] { margin-right: 0.35rem; }
 </style>
 </head>
