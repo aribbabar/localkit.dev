@@ -103,17 +103,17 @@
     transparent
   );
 }
-.pdfHeader {
+.toolHeading {
   margin-bottom: var(--space-4);
 }
-.pdfTitle {
+.titleRow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-4);
 }
-.pdfTitle > div {
+.titleRow > div {
   margin-bottom: 0;
 }
 .note {

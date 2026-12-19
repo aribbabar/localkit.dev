@@ -1,5 +1,7 @@
 import { serve } from "./serve";
 import {
+  inspectPdf,
+  previewPage,
   extractTextFromFile,
   detectEntities,
   applyRedactions,
@@ -7,6 +9,8 @@ import {
   createRedactedTextFile,
 } from "../lib/redactor";
 serve({
+  inspectPdf,
+  previewPage,
   extractTextFromFile,
   detectEntities,
   applyRedactions,

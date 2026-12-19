@@ -58,33 +58,34 @@ const jsonLd = {
 
     <div class={shared.container}>
       <!-- Header -->
-      <div class={shared.pageHeader}>
+      <div class={styles.toolHeading}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
-        <div class={shared.row}>
-          <div class={styles.indigoBadge}>
-            <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={styles.indigoBadge}>
+              <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>Info Redactor</h1>
           </div>
-          <h1 class={shared.pageTitle}>Info Redactor</h1>
+          <!-- Privacy badge -->
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your files never leave your device
+            </span>
+          </div>
         </div>
       </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your files never leave your device
-        </span>
-      </div>
-
       <!-- Info notice -->
       <div class={styles.note}>
         <p class={styles.noteText}>
-          <span class={styles.emphasis}>Compromise.js</span> uses rules (~250
-          KB). <span class={styles.emphasis}>Transformers.js</span> downloads a
-          BERT model (~109 MB) on first use. Check images and scans manually.
+          Powered by Compromise.js, Transformers.js &amp; MuPDF WebAssembly.
         </p>
       </div>
 

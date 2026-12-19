@@ -11,3 +11,5 @@ export const detectEntities = engine.method("detectEntities");
 export const applyRedactions = engine.method("applyRedactions");
 export const redactPdf = engine.method("redactPdf");
 export const createRedactedTextFile = engine.method("createRedactedTextFile");
+export const inspectPdf = engine.method("inspectPdf");
+export const previewPage = engine.method("previewPage");

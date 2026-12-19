@@ -214,12 +214,7 @@ for (const [slug, file, button, done] of [
     "Convert with Potrace",
     "Conversion Complete",
   ],
-  [
-    "info-redactor",
-    "redactor/sample.txt",
-    "Scan for Sensitive Information",
-    "Detected Entities",
-  ],
+  ["info-redactor", "redactor/sample.txt", "Scan document", "Review matches"],
 ])
   test("process a local file " + slug, async ({ page }) => {
     await openTool(page, slug);
@@ -324,13 +319,11 @@ test("ML model in a browser worker", async ({ page, context }) => {
         mimeType: "text/plain",
         buffer: Buffer.from("My name is John Doe and I live in New York."),
       });
-    await page.getByText("Transformers.js", { exact: true }).click();
-    await page
-      .getByText("Scan for Sensitive Information", { exact: true })
-      .click();
+    await page.getByRole("checkbox", { name: "Enhanced AI detection" }).check();
+    await page.getByText("Scan document", { exact: true }).click();
     await expect(
       page
-        .getByText("Detected Entities", { exact: true })
+        .getByText("Review matches", { exact: true })
         .or(page.getByRole("alert")),
     ).toBeVisible({ timeout: 40000 });
     await expect(page.getByRole("alert")).toHaveCount(0, { timeout: 1000 });
@@ -584,4 +577,113 @@ test("formatter loads only the selected plugins and themes", async ({
   await format.click();
   await expect(output).toContainText("const next: number = 2;");
   expect(assets.size).toBe(0);
+});
+test("info-redactor keeps individual choices in the downloaded copy", async ({
+  page,
+}) => {
+  await openTool(page, "info-redactor");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const email = "maya@example.org";
+  await page.getByLabel("Choose document").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from(email + " and " + email + ". ORBIT-27 / ORBIT-27"),
+  });
+  await button("Scan document").click();
+  await button(email).last().click();
+  await page.getByLabel("Find text").fill("ORBIT-27");
+  await button("Redact all (2)").click();
+  await button("Redacted").click();
+  const expected = "[EMAIL] and " + email + ". [REDACTED] / [REDACTED]";
+  await expect(page.locator("pre")).toHaveText(expected);
+  const download = page.waitForEvent("download");
+  await button("Download redacted copy").click();
+  expect(readFileSync(await (await download).path(), "utf8")).toBe(expected);
+});
+
+test("info-redactor exports a zoomed manual mask on a page without text", async ({
+  page,
+}) => {
+  const m = await import("mupdf");
+  const doc = new m.PDFDocument();
+  doc.insertPage(
+    -1,
+    doc.addPage([0, 0, 400, 200], 0, {}, "1 1 1 rg 0 0 400 200 re f"),
+  );
+  const buffer = Buffer.from(doc.saveToBuffer("compress").asUint8Array());
+  doc.destroy();
+  await openTool(page, "info-redactor");
+  await page.getByLabel("Choose document").setInputFiles({
+    name: "archive.pdf",
+    mimeType: "application/pdf",
+    buffer,
+  });
+  await expect(page.getByText(/No readable text on page 1/)).toBeVisible();
+  await page.getByRole("button", { name: "Review manually" }).click();
+  const image = page.getByAltText("PDF page 1");
+  await expect(image).toBeVisible();
+  await page.getByLabel("Zoom").selectOption("1.5");
+  await page.getByRole("button", { name: "Draw mask" }).click();
+  await image.scrollIntoViewIfNeeded();
+  const box = (await image.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.4);
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Done drawing" }).click();
+  await expect(
+    page.getByRole("button", { name: "Remove mask 1" }),
+  ).toBeVisible();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download redacted copy" }).click();
+  const out = new m.PDFDocument(readFileSync(await (await download).path()));
+  const pix = out
+    .loadPage(0)
+    .toPixmap(m.Matrix.identity, m.ColorSpace.DeviceRGB);
+  expect(pix.getPixels()[60 * pix.getStride() + 120 * 3]).toBe(0);
+  expect(pix.getPixels()[60 * pix.getStride() + 190 * 3]).toBe(255);
+  pix.destroy();
+  out.destroy();
+});
+test("info-redactor shows inline controls and applies black bars to Markdown", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openTool(page, "info-redactor");
+  await page
+    .getByLabel("Choose document")
+    .setInputFiles({
+      name: "test.md",
+      mimeType: "text/markdown",
+      buffer: Buffer.from(
+        "jo.o'neil@example.org and josé@example.org\n[Team](example.org/team)\n4242 4242 4242 4242 02/30",
+      ),
+    });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(button("Labels")).toHaveAttribute("aria-pressed", "true");
+  const ai = page.getByRole("checkbox", { name: "Enhanced AI detection" });
+  await expect(ai).toBeVisible();
+  await button("Names").click();
+  await expect(ai).toBeDisabled();
+  await button("URLs").click();
+  await button("Black bars").click();
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(375);
+  await button("Scan document").click();
+  await button("Redacted").click();
+  const expected = "██████ and ██████\n[Team](██████)\n██████ 02/30";
+  await expect(page.locator("pre")).toHaveText(expected);
+  const download = page.waitForEvent("download");
+  await button("Download redacted copy").click();
+  expect(readFileSync(await (await download).path(), "utf8")).toBe(expected);
+  await button("Change file").click();
+  await page
+    .getByLabel("Choose document")
+    .setInputFiles("tests/redactor/sample.pdf");
+  await expect(ai).toBeVisible();
+  await expect(button("Labels")).toHaveCount(0);
+  await expect(button("Black bars")).toHaveCount(0);
 });
