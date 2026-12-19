@@ -1,3 +1,10 @@
+import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowClockwise";
+import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlassMinus";
+import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import {
@@ -622,19 +629,10 @@ export default function ImageCollageMakerTool() {
           />
 
           <div className={shared.uploadBadge}>
-            <svg
+            <UploadSimpleIcon
+              aria-hidden="true"
               className={shared.uploadIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            />
           </div>
 
           <p className={shared.heading}>
@@ -681,19 +679,7 @@ export default function ImageCollageMakerTool() {
                       className={styles.remove}
                       aria-label={`Remove ${photo.name}`}
                     >
-                      <svg
-                        className={shared.actionIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <XIcon aria-hidden="true" className={shared.actionIcon} />
                     </button>
                   </div>
                   <p className={styles.fileName} title={photo.name}>
@@ -723,10 +709,9 @@ export default function ImageCollageMakerTool() {
                   disabled={viewerZoom <= MIN_IMAGE_COLLAGE_VIEWER_ZOOM}
                   onClick={() => adjustViewerZoom(-ZOOM_STEP)}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 12h14"
+                  <MagnifyingGlassMinusIcon
+                    aria-hidden="true"
+                    className={shared.icon}
                   />
                 </IconButton>
                 <button
@@ -742,24 +727,21 @@ export default function ImageCollageMakerTool() {
                   disabled={viewerZoom >= MAX_IMAGE_COLLAGE_VIEWER_ZOOM}
                   onClick={() => adjustViewerZoom(ZOOM_STEP)}
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 5v14M5 12h14"
+                  <MagnifyingGlassPlusIcon
+                    aria-hidden="true"
+                    className={shared.icon}
                   />
                 </IconButton>
                 <IconButton label="Undo" disabled={!canUndo} onClick={undo}>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"
+                  <ArrowCounterClockwiseIcon
+                    aria-hidden="true"
+                    className={shared.icon}
                   />
                 </IconButton>
                 <IconButton label="Redo" disabled={!canRedo} onClick={redo}>
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"
+                  <ArrowClockwiseIcon
+                    aria-hidden="true"
+                    className={shared.icon}
                   />
                 </IconButton>
                 <button
@@ -936,19 +918,10 @@ export default function ImageCollageMakerTool() {
                 disabled={!layout || isExporting}
                 className={styles.exportButton}
               >
-                <svg
+                <DownloadSimpleIcon
+                  aria-hidden="true"
                   className={shared.icon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                  />
-                </svg>
+                />
                 {isExporting ? "Exporting..." : "Download Collage"}
               </button>
             </div>

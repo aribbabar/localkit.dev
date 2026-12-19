@@ -1,4 +1,6 @@
 ---
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import shared from "../../components/ui/Shared.module.css";
 import styles from "./DocPage.module.css";
 import { getEntry, render } from "astro:content";
@@ -7,8 +9,7 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import DocSidebar from "../../components/docs/DocSidebar.astro";
 import TableOfContents from "../../components/docs/TableOfContents.astro";
-import DocIcon from "../../components/docs/DocIcon.astro";
-import { ChevronRight, ClipboardCopy } from "@lucide/astro";
+import ToolIcon from "../../components/ui/ToolIcon.astro";
 
 const entry = await getEntry("docs", "index");
 if (!entry) throw new Error("Missing docs/index.md");
@@ -52,7 +53,7 @@ const jsonLd = {
           <a href="/" class={styles.link}>
             Home
           </a>
-          <ChevronRight class={shared.smallIcon} />
+          <CaretRightIcon aria-hidden="true" className={shared.smallIcon} />
           <span class={styles.current}>Docs</span>
         </nav>
       </div>
@@ -65,7 +66,7 @@ const jsonLd = {
         <div class={shared.fileDetails}>
           <header class={styles.header}>
             <div class={styles.indexHeading}>
-              <DocIcon name={entry.data.icon} size={28} />
+              <ToolIcon name={entry.data.icon} size={28} />
               <h1 class={styles.title}>{entry.data.title}</h1>
             </div>
             <p class={styles.current}>{entry.data.description}</p>
@@ -79,7 +80,7 @@ const jsonLd = {
                 })}
               </span>
               <button id="copy-page-btn" type="button" class={styles.button}>
-                <ClipboardCopy class={shared.smallIcon} />
+                <CopyIcon aria-hidden="true" className={shared.smallIcon} />
                 <span id="copy-page-label">Copy page</span>
               </button>
             </div>

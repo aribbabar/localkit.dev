@@ -21,15 +21,7 @@ export function IconButton({
       aria-label={label}
       title={label}
     >
-      <svg
-        className={shared.icon}
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        {children}
-      </svg>
+      {children}
     </button>
   );
 }

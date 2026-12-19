@@ -2,7 +2,7 @@
 import styles from "./DocSidebar.module.css";
 import { getCollection } from "astro:content";
 
-import DocIcon from "./DocIcon.astro";
+import ToolIcon from "../ui/ToolIcon.astro";
 
 interface Props {
   currentSlug?: string;
@@ -31,7 +31,7 @@ const toolDocs = sortedDocs.filter((d) => d.id !== "index");
             !currentSlug ? styles.current : styles.inactive,
           ]}
         >
-          <DocIcon name={overviewDoc.data.icon} size={14} />
+          <ToolIcon name={overviewDoc.data.icon} size={14} />
           <span>Overview</span>
         </a>
       )}
@@ -50,7 +50,7 @@ const toolDocs = sortedDocs.filter((d) => d.id !== "index");
               isActive ? styles.current : styles.inactive,
             ]}
           >
-            <DocIcon name={doc.data.icon} size={14} />
+            <ToolIcon name={doc.data.icon} size={14} />
             <span>{doc.data.title}</span>
           </a>
         );

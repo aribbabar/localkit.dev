@@ -3,7 +3,7 @@ title: "Image to SVG"
 description: "How the Image to SVG tool works: convert raster images into SVGs with Potrace, locally in your browser."
 tool: "image-to-svg"
 accent: "purple"
-icon: "Image"
+icon: "Sparkle"
 lastUpdated: 2026-04-18
 order: 3
 ---

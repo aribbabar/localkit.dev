@@ -3,7 +3,7 @@ title: "Paragraph Generator"
 description: "How the Paragraph Generator creates lorem ipsum and realistic fake paragraphs locally."
 tool: "paragraph-generator"
 accent: "cyan"
-icon: "FileText"
+icon: "Paragraph"
 lastUpdated: 2026-04-24
 order: 11
 ---

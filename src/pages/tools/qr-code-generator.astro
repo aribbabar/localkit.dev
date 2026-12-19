@@ -1,4 +1,7 @@
 ---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -6,7 +9,6 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import ToolGuide from "../../components/ToolGuide.astro";
 import QrCodeGeneratorApp from "../../components/qr-code-generator/QrCodeGeneratorApp";
-import { ArrowLeft, QrCode, ShieldCheck } from "@lucide/astro";
 
 const pageTitle =
   "QR Code Generator – Add a Logo & Export PNG or SVG | LocalKit";
@@ -53,12 +55,12 @@ const jsonLd = {
     <div class={shared.container}>
       <div class={shared.fieldGroup}>
         <a href="/" class={styles.compactBackLink}>
-          <ArrowLeft class={shared.actionIcon} />
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
         <div class={shared.row}>
           <div class={shared.tealBadge}>
-            <QrCode class={shared.tealIcon} />
+            <QrCodeIcon aria-hidden="true" className={shared.tealIcon} />
           </div>
           <div>
             <h1 class={shared.pageTitle}>QR Code Generator</h1>
@@ -70,7 +72,7 @@ const jsonLd = {
       </div>
 
       <div class={styles.compactPrivacyBadge}>
-        <ShieldCheck class={shared.privacyIcon} />
+        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
         <span class={shared.description}>
           Runs locally — QR content is not uploaded or saved
         </span>

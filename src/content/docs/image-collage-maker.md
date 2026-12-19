@@ -3,7 +3,7 @@ title: "Image Collage Maker"
 description: "How the Image Collage Maker creates browser-only photo collages from multiple image aspect ratios."
 tool: "image-collage-maker"
 accent: "purple"
-icon: "Image"
+icon: "SquaresFour"
 lastUpdated: 2026-05-31
 order: 2
 ---

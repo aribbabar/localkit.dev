@@ -1,0 +1,56 @@
+---
+import { ArrowsInSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsInSimple";
+import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
+import { BookOpenIcon } from "@phosphor-icons/react/dist/ssr/BookOpen";
+import { CalculatorIcon } from "@phosphor-icons/react/dist/ssr/Calculator";
+import { CodeIcon } from "@phosphor-icons/react/dist/ssr/Code";
+import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
+import { FileCodeIcon } from "@phosphor-icons/react/dist/ssr/FileCode";
+import { FileMagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/FileMagnifyingGlass";
+import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr/FilePdf";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { KeyIcon } from "@phosphor-icons/react/dist/ssr/Key";
+import { LightningIcon } from "@phosphor-icons/react/dist/ssr/Lightning";
+import { ParagraphIcon } from "@phosphor-icons/react/dist/ssr/Paragraph";
+import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { TextTIcon } from "@phosphor-icons/react/dist/ssr/TextT";
+import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
+
+interface Props {
+  name: string;
+  size?: number;
+  class?: string;
+}
+
+const { name, size, class: className } = Astro.props;
+
+const iconMap = {
+  ArrowsInSimple: ArrowsInSimpleIcon,
+  ArrowsLeftRight: ArrowsLeftRightIcon,
+  BookOpen: BookOpenIcon,
+  Calculator: CalculatorIcon,
+  Code: CodeIcon,
+  Eye: EyeIcon,
+  FileCode: FileCodeIcon,
+  FileMagnifyingGlass: FileMagnifyingGlassIcon,
+  FilePdf: FilePdfIcon,
+  Image: ImageIcon,
+  Key: KeyIcon,
+  Lightning: LightningIcon,
+  Paragraph: ParagraphIcon,
+  QrCode: QrCodeIcon,
+  ShieldCheck: ShieldCheckIcon,
+  Sparkle: SparkleIcon,
+  SquaresFour: SquaresFourIcon,
+  TextT: TextTIcon,
+  VideoCamera: VideoCameraIcon,
+} as const;
+const Icon = Object.hasOwn(iconMap, name)
+  ? iconMap[name as keyof typeof iconMap]
+  : undefined;
+---
+
+{Icon && <Icon aria-hidden="true" size={size} className={className} />}

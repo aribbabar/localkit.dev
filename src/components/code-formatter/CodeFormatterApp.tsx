@@ -1,3 +1,10 @@
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CircleNotchIcon } from "@phosphor-icons/react/dist/ssr/CircleNotch";
+import { CodeIcon } from "@phosphor-icons/react/dist/ssr/Code";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
 import shared from "../ui/Shared.module.css";
 import styles from "./CodeFormatterApp.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
@@ -355,19 +362,10 @@ export default function CodeFormatterApp() {
         onClick={() => setShowOptions((v) => !v)}
         className={styles.optionsButton}
       >
-        <svg
+        <CaretRightIcon
+          aria-hidden="true"
           className={`${styles.chevron} ${showOptions ? styles.expanded : ""}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M8.25 4.5l7.5 7.5-7.5 7.5"
-          />
-        </svg>
+        />
         Formatting options
         <span className={styles.badge}>
           {lang.engine === "prettier" ? "Prettier" : "clang-format"}
@@ -419,38 +417,12 @@ export default function CodeFormatterApp() {
         >
           {formatting ? (
             <>
-              <svg className={styles.spinner} fill="none" viewBox="0 0 24 24">
-                <circle
-                  className={styles.track}
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className={styles.arc}
-                  fill="currentColor"
-                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                />
-              </svg>
+              <CircleNotchIcon aria-hidden="true" className={styles.spinner} />
               Formatting...
             </>
           ) : (
             <>
-              <svg
-                className={shared.icon}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth={1.5}
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5"
-                />
-              </svg>
+              <CodeIcon aria-hidden="true" className={shared.icon} />
               Format Code
             </>
           )}
@@ -477,73 +449,34 @@ export default function CodeFormatterApp() {
                 disabled={exportingImage || !highlightedHtml}
                 className={styles.copyButton}
               >
-                <svg
-                  className={shared.actionIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-                  />
-                </svg>
+                <ImageIcon aria-hidden="true" className={shared.actionIcon} />
                 {exportingImage ? "Exporting..." : "Image"}
               </button>
               <button
                 onClick={handleDownload}
                 className={styles.downloadButton}
               >
-                <svg
+                <DownloadSimpleIcon
+                  aria-hidden="true"
                   className={shared.actionIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                  />
-                </svg>
+                />
                 Download
               </button>
               <button onClick={handleCopy} className={styles.imageButton}>
                 {copied ? (
                   <>
-                    <svg
+                    <CheckIcon
+                      aria-hidden="true"
                       className={shared.actionIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 12.75l6 6 9-13.5"
-                      />
-                    </svg>
+                    />
                     Copied
                   </>
                 ) : (
                   <>
-                    <svg
+                    <CopyIcon
+                      aria-hidden="true"
                       className={shared.actionIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"
-                      />
-                    </svg>
+                    />
                     Copy
                   </>
                 )}

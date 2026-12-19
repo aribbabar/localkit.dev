@@ -1,4 +1,7 @@
 ﻿---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
@@ -82,36 +85,12 @@ const breadcrumbJsonLd = {
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
-          <svg
-            class={shared.actionIcon}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"
-            ></path>
-          </svg>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
         <div class={shared.row}>
           <div class={shared.imageBadge}>
-            <svg
-              class={shared.imageIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              stroke-width="1.5"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-              ></path>
-            </svg>
+            <ImageIcon aria-hidden="true" className={shared.imageIcon} />
           </div>
           <div>
             <h1 class={shared.pageTitle}>Image Converter</h1>
@@ -124,19 +103,7 @@ const breadcrumbJsonLd = {
 
       <!-- Privacy badge -->
       <div class={shared.privacyBadge}>
-        <svg
-          class={shared.privacyIcon}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"
-          ></path>
-        </svg>
+        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
         <span class={shared.description}>Your images stay on this device</span>
       </div>
 

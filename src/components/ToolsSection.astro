@@ -1,36 +1,26 @@
 ---
+import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
+import { ShieldIcon } from "@phosphor-icons/react/dist/ssr/Shield";
+import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
+import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
+import { WrenchIcon } from "@phosphor-icons/react/dist/ssr/Wrench";
 import styles from "./ToolsSection.module.css";
 import shared from "./ui/Shared.module.css";
 // ToolsSection — filter tabs + tool cards grid
 import { tools } from "../data/tools";
 import ToolCard from "./ToolCard.astro";
-import {
-  LayoutGrid,
-  Image as ImageIcon,
-  Video,
-  FileText,
-  Shield,
-  Wrench,
-  Search,
-} from "@lucide/astro";
 
 const categories = [
-  { id: "all", label: "All Tools", icon: "LayoutGrid" },
-  { id: "image", label: "Image", icon: "ImageIcon" },
-  { id: "video", label: "Video", icon: "Video" },
-  { id: "document", label: "Document", icon: "FileText" },
-  { id: "security", label: "Security", icon: "Shield" },
-  { id: "tool", label: "Tool", icon: "Wrench" },
+  { id: "all", label: "All Tools", icon: SquaresFourIcon },
+  { id: "image", label: "Image", icon: ImageIcon },
+  { id: "video", label: "Video", icon: VideoCameraIcon },
+  { id: "document", label: "Document", icon: FileTextIcon },
+  { id: "security", label: "Security", icon: ShieldIcon },
+  { id: "tool", label: "Tool", icon: WrenchIcon },
 ];
-
-const categoryIconMap: Record<string, any> = {
-  LayoutGrid,
-  ImageIcon,
-  Video,
-  FileText,
-  Shield,
-  Wrench,
-};
 ---
 
 <section id="tools" class={styles.catalog}>
@@ -41,7 +31,11 @@ const categoryIconMap: Record<string, any> = {
     <div class={styles.filters}>
       <div class={styles.search}>
         <div class={styles.iconContainer}>
-          <Search size={16} class={styles.searchIcon} />
+          <MagnifyingGlassIcon
+            aria-hidden="true"
+            size={16}
+            className={styles.searchIcon}
+          />
         </div>
         <input
           id="search-input"
@@ -58,14 +52,14 @@ const categoryIconMap: Record<string, any> = {
       <!-- Category Filter Tabs -->
       <div class={styles.categories} id="filter-tabs">
         {categories.map((cat, i) => {
-          const CatIcon = categoryIconMap[cat.icon];
+          const CatIcon = cat.icon;
           return (
             <button
               data-category={cat.id}
               aria-pressed={i === 0}
               class={styles.filterButton}
             >
-              {CatIcon && <CatIcon size={14} />}
+              <CatIcon aria-hidden="true" size={14} />
               {cat.label}
             </button>
           );
@@ -99,19 +93,7 @@ const categoryIconMap: Record<string, any> = {
         class={styles.requestCard}
       >
         <div class={styles.requestBadge}>
-          <svg
-            class={styles.requestIcon}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="1.5"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M12 4.5v15m7.5-7.5h-15"
-            ></path>
-          </svg>
+          <PlusIcon aria-hidden="true" className={styles.requestIcon} />
         </div>
         <span class={styles.requestTitle}>Request a Tool</span>
         <span class={shared.hint}>Suggest what we should build next</span>

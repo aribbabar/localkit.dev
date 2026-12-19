@@ -15,7 +15,7 @@ const catalog: Tool[] = [
     title: "Image Collage Maker",
     description:
       "Auto-arrange multiple images into one balanced collage with divider edits and local export.",
-    icon: "Image",
+    icon: "SquaresFour",
     accentColor: "purple",
     category: "image",
     slug: "image-collage-maker",
@@ -33,7 +33,7 @@ const catalog: Tool[] = [
     title: "Video Converter",
     description:
       "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more using FFmpeg.",
-    icon: "Video",
+    icon: "VideoCamera",
     accentColor: "blue",
     category: "video",
     slug: "video-converter",
@@ -42,7 +42,7 @@ const catalog: Tool[] = [
     title: "PDF Tools",
     description:
       "Merge, split, compress, extract pages, and convert PDFs to images or text.",
-    icon: "FileType",
+    icon: "FilePdf",
     accentColor: "red",
     category: "document",
     slug: "pdf-tools",
@@ -60,7 +60,7 @@ const catalog: Tool[] = [
     title: "Path Converter",
     description:
       "Convert file paths between forward slashes and backslashes instantly.",
-    icon: "Route",
+    icon: "ArrowsLeftRight",
     accentColor: "teal",
     category: "tool",
     slug: "path-converter",
@@ -69,7 +69,7 @@ const catalog: Tool[] = [
     title: "Title Formatter",
     description:
       "Format titles as title case, sentence case, uppercase, lowercase, alt case, or toggle case.",
-    icon: "FileText",
+    icon: "TextT",
     accentColor: "teal",
     category: "tool",
     slug: "title-formatter",
@@ -123,7 +123,7 @@ const catalog: Tool[] = [
     title: "SVG Optimizer",
     description:
       "Optimize SVG files with svgtidy to strip redundant markup, metadata, and hidden nodes.",
-    icon: "FileCode",
+    icon: "ArrowsInSimple",
     accentColor: "cyan",
     category: "image",
     slug: "svg-optimizer",
@@ -141,7 +141,7 @@ const catalog: Tool[] = [
     title: "Image Metadata",
     description:
       "View, edit, and strip EXIF, GPS, IPTC, and XMP metadata from images.",
-    icon: "ScanSearch",
+    icon: "FileMagnifyingGlass",
     accentColor: "purple",
     category: "image",
     slug: "image-metadata",
@@ -149,7 +149,7 @@ const catalog: Tool[] = [
   {
     title: "Markdown Preview",
     description: "Real-time Markdown render and preview with full GFM support.",
-    icon: "FileText",
+    icon: "BookOpen",
     accentColor: "cyan",
     category: "document",
     slug: "markdown-preview",
@@ -158,7 +158,7 @@ const catalog: Tool[] = [
     title: "Paragraph Generator",
     description:
       "Generate lorem ipsum or realistic fake paragraphs with saved local preferences.",
-    icon: "FileText",
+    icon: "Paragraph",
     accentColor: "cyan",
     category: "document",
     slug: "paragraph-generator",
@@ -171,7 +171,7 @@ const catalog: Tool[] = [
     title: "Password Generator",
     description:
       "Generate strong, random passwords with customizable length and character options.",
-    icon: "KeyRound",
+    icon: "Key",
     accentColor: "indigo",
     category: "security",
     slug: "password-generator",
@@ -190,7 +190,7 @@ const catalog: Tool[] = [
     title: "Image to SVG",
     description:
       "Convert raster images to scalable SVG vector graphics with Potrace, entirely in your browser.",
-    icon: "Sparkles",
+    icon: "Sparkle",
     accentColor: "purple",
     category: "image",
     slug: "image-to-svg",

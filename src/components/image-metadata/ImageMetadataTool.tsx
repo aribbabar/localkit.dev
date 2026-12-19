@@ -1,3 +1,15 @@
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { EraserIcon } from "@phosphor-icons/react/dist/ssr/Eraser";
+import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { MapPinIcon } from "@phosphor-icons/react/dist/ssr/MapPin";
+import { PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import styles from "./ImageMetadataTool.module.css";
 import { isComposing } from "../../lib/keyboard";
@@ -250,19 +262,7 @@ export default function ImageMetadataTool() {
           onChange={handleFileInputChange}
         />
         <div className={shared.uploadBadge}>
-          <svg
-            className={shared.uploadIcon}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="1.5"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-            />
-          </svg>
+          <UploadSimpleIcon aria-hidden="true" className={shared.uploadIcon} />
         </div>
         <p className={shared.heading}>
           Drop images here or <span className={shared.highlight}>browse</span>
@@ -319,19 +319,10 @@ export default function ImageMetadataTool() {
                         />
                       ) : (
                         <div className={styles.placeholder}>
-                          <svg
+                          <ImageIcon
+                            aria-hidden="true"
                             className={styles.fileIcon}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-                            />
-                          </svg>
+                          />
                         </div>
                       )}
                     </div>
@@ -354,19 +345,7 @@ export default function ImageMetadataTool() {
                       className={shared.removeButton}
                       aria-label={`Remove ${entry.file.name}`}
                     >
-                      <svg
-                        className={shared.actionIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <XIcon aria-hidden="true" className={shared.actionIcon} />
                     </button>
                   </button>
                 ))}
@@ -383,19 +362,10 @@ export default function ImageMetadataTool() {
                   disabled={isStripping}
                   className={styles.addButton}
                 >
-                  <svg
+                  <EraserIcon
+                    aria-hidden="true"
                     className={shared.actionIcon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"
-                    />
-                  </svg>
+                  />
                   {isStripping ? "Stripping..." : "Strip All Metadata"}
                 </button>
               </div>
@@ -432,19 +402,10 @@ export default function ImageMetadataTool() {
                     disabled={isZipping}
                     className={shared.secondaryButton}
                   >
-                    <svg
+                    <DownloadSimpleIcon
+                      aria-hidden="true"
                       className={shared.actionIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                      />
-                    </svg>
+                    />
                     {isZipping
                       ? "Zipping..."
                       : strippedFiles.length === 1
@@ -455,19 +416,10 @@ export default function ImageMetadataTool() {
                 <div className={styles.queueList}>
                   {strippedFiles.map((file, i) => (
                     <div key={`${file.name}-${i}`} className={styles.queueItem}>
-                      <svg
+                      <CheckIcon
+                        aria-hidden="true"
                         className={styles.queueIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4.5 12.75l6 6 9-13.5"
-                        />
-                      </svg>
+                      />
                       <span className={styles.queueName}>{file.name}</span>
                       <button
                         type="button"
@@ -496,19 +448,10 @@ export default function ImageMetadataTool() {
 
             {selected?.error && (
               <div className={styles.error}>
-                <svg
+                <WarningCircleIcon
+                  aria-hidden="true"
                   className={styles.errorIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                  />
-                </svg>
+                />
                 <p className={styles.message}>{selected.error}</p>
               </div>
             )}
@@ -540,24 +483,10 @@ export default function ImageMetadataTool() {
                         </span>
                         {hasGps && (
                           <span className={styles.statusTag}>
-                            <svg
+                            <MapPinIcon
+                              aria-hidden="true"
                               className={styles.statusIcon}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
-                              />
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
-                              />
-                            </svg>
+                            />
                             Contains GPS data
                           </span>
                         )}
@@ -568,19 +497,10 @@ export default function ImageMetadataTool() {
                           onClick={() => stripSingleFile(selectedIndex)}
                           className={styles.action}
                         >
-                          <svg
+                          <EraserIcon
+                            aria-hidden="true"
                             className={shared.smallIcon}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M12 9.75L14.25 12m0 0l2.25 2.25M14.25 12l2.25-2.25M14.25 12L12 14.25m-2.58 4.92l-6.375-6.375a1.125 1.125 0 010-1.59L9.42 4.83c.211-.211.498-.33.796-.33H19.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25h-9.284c-.298 0-.585-.119-.796-.33z"
-                            />
-                          </svg>
+                          />
                           Strip & Download
                         </button>
                         <button
@@ -588,19 +508,10 @@ export default function ImageMetadataTool() {
                           onClick={exportMetadataJson}
                           className={styles.primaryAction}
                         >
-                          <svg
+                          <DownloadSimpleIcon
+                            aria-hidden="true"
                             className={shared.smallIcon}
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                            strokeWidth="2"
-                          >
-                            <path
-                              strokeLinecap="round"
-                              strokeLinejoin="round"
-                              d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                            />
-                          </svg>
+                          />
                           Export JSON
                         </button>
                       </div>
@@ -611,19 +522,10 @@ export default function ImageMetadataTool() {
                 {/* Search bar */}
                 {totalFields > 5 && (
                   <div className={styles.search}>
-                    <svg
+                    <MagnifyingGlassIcon
+                      aria-hidden="true"
                       className={styles.searchIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
-                      />
-                    </svg>
+                    />
                     <input
                       type="text"
                       placeholder="Search metadata fields..."
@@ -637,19 +539,10 @@ export default function ImageMetadataTool() {
                 {/* No metadata message */}
                 {totalFields === 0 && (
                   <div className={styles.empty}>
-                    <svg
+                    <FileTextIcon
+                      aria-hidden="true"
                       className={styles.emptyIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="1"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"
-                      />
-                    </svg>
+                    />
                     <p className={shared.helper}>
                       No metadata found in this image
                     </p>
@@ -676,19 +569,10 @@ export default function ImageMetadataTool() {
                       <span className={styles.count}>
                         {category.fields.length}
                       </span>
-                      <svg
+                      <CaretDownIcon
+                        aria-hidden="true"
                         className={`${styles.chevron} ${expandedCategories.has(category.label) ? shared.expanded : ""}`}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                        />
-                      </svg>
+                      />
                     </button>
 
                     {expandedCategories.has(category.label) && (
@@ -723,38 +607,20 @@ export default function ImageMetadataTool() {
                                     onClick={() => saveEdit()}
                                     className={styles.save}
                                   >
-                                    <svg
+                                    <CheckIcon
+                                      aria-hidden="true"
                                       className={shared.smallIcon}
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth="3"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M4.5 12.75l6 6 9-13.5"
-                                      />
-                                    </svg>
+                                    />
                                   </button>
                                   <button
                                     type="button"
                                     onClick={cancelEdit}
                                     className={styles.cancel}
                                   >
-                                    <svg
+                                    <XIcon
+                                      aria-hidden="true"
                                       className={shared.smallIcon}
-                                      fill="none"
-                                      viewBox="0 0 24 24"
-                                      stroke="currentColor"
-                                      strokeWidth="3"
-                                    >
-                                      <path
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        d="M6 18L18 6M6 6l12 12"
-                                      />
-                                    </svg>
+                                    />
                                   </button>
                                 </div>
                               ) : (
@@ -776,19 +642,10 @@ export default function ImageMetadataTool() {
                                       className={styles.edit}
                                       aria-label={`Edit ${field.label}`}
                                     >
-                                      <svg
+                                      <PencilSimpleIcon
+                                        aria-hidden="true"
                                         className={shared.smallIcon}
-                                        fill="none"
-                                        viewBox="0 0 24 24"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                      >
-                                        <path
-                                          strokeLinecap="round"
-                                          strokeLinejoin="round"
-                                          d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z"
-                                        />
-                                      </svg>
+                                      />
                                     </button>
                                   )}
                                 </div>

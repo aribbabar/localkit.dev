@@ -3,7 +3,7 @@ title: "Title Formatter"
 description: "How the Title Formatter works — convert titles and headings between common case styles."
 tool: "title-formatter"
 accent: "teal"
-icon: "FileText"
+icon: "TextT"
 lastUpdated: 2026-05-02
 order: 12
 ---

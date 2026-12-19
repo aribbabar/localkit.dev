@@ -1,4 +1,9 @@
 ---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import styles from "./DocPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
 import { getCollection, render } from "astro:content";
@@ -7,14 +12,7 @@ import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
 import DocSidebar from "../../components/docs/DocSidebar.astro";
 import TableOfContents from "../../components/docs/TableOfContents.astro";
-import DocIcon from "../../components/docs/DocIcon.astro";
-import {
-  ChevronRight,
-  ExternalLink,
-  ClipboardCopy,
-  ArrowLeft,
-  ArrowRight,
-} from "@lucide/astro";
+import ToolIcon from "../../components/ui/ToolIcon.astro";
 
 export async function getStaticPaths() {
   const docs = await getCollection("docs");
@@ -102,11 +100,11 @@ const jsonLd = [
           <a href="/" class={styles.link}>
             Home
           </a>
-          <ChevronRight class={shared.smallIcon} />
+          <CaretRightIcon aria-hidden="true" className={shared.smallIcon} />
           <a href="/docs/" class={styles.link}>
             Docs
           </a>
-          <ChevronRight class={shared.smallIcon} />
+          <CaretRightIcon aria-hidden="true" className={shared.smallIcon} />
           <span class={styles.current}>{entry.data.title}</span>
         </nav>
       </div>
@@ -119,7 +117,7 @@ const jsonLd = [
         <div class={shared.fileDetails}>
           <header class={styles.header}>
             <div class={styles.heading}>
-              <DocIcon name={entry.data.icon} size={28} />
+              <ToolIcon name={entry.data.icon} size={28} />
               <h1 class={styles.title}>{entry.data.title}</h1>
             </div>
             <p class={styles.current}>{entry.data.description}</p>
@@ -134,12 +132,15 @@ const jsonLd = [
               </span>
               {entry.data.tool && (
                 <a href={`/tools/${entry.data.tool}/`} class={styles.button}>
-                  <ExternalLink class={shared.smallIcon} />
+                  <ArrowSquareOutIcon
+                    aria-hidden="true"
+                    className={shared.smallIcon}
+                  />
                   Try this tool
                 </a>
               )}
               <button id="copy-page-btn" type="button" class={styles.button}>
-                <ClipboardCopy class={shared.smallIcon} />
+                <CopyIcon aria-hidden="true" className={shared.smallIcon} />
                 <span id="copy-page-label">Copy page</span>
               </button>
             </div>
@@ -152,13 +153,13 @@ const jsonLd = [
           <!-- Prev/Next navigation -->
           <nav class={styles.pagination}>
             <a href="/docs/" class={styles.pageLink}>
-              <ArrowLeft class={styles.previous} />
+              <ArrowLeftIcon aria-hidden="true" className={styles.previous} />
               All docs
             </a>
             {entry.data.tool && (
               <a href={`/tools/${entry.data.tool}/`} class={styles.pageLink}>
                 Open tool
-                <ArrowRight class={styles.next} />
+                <ArrowRightIcon aria-hidden="true" className={styles.next} />
               </a>
             )}
           </nav>

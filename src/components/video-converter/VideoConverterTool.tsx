@@ -1,3 +1,10 @@
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import styles from "./VideoConverterTool.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
@@ -320,19 +327,10 @@ export default function VideoConverterTool() {
           />
 
           <div className={styles.uploadBadge}>
-            <svg
+            <UploadSimpleIcon
+              aria-hidden="true"
               className={styles.uploadIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            />
           </div>
 
           <p className={shared.heading}>
@@ -355,19 +353,10 @@ export default function VideoConverterTool() {
               className={styles.toggle}
             >
               <span>FFmpeg Output</span>
-              <svg
+              <CaretDownIcon
+                aria-hidden="true"
                 className={`${styles.chevron} ${showLogs ? shared.expanded : ""}`}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
+              />
             </button>
             {showLogs && (
               <pre className={styles.logs}>
@@ -404,19 +393,10 @@ export default function VideoConverterTool() {
                   className={shared.fileRow}
                 >
                   <div className={styles.fileBadge}>
-                    <svg
+                    <VideoCameraIcon
+                      aria-hidden="true"
                       className={styles.fileIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="m15.75 10.5 4.72-4.72a.75.75 0 0 1 1.28.53v11.38a.75.75 0 0 1-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 0 0 2.25-2.25v-9a2.25 2.25 0 0 0-2.25-2.25h-9A2.25 2.25 0 0 0 2.25 7.5v9a2.25 2.25 0 0 0 2.25 2.25Z"
-                      />
-                    </svg>
+                    />
                   </div>
                   <div className={shared.fileDetails}>
                     <p className={shared.fileName}>{file.name}</p>
@@ -428,19 +408,7 @@ export default function VideoConverterTool() {
                     className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
-                    <svg
-                      className={shared.icon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                    <XIcon aria-hidden="true" className={shared.icon} />
                   </button>
                 </div>
               ))}
@@ -604,19 +572,10 @@ export default function VideoConverterTool() {
                         muteAudio ? styles.checked : shared.inactive
                       }`}
                     >
-                      <svg
+                      <CheckIcon
+                        aria-hidden="true"
                         className={`${styles.checkIcon} ${muteAudio ? shared.block : shared.hidden}`}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="3"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4.5 12.75l6 6 9-13.5"
-                        />
-                      </svg>
+                      />
                     </div>
                     <span className={shared.description}>
                       Remove audio track
@@ -655,19 +614,7 @@ export default function VideoConverterTool() {
               disabled={isConverting}
               className={styles.convert}
             >
-              <svg
-                className={shared.icon}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M2.985 19.644l3.181-3.182"
-                />
-              </svg>
+              <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
               {isConverting
                 ? loadingFFmpeg
                   ? "Loading FFmpeg..."
@@ -729,19 +676,10 @@ export default function VideoConverterTool() {
                 disabled={isZipping}
                 className={shared.secondaryButton}
               >
-                <svg
+                <DownloadSimpleIcon
+                  aria-hidden="true"
                   className={shared.actionIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                  />
-                </svg>
+                />
                 {isZipping
                   ? "Zipping..."
                   : convertedFiles.length > 1
@@ -757,19 +695,10 @@ export default function VideoConverterTool() {
                   className={shared.resultRow}
                 >
                   <div className={shared.resultBadge}>
-                    <svg
+                    <CheckIcon
+                      aria-hidden="true"
                       className={shared.successIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 12.75l6 6 9-13.5"
-                      />
-                    </svg>
+                    />
                   </div>
                   <div className={shared.fileDetails}>
                     <p className={shared.fileName}>{file.name}</p>

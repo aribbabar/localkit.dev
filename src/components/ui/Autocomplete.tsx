@@ -1,3 +1,4 @@
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import styles from "./Autocomplete.module.css";
 import shared from "./Shared.module.css";
 import { isComposing } from "../../lib/keyboard";
@@ -174,19 +175,10 @@ export default function Autocomplete({
           }}
           className={styles.toggle}
         >
-          <svg
+          <CaretDownIcon
+            aria-hidden="true"
             className={`${styles.chevron} ${isOpen ? shared.expanded : ""}`}
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth="2"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M6 9l6 6 6-6"
-            />
-          </svg>
+          />
         </button>
       </div>
 

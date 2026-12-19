@@ -1,7 +1,7 @@
 ---
 title: "Architecture Overview"
 description: "How LocalKit is built: a privacy-first, browser-native utility suite powered by WebAssembly."
-icon: "Zap"
+icon: "Lightning"
 accent: "indigo"
 lastUpdated: 2026-03-10
 order: 0

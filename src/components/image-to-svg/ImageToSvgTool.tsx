@@ -1,3 +1,12 @@
+import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import styles from "./ImageToSvgTool.module.css";
 import CancelProcessing from "../CancelProcessing";
@@ -311,19 +320,10 @@ export default function ImageToSvgTool() {
           />
 
           <div className={shared.uploadBadge}>
-            <svg
+            <UploadSimpleIcon
+              aria-hidden="true"
               className={shared.uploadIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            />
           </div>
 
           <p className={shared.heading}>
@@ -421,19 +421,10 @@ export default function ImageToSvgTool() {
             >
               {previewResult?.error ? (
                 <div className={styles.error}>
-                  <svg
+                  <WarningCircleIcon
+                    aria-hidden="true"
                     className={styles.errorIcon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                    />
-                  </svg>
+                  />
                   <p className={styles.message}>Preview Failed</p>
                   <p className={styles.hint}>{previewResult.error}</p>
                 </div>
@@ -507,19 +498,7 @@ export default function ImageToSvgTool() {
                   disabled={previewIndex === 0}
                   className={styles.action}
                 >
-                  <svg
-                    className={shared.icon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M15 19l-7-7 7-7"
-                    />
-                  </svg>
+                  <CaretLeftIcon aria-hidden="true" className={shared.icon} />
                 </button>
                 <span className={shared.description}>
                   {previewIndex + 1} / {selectedFiles.length}
@@ -534,19 +513,7 @@ export default function ImageToSvgTool() {
                   disabled={previewIndex === selectedFiles.length - 1}
                   className={styles.action}
                 >
-                  <svg
-                    className={shared.icon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M9 5l7 7-7 7"
-                    />
-                  </svg>
+                  <CaretRightIcon aria-hidden="true" className={shared.icon} />
                 </button>
               </div>
             )}
@@ -587,19 +554,10 @@ export default function ImageToSvgTool() {
                     className={styles.file}
                   >
                     <div className={styles.badge}>
-                      <svg
+                      <ImageIcon
+                        aria-hidden="true"
                         className={styles.fileIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="1.5"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-                        />
-                      </svg>
+                      />
                     </div>
                     <div className={shared.fileDetails}>
                       <p className={shared.fileName}>{file.name}</p>
@@ -614,19 +572,7 @@ export default function ImageToSvgTool() {
                     className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
-                    <svg
-                      className={shared.icon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                    <XIcon aria-hidden="true" className={shared.icon} />
                   </button>
                 </div>
               ))}
@@ -648,19 +594,7 @@ export default function ImageToSvgTool() {
               disabled={isConverting}
               className={styles.convert}
             >
-              <svg
-                className={shared.icon}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456z"
-                />
-              </svg>
+              <SparkleIcon aria-hidden="true" className={shared.icon} />
               {isConverting ? "Converting..." : "Convert with Potrace"}
             </button>
           </div>
@@ -711,19 +645,10 @@ export default function ImageToSvgTool() {
                       disabled={isZipping}
                       className={shared.secondaryButton}
                     >
-                      <svg
+                      <DownloadSimpleIcon
+                        aria-hidden="true"
                         className={shared.actionIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                        />
-                      </svg>
+                      />
                       {isZipping
                         ? "Zipping..."
                         : successCount > 1
@@ -759,33 +684,15 @@ export default function ImageToSvgTool() {
                           }`}
                         >
                           {failed ? (
-                            <svg
+                            <XIcon
+                              aria-hidden="true"
                               className={shared.errorIcon}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M6 18L18 6M6 6l12 12"
-                              />
-                            </svg>
+                            />
                           ) : (
-                            <svg
+                            <CheckIcon
+                              aria-hidden="true"
                               className={shared.successIcon}
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              strokeWidth="2"
-                            >
-                              <path
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                d="M4.5 12.75l6 6 9-13.5"
-                              />
-                            </svg>
+                            />
                           )}
                         </div>
                         <div className={shared.fileDetails}>

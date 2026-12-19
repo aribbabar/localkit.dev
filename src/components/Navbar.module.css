@@ -123,9 +123,18 @@
     color: var(--color-text-primary);
   }
 }
-.toggleIcon {
+.sun,
+.moon {
   transition: transform 0.3s ease;
 }
-.toggle:hover .toggleIcon {
+.toggle:hover :is(.sun, .moon) {
   transform: rotate(30deg);
+}
+
+.sun,
+[data-theme="light"] .moon {
+  display: none;
+}
+[data-theme="light"] .sun {
+  display: block;
 }

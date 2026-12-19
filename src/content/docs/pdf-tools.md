@@ -3,7 +3,7 @@ title: "PDF Tools"
 description: "How the PDF Tools suite works — merge, split, compress, convert to images, text, or Word using MuPDF WASM."
 tool: "pdf-tools"
 accent: "red"
-icon: "FileType"
+icon: "FilePdf"
 lastUpdated: 2026-03-12
 order: 5
 ---

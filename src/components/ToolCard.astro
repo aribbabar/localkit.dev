@@ -1,23 +1,9 @@
 ---
+import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import ToolIcon from "./ui/ToolIcon.astro";
 import styles from "./ToolCard.module.css";
 import shared from "./ui/Shared.module.css";
 // ToolCard — individual tool card with icon, title, and description
-import {
-  Image,
-  Video,
-  FileType,
-  ShieldCheck,
-  Route,
-  Eye,
-  Code,
-  ScanSearch,
-  FileText,
-  KeyRound,
-  FileCode,
-  Sparkles,
-  Calculator,
-  QrCode,
-} from "@lucide/astro";
 
 interface Props {
   title: string;
@@ -28,24 +14,6 @@ interface Props {
 }
 
 const { title, description, icon, accentColor, href = "#" } = Astro.props;
-
-const iconMap: Record<string, any> = {
-  Image,
-  Video,
-  FileType,
-  ShieldCheck,
-  Route,
-  Eye,
-  Code,
-  ScanSearch,
-  FileText,
-  KeyRound,
-  FileCode,
-  Sparkles,
-  Calculator,
-  QrCode,
-};
-const Icon = iconMap[icon];
 ---
 
 <a
@@ -58,7 +26,7 @@ const Icon = iconMap[icon];
 
   <!-- Icon -->
   <div class={styles.badge}>
-    {Icon && <Icon size={20} class={styles.symbol} />}
+    <ToolIcon name={icon} size={20} class={styles.symbol} />
   </div>
 
   <!-- Content -->
@@ -69,19 +37,7 @@ const Icon = iconMap[icon];
   <div class={styles.footer}>
     <span class={styles.action}>
       Open tool
-      <svg
-        class={shared.smallIcon}
-        fill="none"
-        viewBox="0 0 24 24"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          d="M13 7l5 5m0 0l-5 5m5-5H6"
-        ></path>
-      </svg>
+      <ArrowRightIcon aria-hidden="true" className={shared.smallIcon} />
     </span>
   </div>
 </a>

@@ -1,3 +1,4 @@
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import styles from "./Modal.module.css";
 import shared from "./Shared.module.css";
 import { useLayoutEffect, useRef, useId, type ReactNode } from "react";
@@ -61,19 +62,7 @@ export default function Modal({
             onClick={onClose}
             className={styles.close}
           >
-            <svg
-              className={shared.icon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="2"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M6 18L18 6M6 6l12 12"
-              />
-            </svg>
+            <XIcon aria-hidden="true" className={shared.icon} />
           </button>
         </div>
         {children}

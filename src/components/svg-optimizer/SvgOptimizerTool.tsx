@@ -1,3 +1,9 @@
+import { ArrowsInSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsInSimple";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import styles from "./SvgOptimizerTool.module.css";
 import CancelProcessing from "../CancelProcessing";
@@ -172,19 +178,10 @@ export default function SvgOptimizerTool() {
           />
 
           <div className={styles.uploadBadge}>
-            <svg
+            <UploadSimpleIcon
+              aria-hidden="true"
               className={styles.uploadIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            />
           </div>
 
           <p className={shared.heading}>
@@ -227,19 +224,10 @@ export default function SvgOptimizerTool() {
             <div className={styles.canvas}>
               {previewResult?.error ? (
                 <div className={styles.error}>
-                  <svg
+                  <WarningCircleIcon
+                    aria-hidden="true"
                     className={styles.errorIcon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="1.5"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"
-                    />
-                  </svg>
+                  />
                   <p className={styles.errorTitle}>Optimization failed</p>
                   <p className={shared.microcopy}>{previewResult.error}</p>
                 </div>
@@ -301,19 +289,10 @@ export default function SvgOptimizerTool() {
                   disabled={isZipping}
                   className={styles.action}
                 >
-                  <svg
+                  <DownloadSimpleIcon
+                    aria-hidden="true"
                     className={shared.actionIcon}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                    />
-                  </svg>
+                  />
                   {isZipping
                     ? "Zipping..."
                     : successCount > 1
@@ -344,33 +323,12 @@ export default function SvgOptimizerTool() {
                     }`}
                   >
                     {result.error ? (
-                      <svg
-                        className={shared.errorIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M6 18L18 6M6 6l12 12"
-                        />
-                      </svg>
+                      <XIcon aria-hidden="true" className={shared.errorIcon} />
                     ) : (
-                      <svg
+                      <CheckIcon
+                        aria-hidden="true"
                         className={styles.fileIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4.5 12.75l6 6 9-13.5"
-                        />
-                      </svg>
+                      />
                     )}
                   </div>
                   <div className={shared.fileDetails}>
@@ -441,19 +399,7 @@ export default function SvgOptimizerTool() {
               disabled={!selectedFiles.length || isOptimizing}
               className={styles.optimize}
             >
-              <svg
-                className={shared.icon}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.5 3.75V18m0 0l3.75-3.75M16.5 18l-3.75-3.75M7.5 20.25V6m0 0L3.75 9.75M7.5 6l3.75 3.75"
-                />
-              </svg>
+              <ArrowsInSimpleIcon aria-hidden="true" className={shared.icon} />
               {isOptimizing ? "Optimizing..." : "Optimize with svgtidy"}
             </button>
 
@@ -517,19 +463,7 @@ export default function SvgOptimizerTool() {
                     className={styles.help}
                     aria-label={`Remove ${file.name}`}
                   >
-                    <svg
-                      className={shared.actionIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                    <XIcon aria-hidden="true" className={shared.actionIcon} />
                   </button>
                 </div>
               ))}

@@ -1,3 +1,7 @@
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import styles from "./ParagraphGeneratorApp.module.css";
 import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
@@ -344,11 +348,15 @@ export default function ParagraphGeneratorApp() {
               onClick={generate}
               className={styles.generate}
             >
-              <RefreshIcon />
+              <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
               Generate
             </button>
             <button type="button" onClick={copyOutput} className={styles.copy}>
-              {copied ? <CheckIcon /> : <CopyIcon />}
+              {copied ? (
+                <CheckIcon aria-hidden="true" className={shared.icon} />
+              ) : (
+                <CopyIcon aria-hidden="true" className={shared.icon} />
+              )}
               {copied ? "Copied" : "Copy"}
             </button>
             <button
@@ -356,7 +364,7 @@ export default function ParagraphGeneratorApp() {
               onClick={downloadOutput}
               className={styles.copy}
             >
-              <DownloadIcon />
+              <DownloadSimpleIcon aria-hidden="true" className={shared.icon} />
               Download
             </button>
           </div>
@@ -471,77 +479,5 @@ function ToggleRow({
         />
       </span>
     </button>
-  );
-}
-
-function RefreshIcon() {
-  return (
-    <svg
-      className={shared.icon}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M16.023 9.348h4.992m0 0V4.356m0 4.992-3.18-3.18a8.25 8.25 0 0 0-13.803 3.7M7.977 14.652H2.985m0 0v4.992m0-4.992 3.18 3.18a8.25 8.25 0 0 0 13.803-3.7"
-      />
-    </svg>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      className={shared.icon}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 0 1-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H8.25m7.5 10.5h3.375c.621 0 1.125-.504 1.125-1.125v-9.75c0-.621-.504-1.125-1.125-1.125H10.875c-.621 0-1.125.504-1.125 1.125v3.375"
-      />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      className={shared.icon}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="m4.5 12.75 6 6 9-13.5"
-      />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg
-      className={shared.icon}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth={2}
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M7.5 12 12 16.5m0 0 4.5-4.5M12 16.5V3"
-      />
-    </svg>
   );
 }

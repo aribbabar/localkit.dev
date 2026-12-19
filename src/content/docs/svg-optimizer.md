@@ -3,7 +3,7 @@ title: "SVG Optimizer"
 description: "How the SVG Optimizer works — clean SVG markup locally with svgtidy in the browser."
 tool: "svg-optimizer"
 accent: "cyan"
-icon: "FileCode"
+icon: "ArrowsInSimple"
 lastUpdated: 2026-04-18
 order: 4
 ---

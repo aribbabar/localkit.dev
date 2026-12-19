@@ -1,3 +1,9 @@
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import shared from "../ui/Shared.module.css";
 import styles from "./HtmlToMarkdownApp.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
@@ -156,19 +162,10 @@ export default function HtmlToMarkdownApp() {
         onClick={() => setShowOptions((v) => !v)}
         className={styles.optionsButton}
       >
-        <svg
+        <CaretRightIcon
+          aria-hidden="true"
           className={`${styles.chevron} ${showOptions ? styles.expanded : ""}`}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M8.25 4.5l7.5 7.5-7.5 7.5"
-          />
-        </svg>
+        />
         Conversion options
         <span className={styles.badge}>Turndown</span>
       </button>
@@ -270,19 +267,7 @@ export default function HtmlToMarkdownApp() {
             onClick={() => fileInputRef.current?.click()}
             className={styles.sample}
           >
-            <svg
-              className={shared.smallIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            <UploadSimpleIcon aria-hidden="true" className={shared.smallIcon} />
             Upload .html
           </button>
           <input
@@ -313,19 +298,7 @@ export default function HtmlToMarkdownApp() {
         disabled={!input.trim()}
         className={styles.convert}
       >
-        <svg
-          className={shared.icon}
-          fill="none"
-          viewBox="0 0 24 24"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M19.5 13.5L12 21m0 0l-7.5-7.5M12 21V3"
-          />
-        </svg>
+        <ArrowDownIcon aria-hidden="true" className={shared.icon} />
         Convert to Markdown
         <span className={styles.shortcut}>Ctrl+Enter</span>
       </button>
@@ -342,54 +315,21 @@ export default function HtmlToMarkdownApp() {
               <button onClick={handleCopy} className={styles.sample}>
                 {copied ? (
                   <>
-                    <svg
-                      className={styles.icon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M4.5 12.75l6 6 9-13.5"
-                      />
-                    </svg>
+                    <CheckIcon aria-hidden="true" className={styles.icon} />
                     Copied
                   </>
                 ) : (
                   <>
-                    <svg
-                      className={shared.smallIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth={2}
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"
-                      />
-                    </svg>
+                    <CopyIcon aria-hidden="true" className={shared.smallIcon} />
                     Copy
                   </>
                 )}
               </button>
               <button onClick={handleDownload} className={styles.sample}>
-                <svg
+                <DownloadSimpleIcon
+                  aria-hidden="true"
                   className={shared.smallIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth={2}
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                  />
-                </svg>
+                />
                 Download .md
               </button>
             </div>

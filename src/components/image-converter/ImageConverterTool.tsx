@@ -1,3 +1,9 @@
+import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
+import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import {
@@ -232,19 +238,10 @@ export default function ImageConverterTool() {
           />
 
           <div className={shared.uploadBadge}>
-            <svg
+            <UploadSimpleIcon
+              aria-hidden="true"
               className={shared.uploadIcon}
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"
-              />
-            </svg>
+            />
           </div>
 
           <p className={shared.heading}>
@@ -280,19 +277,7 @@ export default function ImageConverterTool() {
                   className={shared.fileRow}
                 >
                   <div className={styles.badge}>
-                    <svg
-                      className={styles.fileIcon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="1.5"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909M3.75 21h16.5A2.25 2.25 0 0022.5 18.75V5.25A2.25 2.25 0 0020.25 3H3.75A2.25 2.25 0 001.5 5.25v13.5A2.25 2.25 0 003.75 21z"
-                      />
-                    </svg>
+                    <ImageIcon aria-hidden="true" className={styles.fileIcon} />
                   </div>
                   <div className={shared.fileDetails}>
                     <p className={shared.fileName}>{file.name}</p>
@@ -305,19 +290,7 @@ export default function ImageConverterTool() {
                     className={shared.removeButton}
                     aria-label={`Remove ${file.name}`}
                   >
-                    <svg
-                      className={shared.icon}
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M6 18L18 6M6 6l12 12"
-                      />
-                    </svg>
+                    <XIcon aria-hidden="true" className={shared.icon} />
                   </button>
                 </div>
               ))}
@@ -392,19 +365,10 @@ export default function ImageConverterTool() {
                     stripMetadata ? styles.checked : shared.inactive
                   }`}
                 >
-                  <svg
+                  <CheckIcon
+                    aria-hidden="true"
                     className={`${shared.checkIcon} ${stripMetadata ? shared.block : shared.hidden}`}
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                    strokeWidth="3"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M4.5 12.75l6 6 9-13.5"
-                    />
-                  </svg>
+                  />
                 </div>
                 <span className={shared.description}>
                   Strip metadata (EXIF, etc.)
@@ -418,19 +382,7 @@ export default function ImageConverterTool() {
               disabled={status !== "idle"}
               className={styles.convert}
             >
-              <svg
-                className={shared.icon}
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182M2.985 19.644l3.181-3.182"
-                />
-              </svg>
+              <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
               {loading
                 ? "Loading ImageMagick…"
                 : isConverting
@@ -474,19 +426,10 @@ export default function ImageConverterTool() {
                 disabled={isZipping}
                 className={shared.secondaryButton}
               >
-                <svg
+                <DownloadSimpleIcon
+                  aria-hidden="true"
                   className={shared.actionIcon}
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"
-                  />
-                </svg>
+                />
                 {isZipping ? "Zipping..." : "Download ZIP"}
               </button>
             </div>
@@ -508,19 +451,10 @@ export default function ImageConverterTool() {
                     className={shared.resultRow}
                   >
                     <div className={shared.resultBadge}>
-                      <svg
+                      <CheckIcon
+                        aria-hidden="true"
                         className={shared.successIcon}
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M4.5 12.75l6 6 9-13.5"
-                        />
-                      </svg>
+                      />
                     </div>
                     <div className={shared.fileDetails}>
                       <p className={shared.fileName}>{file.name}</p>
