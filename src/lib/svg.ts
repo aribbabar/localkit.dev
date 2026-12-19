@@ -1,12 +1,14 @@
-export function validateSvg(code: string): string | null {
+export function inspectSvg(code: string) {
   try {
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(code, "image/svg+xml");
-    const parseError = doc.querySelector("parsererror");
-    if (parseError) return "Invalid SVG markup";
-    return null;
+    const doc = new DOMParser().parseFromString(code, "image/svg+xml");
+    if (doc.querySelector("parsererror"))
+      return { error: "Invalid SVG markup" } as const;
+    const root = doc.documentElement;
+    if (root.localName !== "svg")
+      return { error: "Expected an SVG document." } as const;
+    return { root, error: null } as const;
   } catch {
-    return "Failed to parse SVG";
+    return { error: "Failed to parse SVG" } as const;
   }
 }
 

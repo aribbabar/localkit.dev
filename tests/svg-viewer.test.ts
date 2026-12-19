@@ -1,7 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import fs from "fs";
 import path from "path";
-import { hasAnimation, validateSvg } from "../src/lib/svg";
+import { hasAnimation, inspectSvg } from "../src/lib/svg";
 
 const SVG_DIR = path.join(__dirname, "svg");
 
@@ -41,40 +41,52 @@ describe("SVG Viewer Tests", () => {
     });
   });
 
-  describe("validateSvg", () => {
-    it("should return null for valid SVG (mocked DOMParser)", () => {
-      // Mock DOMParser
-      global.DOMParser = class {
-        parseFromString(str: string, _type: string) {
-          return {
-            querySelector: (selector: string) => {
-              if (selector === "parsererror") {
-                return str.includes("INVALID") ? {} : null; // Mock parsererror element if string contains INVALID
-              }
-              return null;
-            },
-          };
-        }
-      } as any;
-
+  describe("inspectSvg", () => {
+    beforeEach(() => {
+      vi.stubGlobal(
+        "DOMParser",
+        class {
+          parseFromString(str: string, _type: string) {
+            return {
+              documentElement: {
+                localName: str.startsWith("<svg") ? "svg" : "html",
+              },
+              querySelector: (selector: string) => {
+                if (selector === "parsererror") {
+                  return str.includes("INVALID") ? {} : null; // Mock parsererror element if string contains INVALID
+                }
+                return null;
+              },
+            };
+          }
+        },
+      );
+    });
+    afterEach(() => {
+      vi.unstubAllGlobals();
+    });
+    it("requires an SVG root", () => {
       const validSvg = `<svg xmlns="http://www.w3.org/2000/svg"></svg>`;
-      expect(validateSvg(validSvg)).toBeNull();
+      expect(inspectSvg(validSvg).error).toBeNull();
+      expect(inspectSvg("<html/>").error).toBe("Expected an SVG document.");
     });
 
     it("should return error for invalid SVG (mocked DOMParser)", () => {
-      // The mock above returns a truthy value if str includes INVALID
       const invalidSvg = `<svg xmlns="http://www.w3.org/2000/svg">INVALID</svg>`;
-      expect(validateSvg(invalidSvg)).toBe("Invalid SVG markup");
+      expect(inspectSvg(invalidSvg).error).toBe("Invalid SVG markup");
     });
 
     it("should handle exceptions from DOMParser", () => {
-      global.DOMParser = class {
-        parseFromString() {
-          throw new Error("Parse error");
-        }
-      } as any;
+      vi.stubGlobal(
+        "DOMParser",
+        class {
+          parseFromString() {
+            throw new Error("Parse error");
+          }
+        },
+      );
 
-      expect(validateSvg("<svg></svg>")).toBe("Failed to parse SVG");
+      expect(inspectSvg("<svg></svg>").error).toBe("Failed to parse SVG");
     });
   });
 });

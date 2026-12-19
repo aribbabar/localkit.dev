@@ -4,13 +4,13 @@ description: "Learn how to preview SVG markup, check a viewBox, troubleshoot mis
 tool: "svg-viewer"
 accent: "cyan"
 icon: "Eye"
-lastUpdated: 2026-12-17
+lastUpdated: 2026-12-19
 order: 3
 ---
 
 ## Preview an SVG file
 
-Open your file in a text editor and paste the complete markup into the [SVG Viewer](/tools/svg-viewer/). If you want to try the controls first, load the animated sample or paste this circle.
+Drop an SVG onto the [viewer](/tools/svg-viewer/), select **Open file**, or paste markup into the editor. **Paste SVG** reads the clipboard when your browser allows it. If you want to try the controls first, load the animated sample or paste this circle.
 
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="96" height="96">
@@ -23,7 +23,8 @@ Change the radius (`r`) from 10 to 6. The circle shrinks, but the image still oc
 ## Inspect the drawing
 
 - Switch between light, dark and checkerboard backgrounds to distinguish a white fill from transparency.
-- Zoom from 25% to 400% to inspect joins, strokes and small gaps. Zoom and background changes affect only the preview.
+- Use **Fit** to see the whole drawing or select the zoom percentage to return to 100%. Zoom in and drag to pan, or open the preview in fullscreen. These controls leave the SVG unchanged.
+- Check the declared dimensions, `viewBox` and current file size below the preview.
 - Look for the **Animated** badge when the markup contains animation elements or CSS animation rules. The browser handles playback.
 
 ## Fix common preview problems
@@ -42,6 +43,6 @@ The preview displays a standalone image. Styles inherited from a surrounding web
 
 ## Copy or download
 
-Copy the edited markup or download it as `image.svg`. The viewer checks XML syntax with DOMParser and displays a local Blob URL in an image element. Downloading preserves your source markup, including any scripts or references it contains. The viewer does not sanitize it.
+Copy the edited markup or download it with the original filename. Pasted markup and the sample download as `image.svg`. **Clear** removes the current code and preview. The viewer checks XML syntax with DOMParser and displays a local Blob URL in an image element. Downloading preserves your source markup, including any scripts or references it contains. The viewer does not sanitize it.
 
 To reduce file size, run the saved file through the [SVG Optimizer](/tools/svg-optimizer/) and compare the result with the original.

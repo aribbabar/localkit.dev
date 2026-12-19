@@ -101,7 +101,7 @@ const catalog: Tool[] = [
   {
     title: "SVG Viewer",
     description:
-      "Preview SVG code with live rendering, animation playback, zoom, and background modes.",
+      "Open an SVG file or paste code to preview, zoom, pan and edit it locally.",
     icon: "Eye",
     accentColor: "cyan",
     category: "image",

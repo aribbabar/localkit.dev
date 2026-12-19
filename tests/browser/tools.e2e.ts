@@ -924,3 +924,98 @@ test("title-formatter copies the current result and clears stale feedback", asyn
   await expect(input).toBeFocused();
   await expect(button("Copy")).toBeDisabled();
 });
+
+test("svg-viewer opens, pans, fits and downloads edited files", async ({
+  page,
+}) => {
+  await openTool(page, "svg-viewer");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const editor = page.getByLabel("SVG code", { exact: true });
+  const preview = page.getByAltText("SVG preview");
+  await expect(preview).toHaveCount(0);
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><rect width="100" height="100"/></svg>';
+  const chooser = page.waitForEvent("filechooser");
+  await button("Open file").click();
+  await (
+    await chooser
+  ).setFiles({
+    name: "drawing.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from(markup),
+  });
+  await expect(editor).toHaveValue(markup);
+  await expect(page.getByText("1600 × 900 px")).toBeVisible();
+  await expect(page.getByText("viewBox 0 0 1600 900")).toBeVisible();
+  await expect(preview).toBeVisible();
+  await button("Light").click();
+  await expect(button("Light")).toHaveAttribute("aria-pressed", "true");
+  await page.getByTitle("Actual size").click();
+  await button("Zoom in").click();
+  await expect(page.getByTitle("Actual size")).toHaveText("125%");
+  const area = page.getByRole("region", { name: "SVG preview area" });
+  const position = () => area.evaluate((el) => [el.scrollLeft, el.scrollTop]);
+  await expect.poll(async () => (await position())[0]).toBeGreaterThan(0);
+  const [x, y] = await position();
+  await area.hover();
+  await page.mouse.down();
+  await page.mouse.move(500, 300, { steps: 4 });
+  await page.mouse.up();
+  expect(await position()).not.toEqual([x, y]);
+  await button("Fit").click();
+  await expect.poll(position).toEqual([0, 0]);
+  await button("Fullscreen").click();
+  await button("Exit fullscreen").click();
+  await expect(button("Fullscreen")).toBeVisible();
+  const edit = markup.replace("rect", "ellipse");
+  await editor.fill(edit);
+  await expect(editor).toHaveValue(edit);
+  const pending = page.waitForEvent("download");
+  await button("Download").click();
+  const file = await pending;
+  expect(file.suggestedFilename()).toBe("drawing.svg");
+  expect(readFileSync(await file.path(), "utf8")).toBe(edit);
+  await button("Clear").click();
+  await expect(editor).toHaveValue("");
+  await expect(preview).toHaveCount(0);
+});
+
+test("svg-viewer handles dropped files, clipboard, errors and sample", async ({
+  page,
+  context,
+}) => {
+  await openTool(page, "svg-viewer");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const editor = page.getByLabel("SVG code", { exact: true });
+  const markup =
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><circle r="22"/></svg>';
+  const transfer = await page.evaluateHandle((text) => {
+    const dt = new DataTransfer();
+    dt.items.add(new File([text], "circle.svg", { type: "image/svg+xml" }));
+    return dt;
+  }, markup);
+  await page
+    .getByRole("region", { name: "SVG preview area" })
+    .dispatchEvent("drop", { dataTransfer: transfer });
+  await expect(editor).toHaveValue(markup);
+  await editor.fill("<svg");
+  await expect(page.getByRole("alert")).toContainText("Invalid SVG");
+  await expect(button("Download")).toBeDisabled();
+  await editor.fill("<html/>");
+  await expect(page.getByRole("alert")).toContainText("Expected an SVG");
+  await button("Clear").click();
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate((text) => navigator.clipboard.writeText(text), markup);
+  await button("Paste SVG").click();
+  await expect(editor).toHaveValue(markup);
+  await expect(page.getByAltText("SVG preview")).toBeVisible();
+  await button("Clear").click();
+  await button("Try sample").click();
+  await expect(page.getByText("Animated", { exact: true })).toBeVisible();
+  await button("Copy").click();
+  await expect(button("Copied")).toBeVisible();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  expect(copied.replaceAll("\r\n", "\n")).toBe(await editor.inputValue());
+});
