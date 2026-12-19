@@ -2,6 +2,10 @@ import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockw
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
+import { MinusIcon } from "@phosphor-icons/react/dist/ssr/Minus";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
+import { downloadBlob } from "../../lib/files";
+import { generateLoremParagraphs } from "./loremParagraphs";
 import styles from "./ParagraphGeneratorApp.module.css";
 import shared from "../ui/Shared.module.css";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
@@ -9,76 +13,16 @@ import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES,
+  MIN_PARAGRAPHS,
+  MAX_PARAGRAPHS,
+  MIN_SENTENCES,
+  MAX_SENTENCES,
   loadParagraphGeneratorPreferences,
   saveParagraphGeneratorPreferences,
   type ParagraphGeneratorPreferences,
   type ParagraphSource,
   type ParagraphTone,
 } from "./preferences";
-
-const LOREM_WORDS = [
-  "lorem",
-  "ipsum",
-  "dolor",
-  "sit",
-  "amet",
-  "consectetur",
-  "adipiscing",
-  "elit",
-  "sed",
-  "do",
-  "eiusmod",
-  "tempor",
-  "incididunt",
-  "ut",
-  "labore",
-  "et",
-  "dolore",
-  "magna",
-  "aliqua",
-  "enim",
-  "ad",
-  "minim",
-  "veniam",
-  "quis",
-  "nostrud",
-  "exercitation",
-  "ullamco",
-  "laboris",
-  "nisi",
-  "aliquip",
-  "ex",
-  "ea",
-  "commodo",
-  "consequat",
-  "duis",
-  "aute",
-  "irure",
-  "reprehenderit",
-  "voluptate",
-  "velit",
-  "esse",
-  "cillum",
-  "fugiat",
-  "nulla",
-  "pariatur",
-  "excepteur",
-  "sint",
-  "occaecat",
-  "cupidatat",
-  "non",
-  "proident",
-  "sunt",
-  "culpa",
-  "qui",
-  "officia",
-  "deserunt",
-  "mollit",
-  "anim",
-  "id",
-  "est",
-  "laborum",
-];
 
 const SOURCE_OPTIONS: Array<{ value: ParagraphSource; label: string }> = [
   { value: "lorem", label: "Lorem ipsum" },
@@ -92,60 +36,15 @@ const TONE_OPTIONS: Array<{ value: ParagraphTone; label: string }> = [
   { value: "everyday", label: "Everyday" },
 ];
 
-function createSeededRandom(seed: number) {
-  let state = seed;
-  return () => {
-    state += 0x6d2b79f5;
-    let value = state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function randomInteger(random: () => number, min: number, max: number) {
-  return Math.floor(random() * (max - min + 1)) + min;
-}
-
-function pick<T>(items: T[], random: () => number) {
-  return items[randomInteger(random, 0, items.length - 1)];
-}
-
-function capitalize(value: string) {
-  return value.charAt(0).toUpperCase() + value.slice(1);
-}
-
-function generateLoremSentence(random: () => number) {
-  const wordCount = randomInteger(random, 8, 18);
-  const words = Array.from({ length: wordCount }, () =>
-    pick(LOREM_WORDS, random),
-  );
-  return `${capitalize(words.join(" "))}.`;
-}
-
-function generateLoremParagraphs(preferences: ParagraphGeneratorPreferences) {
-  const random = preferences.useSeed
-    ? createSeededRandom(preferences.seed)
-    : Math.random;
-
-  return Array.from({ length: preferences.paragraphCount }, (_, index) => {
-    const sentences = Array.from(
-      { length: preferences.sentencesPerParagraph },
-      () => generateLoremSentence(random),
-    ).join(" ");
-
-    if (!preferences.includeHeadings) return sentences;
-    return `Section ${index + 1}\n${sentences}`;
-  });
-}
-
 function countWords(value: string) {
   return value.trim().split(/\s+/).filter(Boolean).length;
 }
 
 export default function ParagraphGeneratorApp() {
-  const savedPreferences = DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES;
-  const [preferences, setPreferences] = useState(savedPreferences);
+  const [preferences, setPreferences] = useState(
+    DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES,
+  );
+  const [loading, setLoading] = useState(true);
   const [output, setOutput] = useState("");
   const [revision, setRevision] = useState(0);
   const [error, setError] = useState("");
@@ -170,6 +69,7 @@ export default function ParagraphGeneratorApp() {
     let stale = false;
     async function refresh() {
       setError("");
+      setLoading(true);
       setOutput("");
       setCopied(false);
       const paragraphs =
@@ -185,10 +85,14 @@ export default function ParagraphGeneratorApp() {
           ),
         );
     }
-    void refresh().catch(() => {
-      if (!stale)
-        setError("Could not load the generator. Choose Generate to retry.");
-    });
+    void refresh()
+      .catch(() => {
+        if (!stale)
+          setError("Could not load the generator. Choose Regenerate to retry.");
+      })
+      .finally(() => {
+        if (!stale) setLoading(false);
+      });
     return () => {
       stale = true;
     };
@@ -197,6 +101,7 @@ export default function ParagraphGeneratorApp() {
     key: K,
     value: ParagraphGeneratorPreferences[K],
   ) {
+    if (preferences[key] === value) return;
     setPreferences((previous) => ({
       ...previous,
       [key]: value,
@@ -214,270 +119,217 @@ export default function ParagraphGeneratorApp() {
     setCopied(false);
   }
 
-  function copyOutput() {
-    if (!output) return;
-    navigator.clipboard.writeText(output).then(() => {
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  async function copyOutput() {
+    try {
+      await navigator.clipboard.writeText(output);
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 1500);
-    });
+      setError("");
+    } catch {
+      setError("Could not copy. Select the text and copy it manually.");
+    }
   }
-
-  function downloadOutput() {
-    const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "paragraphs.txt";
-    link.click();
-    URL.revokeObjectURL(url);
-  }
-
+  const real = preferences.source === "faker";
   return (
-    <div className={styles.layout}>
-      {error && <p role="alert">{error}</p>}
-      <section className={styles.settings}>
-        <div className={styles.header}>
-          <div>
-            <p className={styles.eyebrow}>Configuration</p>
-            <h2 className={styles.title}>Paragraph settings</h2>
-          </div>
-          <button
-            type="button"
-            onClick={resetToDefaults}
-            className={styles.reset}
+    <div className={styles.tool}>
+      <div className={styles.controls}>
+        <div className={styles.source}>
+          <div
+            className={shared.segments}
+            role="group"
+            aria-label="Paragraph type"
           >
-            Reset
+            {SOURCE_OPTIONS.map(({ value, label }) => (
+              <button
+                key={value}
+                className={styles.option}
+                aria-pressed={preferences.source === value}
+                onClick={() => updatePreference("source", value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {real && (
+          <label className={styles.field + " " + styles.tone}>
+            Tone
+            <select
+              value={preferences.tone}
+              onChange={(e) =>
+                updatePreference("tone", e.target.value as ParagraphTone)
+              }
+            >
+              {TONE_OPTIONS.map(({ value, label }) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <Stepper
+          label="Paragraphs"
+          value={preferences.paragraphCount}
+          min={MIN_PARAGRAPHS}
+          max={MAX_PARAGRAPHS}
+          onChange={(n) => updatePreference("paragraphCount", n)}
+        />
+        <Stepper
+          label="Sentences each"
+          value={preferences.sentencesPerParagraph}
+          min={MIN_SENTENCES}
+          max={MAX_SENTENCES}
+          onChange={(n) => updatePreference("sentencesPerParagraph", n)}
+        />
+        <label className={styles.field}>
+          Spacing
+          <select
+            value={preferences.separator}
+            onChange={(e) =>
+              updatePreference(
+                "separator",
+                e.target.value as ParagraphGeneratorPreferences["separator"],
+              )
+            }
+          >
+            <option value="blank-line">Blank line</option>
+            <option value="line-break">Single break</option>
+          </select>
+        </label>
+        <label className={styles.headings}>
+          <input
+            type="checkbox"
+            checked={preferences.includeHeadings}
+            onChange={(e) =>
+              updatePreference("includeHeadings", e.target.checked)
+            }
+          />
+          Headings
+        </label>
+        <button className={styles.reset} onClick={resetToDefaults}>
+          Reset
+        </button>
+      </div>
+      {error && (
+        <p role="alert" className={styles.error}>
+          {error}
+        </p>
+      )}
+      <div className={styles.output}>
+        <div className={styles.toolbar}>
+          <button className={styles.generate} onClick={generate}>
+            <ArrowsClockwiseIcon />
+            Regenerate
+          </button>
+          <button
+            aria-label="Download text"
+            title="Download text (.txt)"
+            disabled={!output}
+            onClick={() =>
+              downloadBlob(
+                new Blob([output], { type: "text/plain;charset=utf-8" }),
+                "paragraphs.txt",
+              )
+            }
+          >
+            <DownloadSimpleIcon />
+          </button>
+          <button
+            className={styles.copy}
+            disabled={!output}
+            onClick={copyOutput}
+          >
+            {copied ? <CheckIcon /> : <CopyIcon />}
+            {copied ? "Copied" : "Copy"}
           </button>
         </div>
-
-        <div className={styles.fields}>
-          <SegmentedControl
-            label="Source"
-            options={SOURCE_OPTIONS}
-            value={preferences.source}
-            onChange={(value) => updatePreference("source", value)}
-          />
-
-          <SegmentedControl
-            disabled={preferences.source === "lorem"}
-            label="Tone"
-            options={TONE_OPTIONS}
-            value={preferences.tone}
-            onChange={(value) => updatePreference("tone", value)}
-          />
-
-          <NumberSlider
-            label="Paragraphs"
-            max={12}
-            min={1}
-            onChange={(value) => updatePreference("paragraphCount", value)}
-            value={preferences.paragraphCount}
-          />
-
-          <NumberSlider
-            label="Sentences each"
-            max={8}
-            min={2}
-            onChange={(value) =>
-              updatePreference("sentencesPerParagraph", value)
-            }
-            value={preferences.sentencesPerParagraph}
-          />
-
-          <div>
-            <label className={styles.label}>Separator</label>
-            <select
-              value={preferences.separator}
-              onChange={(event) =>
-                updatePreference(
-                  "separator",
-                  event.target
-                    .value as ParagraphGeneratorPreferences["separator"],
-                )
-              }
-              className={styles.select}
-            >
-              <option value="blank-line">Blank line</option>
-              <option value="line-break">Single line break</option>
-            </select>
-          </div>
-
-          <ToggleRow
-            checked={preferences.includeHeadings}
-            label="Include headings"
-            onChange={(checked) => updatePreference("includeHeadings", checked)}
-          />
-
-          <ToggleRow
-            checked={preferences.useSeed}
-            label="Use repeatable seed"
-            onChange={(checked) => updatePreference("useSeed", checked)}
-          />
-
-          {preferences.useSeed && (
-            <label className={shared.block}>
-              <span className={styles.label}>Seed</span>
-              <input
-                type="number"
-                min={1}
-                max={999999}
-                value={preferences.seed}
-                onChange={(event) =>
-                  updatePreference("seed", Number(event.target.value))
-                }
-                className={styles.select}
-              />
-            </label>
-          )}
-        </div>
-      </section>
-
-      <section className={styles.output}>
-        <div className={styles.toolbar}>
-          <div>
-            <p className={styles.eyebrow}>Output</p>
-            <h2 className={styles.title}>Generated copy</h2>
-            <p className={styles.summary}>
-              {wordCount} words · {characterCount} characters
-            </p>
-          </div>
-
-          <div className={shared.options}>
-            <button
-              type="button"
-              onClick={generate}
-              className={styles.generate}
-            >
-              <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
-              Generate
-            </button>
-            <button type="button" onClick={copyOutput} className={styles.copy}>
-              {copied ? (
-                <CheckIcon aria-hidden="true" className={shared.icon} />
-              ) : (
-                <CopyIcon aria-hidden="true" className={shared.icon} />
-              )}
-              {copied ? "Copied" : "Copy"}
-            </button>
-            <button
-              type="button"
-              onClick={downloadOutput}
-              className={styles.copy}
-            >
-              <DownloadSimpleIcon aria-hidden="true" className={shared.icon} />
-              Download
-            </button>
-          </div>
-        </div>
-
         <textarea
+          aria-label="Generated text"
+          readOnly={loading}
+          aria-busy={loading}
+          placeholder={loading ? "Generating…" : undefined}
           value={output}
-          onChange={(event) => setOutput(event.target.value)}
+          onChange={(event) => {
+            setOutput(event.target.value);
+            setCopied(false);
+          }}
           spellCheck={false}
           className={styles.text}
         />
-      </section>
-    </div>
-  );
-}
-
-function SegmentedControl<T extends string>({
-  disabled = false,
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  disabled?: boolean;
-  label: string;
-  onChange: (value: T) => void;
-  options: Array<{ value: T; label: string }>;
-  value: T;
-}) {
-  return (
-    <div className={disabled ? styles.disabled : ""}>
-      <label className={styles.label}>{label}</label>
-      <div className={styles.options}>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            type="button"
-            disabled={disabled}
-            onClick={() => onChange(option.value)}
-            className={`${styles.option} ${
-              value === option.value ? styles.active : styles.idle
-            }`}
-          >
-            {option.label}
-          </button>
-        ))}
+      </div>
+      <div className={styles.status}>
+        <span>
+          {wordCount} {wordCount === 1 ? "word" : "words"} · {characterCount}{" "}
+          {characterCount === 1 ? "character" : "characters"}
+        </span>
+        {real && <span>Powered by Faker</span>}
       </div>
     </div>
   );
 }
 
-function NumberSlider({
+function Stepper({
   label,
-  max,
   min,
-  onChange,
+  max,
   value,
+  onChange,
 }: {
   label: string;
-  max: number;
   min: number;
-  onChange: (value: number) => void;
+  max: number;
   value: number;
+  onChange: (n: number) => void;
 }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  function commit() {
+    if (draft !== null && draft !== "")
+      onChange(Math.max(min, Math.min(max, Math.round(Number(draft)))));
+    setDraft(null);
+  }
   return (
-    <div>
-      <div className={styles.rangeHeader}>
-        <label className={styles.rangeLabel}>{label}</label>
-        <span className={styles.value}>{value}</span>
-      </div>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        className={styles.slider}
-      />
-      <div className={styles.limits}>
-        <span>{min}</span>
-        <span>{max}</span>
+    <div className={styles.field}>
+      <span>{label}</span>
+      <div className={styles.stepper}>
+        <button
+          aria-label={"Decrease " + label.toLowerCase()}
+          disabled={value <= min}
+          onClick={() => onChange(value - 1)}
+        >
+          <MinusIcon />
+        </button>
+        <input
+          type="number"
+          inputMode="numeric"
+          aria-label={label}
+          min={min}
+          max={max}
+          value={draft ?? value}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => {
+            const { value: next, valueAsNumber: n } = e.currentTarget;
+            setDraft(next);
+            if (Number.isInteger(n) && n >= min && n <= max) onChange(n);
+          }}
+          onBlur={commit}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.currentTarget.blur();
+          }}
+        />
+        <button
+          aria-label={"Increase " + label.toLowerCase()}
+          disabled={value >= max}
+          onClick={() => onChange(value + 1)}
+        >
+          <PlusIcon />
+        </button>
       </div>
     </div>
-  );
-}
-
-function ToggleRow({
-  checked,
-  label,
-  onChange,
-}: {
-  checked: boolean;
-  label: string;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={() => onChange(!checked)}
-      className={`${styles.toggle} ${
-        checked ? styles.active : styles.unselected
-      }`}
-    >
-      <span className={styles.name}>{label}</span>
-      <span
-        className={`${styles.track} ${checked ? shared.selected : styles.off}`}
-      >
-        <span
-          className={`${styles.thumb} ${
-            checked ? styles.thumbOn : shared.thumbOff
-          }`}
-        />
-      </span>
-    </button>
   );
 }

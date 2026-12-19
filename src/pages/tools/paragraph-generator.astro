@@ -1,7 +1,7 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ParagraphIcon } from "@phosphor-icons/react/dist/ssr/Paragraph";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
@@ -11,7 +11,7 @@ import ParagraphGeneratorApp from "../../components/paragraph-generator/Paragrap
 const pageTitle =
   "Paragraph Generator – Copy Lorem Ipsum or Sample Text | LocalKit";
 const pageDescription =
-  "Generate placeholder paragraphs to copy and paste into a mockup. Choose lorem ipsum or realistic sample text, set sentence counts and repeat a seed.";
+  "Generate placeholder paragraphs to copy and paste into a mockup. Choose lorem ipsum or realistic sample text, adjust sentence counts and add headings.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -49,15 +49,10 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class={shared.page}>
-    <div class={shared.effects}>
-      <div class={shared.cyanGlow}></div>
-      <div class={shared.imageHalo}></div>
-    </div>
-
+  <main class={styles.compactPage}>
     <div class={shared.container}>
-      <div class={shared.pageHeader}>
-        <a href="/" class={shared.backLink}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
@@ -67,13 +62,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>Paragraph Generator</h1>
         </div>
-      </div>
-
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your text and preferences stay in this browser
-        </span>
       </div>
 
       <ParagraphGeneratorApp client:load />

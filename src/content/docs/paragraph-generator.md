@@ -10,17 +10,17 @@ order: 11
 
 ## Getting started
 
-Choose lorem ipsum for layout tests or generate sample sentences to see how a draft might read.
+Select **Copy** to use the text immediately. Choose **Real paragraphs** to switch from lorem ipsum to business, product, technical or everyday writing.
 
-Set the number of paragraphs and sentences, then choose headings and separators. The realistic text option offers business, product, technical and everyday writing styles.
+Type a count or use the plus and minus buttons. Changes to counts, tone, spacing or headings replace the text automatically. **Regenerate** gives you a new passage with the current settings.
 
-To reproduce the same passage, reuse the seed and settings. You can edit the result, copy it or save it as a `.txt` file. Your browser remembers the settings.
+You can edit the result before copying or downloading it as a `.txt` file. Save your edits before changing settings. Your browser remembers the settings.
 
 ## How it works
 
 Lorem ipsum comes from a local word list. The realistic option loads `@faker-js/faker` to generate sample sentences.
 
-The generator checks your saved settings when you open the page. It applies the counts, tone, headings, separator and optional seed, then shows the result with word and character counts. Changes to the settings go into local storage.
+The generator checks your saved settings when you open the page. It applies the counts, tone, headings and spacing, then shows the result with word and character counts. Changes to the settings go into local storage.
 
 ### Source files
 
@@ -40,7 +40,6 @@ Everything runs in the browser. Generated paragraphs are never uploaded, and onl
 - **Generator package**: `@faker-js/faker`
 - **Persistence**: `localStorage`
 - **Output formats**: Editable text area, clipboard, and plain text download
-- **Seed support**: Optional repeatable generation for stable mockups and tests
 - **Browser support**: All modern browsers with standard clipboard, Blob, and local storage APIs
 
 ## FAQs
@@ -51,8 +50,8 @@ Everything runs in the browser. Generated paragraphs are never uploaded, and onl
 
 ### Are the realistic paragraphs real data?
 
-No. They are synthetic paragraphs assembled from faker-generated names, companies, products, places, and technical terms. They may look plausible, but they are fake.
+No. The generator combines sample sentences with fictional names, places and numbers from Faker. Long passages may reuse sentence patterns.
 
 ### Can I restore the original settings?
 
-Yes. Use **Reset** to return to the default lorem ipsum setup: four paragraphs, four sentences each, blank-line separators, no headings, and no repeatable seed.
+**Reset** restores four paragraphs of lorem ipsum with four sentences each, blank lines between paragraphs and no headings.

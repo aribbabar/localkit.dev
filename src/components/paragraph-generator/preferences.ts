@@ -13,18 +13,14 @@ export interface ParagraphGeneratorPreferences {
   sentencesPerParagraph: number;
   separator: ParagraphSeparator;
   includeHeadings: boolean;
-  useSeed: boolean;
-  seed: number;
 }
 
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
 
-const MIN_PARAGRAPHS = 1;
-const MAX_PARAGRAPHS = 12;
-const MIN_SENTENCES = 2;
-const MAX_SENTENCES = 8;
-const MIN_SEED = 1;
-const MAX_SEED = 999999;
+export const MIN_PARAGRAPHS = 1;
+export const MAX_PARAGRAPHS = 12;
+export const MIN_SENTENCES = 2;
+export const MAX_SENTENCES = 8;
 
 export const DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES: ParagraphGeneratorPreferences =
   {
@@ -34,8 +30,6 @@ export const DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES: ParagraphGeneratorPreferen
     sentencesPerParagraph: 4,
     separator: "blank-line",
     includeHeadings: false,
-    useSeed: false,
-    seed: 2026,
   };
 
 function clampInteger(
@@ -99,16 +93,6 @@ export function sanitizeParagraphGeneratorPreferences(
       typeof candidate.includeHeadings === "boolean"
         ? candidate.includeHeadings
         : DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES.includeHeadings,
-    useSeed:
-      typeof candidate.useSeed === "boolean"
-        ? candidate.useSeed
-        : DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES.useSeed,
-    seed: clampInteger(
-      candidate.seed,
-      DEFAULT_PARAGRAPH_GENERATOR_PREFERENCES.seed,
-      MIN_SEED,
-      MAX_SEED,
-    ),
   };
 }
 

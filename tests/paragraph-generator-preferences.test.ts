@@ -8,7 +8,7 @@ import {
 } from "../src/components/paragraph-generator/preferences";
 
 describe("paragraph generator preferences", () => {
-  it("loads saved preferences from storage", () => {
+  it("keeps saved preferences and ignores the retired seed options", () => {
     const storage = {
       getItem: vi.fn(() =>
         JSON.stringify({
@@ -32,8 +32,6 @@ describe("paragraph generator preferences", () => {
       sentencesPerParagraph: 5,
       separator: "line-break",
       includeHeadings: true,
-      useSeed: true,
-      seed: 12345,
     });
   });
 
@@ -57,8 +55,6 @@ describe("paragraph generator preferences", () => {
         sentencesPerParagraph: -4,
         separator: "comma",
         includeHeadings: "yes",
-        useSeed: "no",
-        seed: 0,
       }),
     ).toEqual({
       source: "lorem",
@@ -67,8 +63,6 @@ describe("paragraph generator preferences", () => {
       sentencesPerParagraph: 2,
       separator: "blank-line",
       includeHeadings: false,
-      useSeed: false,
-      seed: 1,
     });
   });
 
@@ -86,8 +80,6 @@ describe("paragraph generator preferences", () => {
         sentencesPerParagraph: 10,
         separator: "line-break",
         includeHeadings: true,
-        useSeed: true,
-        seed: 9999999,
       },
       storage,
     );
@@ -101,8 +93,6 @@ describe("paragraph generator preferences", () => {
         sentencesPerParagraph: 8,
         separator: "line-break",
         includeHeadings: true,
-        useSeed: true,
-        seed: 999999,
       }),
     );
   });
