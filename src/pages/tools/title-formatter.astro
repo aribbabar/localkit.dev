@@ -1,6 +1,5 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { TextTIcon } from "@phosphor-icons/react/dist/ssr/TextT";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -26,9 +25,9 @@ const jsonLd = {
     "Title case conversion",
     "Sentence case conversion",
     "Uppercase and lowercase conversion",
-    "First letter capitalization",
+    "Capitalize each word",
     "Alternating case conversion",
-    "Toggle case conversion",
+    "Invert each letter’s case",
     "Saved format preference in local storage",
     "100% client-side processing",
   ],
@@ -63,13 +62,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>Title Formatter</h1>
         </div>
-      </div>
-
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          This browser remembers your last format
-        </span>
       </div>
 
       <TitleFormatterApp client:load />

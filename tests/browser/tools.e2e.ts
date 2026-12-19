@@ -798,3 +798,74 @@ test("path-converter ignores stale writes and selects output if copying fails", 
   await input.fill("new");
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("title-formatter starts empty and remembers only the selected format", async ({
+  page,
+}) => {
+  await openTool(page, "title-formatter");
+  const input = page.getByLabel("Input", { exact: true });
+  const output = page.getByLabel("Output", { exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await expect(input).toHaveValue("");
+  await expect(button("Copy")).toBeDisabled();
+  await expect(button("Clear")).toBeDisabled();
+  await expect(
+    page.getByRole("group", { name: "Format" }).getByRole("button"),
+  ).toHaveCount(7);
+  await input.fill(
+    "using GitHub and the NASA API\ndesign systems: a guide for teams",
+  );
+  await expect(output).toHaveValue(
+    "Using GitHub and the NASA API\nDesign Systems: A Guide for Teams",
+  );
+  await input.fill("Hello WORLD");
+  await button("Alternate Case").click();
+  await expect(output).toHaveValue("HeLlO wOrLd");
+  await button("Toggle Case").click();
+  await expect(output).toHaveValue("hELLO world");
+  await expect
+    .poll(() =>
+      page.evaluate(() => localStorage.getItem("localkit:title-formatter")),
+    )
+    .toBe(JSON.stringify({ mode: "toggle" }));
+  await page.reload();
+  await expect(button("Toggle Case")).toHaveAttribute("aria-pressed", "true");
+  await expect(input).toHaveValue("");
+  await expect(output).toHaveValue("");
+});
+
+test("title-formatter copies the current result and clears stale feedback", async ({
+  page,
+}) => {
+  await openTool(page, "title-formatter");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: {
+        writeText: async (value: string) => {
+          document.body.dataset.copied = value;
+        },
+      },
+    });
+  });
+  const input = page.getByLabel("Input", { exact: true });
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await input.fill("the art of writing");
+  await input.press("Control+Enter");
+  await expect(button("Copied")).toBeVisible();
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-copied",
+    "The Art of Writing",
+  );
+  await button("Capitalize Each Word").click();
+  await expect(button("Copy")).toBeVisible();
+  await input.press("Meta+Enter");
+  await expect(page.locator("body")).toHaveAttribute(
+    "data-copied",
+    "The Art Of Writing",
+  );
+  await button("Clear").click();
+  await expect(input).toBeFocused();
+  await expect(button("Copy")).toBeDisabled();
+});

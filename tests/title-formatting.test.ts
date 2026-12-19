@@ -34,12 +34,39 @@ describe("title formatting", () => {
     );
   });
 
-  it("formats toggle case", () => {
+  it("inverts existing letter case without changing spacing or punctuation", () => {
+    expect(formatTitle("Hello WORLD", "toggle")).toBe("hELLO world");
     expect(formatTitle("LocalKit TITLE 2026", "toggle")).toBe(
-      "lOcAlKiT tItLe 2026",
+      "lOCALkIT title 2026",
     );
-    expect(formatTitle("the quick brown fox", "toggle")).toBe(
-      "tHe QuIcK bRoWn FoX",
+    expect(formatTitle("Été!\nÅβ", "toggle")).toBe("éTÉ!\nåΒ");
+  });
+  it.each([
+    [
+      "using GitHub and the NASA API with iOS",
+      "Using GitHub and the NASA API with iOS",
+    ],
+    ["iOS: a guide to GitHub APIs", "iOS: A Guide to GitHub APIs"],
+    ["design systems: a guide for teams", "Design Systems: A Guide for Teams"],
+    ["the state-of-the-art guide", "The State-of-the-Art Guide"],
+    ["building apps for iOS", "Building Apps for iOS"],
+    [
+      "  A GUIDE TO TOOLS\r\n\r\nNode.js and GitHub  ",
+      "  A Guide to Tools\r\n\r\nNode.js and GitHub  ",
+    ],
+    ["a way in  ", "A Way In  "],
+  ])("formats %s", (input, expected) =>
+    expect(formatTitle(input, "title")).toBe(expected),
+  );
+  it("handles quotes and list markers in sentence case", () => {
+    expect(
+      formatTitle(
+        '"HELLO WORLD." NEXT STEP!\n- SECOND ITEM\n2. THIRD ITEM',
+        "sentence",
+      ),
+    ).toBe('"Hello world." Next step!\n- Second item\n2. Third item');
+    expect(formatTitle("iOS and the NASA API", "sentence")).toBe(
+      "iOS and the NASA API",
     );
   });
 });

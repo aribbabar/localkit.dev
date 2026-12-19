@@ -1,34 +1,8 @@
-.label {
-  margin-bottom: var(--space-2);
-  display: block;
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-}
-.active {
-  border-color: color-mix(in oklab, var(--color-accent-teal) 25%, transparent);
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-teal) 15%,
-    transparent
-  );
-  color: var(--color-accent-teal);
-}
-.idle {
-  border-color: var(--color-border-card);
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-muted);
-}
-@media (hover: hover) {
-  .idle:hover {
-    border-color: var(--color-border-card-hover);
-    color: var(--color-text-secondary);
-  }
-}
 .option {
   border-radius: var(--radius-lg);
-  border-width: 1px;
+  border: 1px solid var(--color-border-card);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
   padding-inline: var(--space-3);
   padding-block: var(--space-2);
   font-size: var(--text-sm);
@@ -36,87 +10,25 @@
   font-weight: var(--font-weight-medium);
   transition: var(--transition-colors);
 }
-.header {
-  margin-bottom: var(--space-1-5);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-.action {
-  border-radius: var(--radius-md);
-  padding-inline: var(--space-2);
-  padding-block: var(--space-1);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  color: var(--color-text-muted);
-  transition: var(--transition-colors);
+
+.option[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--color-accent-teal) 32%, transparent);
+  background: color-mix(in oklab, var(--color-accent-teal) 14%, transparent);
+  color: color-mix(
+    in oklab,
+    var(--color-accent-teal) 70%,
+    var(--color-text-primary)
+  );
 }
 @media (hover: hover) {
-  .action:hover {
-    background-color: var(--color-bg-secondary);
-    color: var(--color-text-secondary);
+  .option:hover {
+    border-color: var(--color-border-card-hover);
+    color: var(--color-text-primary);
   }
 }
-.action:disabled {
-  pointer-events: none;
-  opacity: 40%;
-}
-.input {
-  width: 100%;
-  resize: vertical;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-card);
-  background-color: var(--color-bg-secondary);
-  padding-inline: var(--space-3);
-  padding-block: var(--space-2-5);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-primary);
-  transition: var(--transition-colors);
-}
-.input::placeholder {
-  color: color-mix(in oklab, var(--color-text-muted) 50%, transparent);
-}
-.input:focus {
-  border-color: color-mix(in oklab, var(--color-accent-teal) 40%, transparent);
-  outline-style: none;
-  box-shadow: 0 0 0 1px
-    color-mix(in oklab, var(--color-accent-teal) 20%, transparent);
-}
-.copy {
-  border-radius: var(--radius-md);
-  padding-inline: var(--space-2);
-  padding-block: var(--space-1);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  color: var(--color-text-muted);
-  transition: var(--transition-colors);
-}
-@media (hover: hover) {
-  .copy:hover {
-    background-color: color-mix(
-      in oklab,
-      var(--color-accent-teal) 10%,
-      transparent
-    );
-    color: var(--color-accent-teal);
+@media (max-width: 30rem) {
+  .option {
+    padding-inline: var(--space-2);
+    font-size: var(--text-xs);
   }
-}
-.copy:disabled {
-  pointer-events: none;
-  opacity: 40%;
-}
-.output {
-  min-height: 7rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-border-card);
-  background-color: color-mix(in oklab, var(--color-bg-card) 60%, transparent);
-  padding-inline: var(--space-3);
-  padding-block: var(--space-2-5);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  overflow-wrap: break-word;
-  white-space: pre-wrap;
-  color: var(--color-text-primary);
 }
