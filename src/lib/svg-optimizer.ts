@@ -79,29 +79,42 @@ export async function optimizeNamedSvg(
   name: string,
   svgString: string,
 ): Promise<OptimizedSvgResult> {
-  const originalBuffer = toArrayBuffer(svgString);
-  const optimizedAsset = await optimizeSvgAsset(name, svgString);
-  const bytesSaved = Math.max(
-    0,
-    originalBuffer.byteLength - optimizedAsset.buffer.byteLength,
+  return optimizeSource(
+    name,
+    svgString,
+    new Blob([svgString], { type: "image/svg+xml" }),
   );
+}
 
+async function optimizeSource(
+  name: string,
+  originalSvgString: string,
+  original: Blob,
+): Promise<OptimizedSvgResult> {
+  const candidate = await optimizeSvgAsset(name, originalSvgString);
+  // Keep the uploaded bytes intact, including any UTF-8 BOM, unless we save space.
+  const asset =
+    candidate.blob.size < original.size
+      ? candidate
+      : {
+          name,
+          svgString: originalSvgString,
+          blob: original,
+          buffer: await original.arrayBuffer(),
+        };
+  const bytesSaved = original.size - asset.blob.size;
   return {
-    ...optimizedAsset,
-    originalSvgString: svgString,
-    originalBytes: originalBuffer.byteLength,
-    optimizedBytes: optimizedAsset.buffer.byteLength,
+    ...asset,
+    originalSvgString,
+    originalBytes: original.size,
+    optimizedBytes: asset.blob.size,
     bytesSaved,
-    savedPercent:
-      originalBuffer.byteLength > 0
-        ? (bytesSaved / originalBuffer.byteLength) * 100
-        : 0,
+    savedPercent: original.size ? (bytesSaved / original.size) * 100 : 0,
   };
 }
 
 export async function optimizeSvgFile(file: File) {
-  const svgString = await file.text();
-  return optimizeNamedSvg(file.name, svgString);
+  return optimizeSource(file.name, await file.text(), file);
 }
 
 export async function optimizeSvgBatch(

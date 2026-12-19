@@ -258,12 +258,6 @@ test("image worker cancellation, retry and repeated conversion", async ({
 for (const [slug, file, button, done] of [
   ["pdf-tools", "pdf/sample1.pdf", "Convert to Images", "Complete"],
   [
-    "svg-optimizer",
-    "svg/sample1.svg",
-    "Optimize with svgtidy",
-    "Optimization complete",
-  ],
-  [
     "image-to-svg",
     "images/PNG.png",
     "Convert with Potrace",
@@ -1018,4 +1012,71 @@ test("svg-viewer handles dropped files, clipboard, errors and sample", async ({
   await expect(button("Copied")).toBeVisible();
   const copied = await page.evaluate(() => navigator.clipboard.readText());
   expect(copied.replaceAll("\r\n", "\n")).toBe(await editor.inputValue());
+});
+
+test("svg-optimizer compares artwork and code and preserves unchanged downloads", async ({
+  page,
+  context,
+}) => {
+  await openTool(page, "svg-optimizer");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  const picker = page.locator("input[type=file]");
+  await picker.setInputFiles("tests/svg/sample1.svg");
+  await expect(button("Download sample1.svg")).toBeEnabled();
+  const image = page.getByRole("img", { name: "sample1.svg" });
+  await expect(image).toBeVisible();
+  await button("Dark").click();
+  await expect(button("Dark")).toHaveAttribute("aria-pressed", "true");
+  await button("Code").click();
+  await button("Original").click();
+  const source = readFileSync("tests/svg/sample1.svg", "utf8");
+  const code = page.locator("pre");
+  expect((await code.textContent())?.replaceAll("\r\n", "\n")).toBe(
+    source.replaceAll("\r\n", "\n"),
+  );
+  await button("Optimized").click();
+  const compressed = await code.textContent();
+  expect(Buffer.byteLength(compressed!)).toBeLessThan(
+    Buffer.byteLength(source),
+  );
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await button("Copy").click();
+  await expect(button("Copied")).toBeVisible();
+  expect(
+    (await page.evaluate(() => navigator.clipboard.readText())).replaceAll(
+      "\r\n",
+      "\n",
+    ),
+  ).toBe(compressed!.replaceAll("\r\n", "\n"));
+  await button("Preview").click();
+  const chooser = page.waitForEvent("filechooser");
+  await button("Add files").click();
+  await (await chooser).setFiles("public/favicon.svg");
+  await expect(page.getByText("Unchanged", { exact: true })).toBeVisible();
+  const original = readFileSync("public/favicon.svg");
+  const single = page.waitForEvent("download");
+  await button("Download favicon.svg").click();
+  expect(readFileSync(await (await single).path())).toEqual(original);
+  await picker.setInputFiles({
+    name: "invalid.svg",
+    mimeType: "image/svg+xml",
+    buffer: Buffer.from("invalid"),
+  });
+  await expect(page.getByText("Failed", { exact: true })).toBeVisible();
+  await expect(button("Download invalid.svg")).toBeDisabled();
+  await page.getByText("sample1.svg", { exact: true }).click();
+  await expect(image).toBeVisible();
+  const pending = page.waitForEvent("download");
+  await button("Download ZIP").click();
+  const { default: JSZip } = await import("jszip");
+  const zip = await JSZip.loadAsync(readFileSync(await (await pending).path()));
+  expect(Object.keys(zip.files)).toEqual(["sample1.svg", "favicon.svg"]);
+  expect(await zip.file("favicon.svg")!.async("nodebuffer")).toEqual(original);
+  expect(await zip.file("sample1.svg")!.async("string")).toBe(compressed);
+  await button("Remove favicon.svg").click();
+  await expect(button("Download ZIP")).toHaveCount(0);
+  await expect(button("Download sample1.svg")).toBeEnabled();
+  await button("Clear").click();
+  await expect(page.getByText("Browse files")).toBeVisible();
 });

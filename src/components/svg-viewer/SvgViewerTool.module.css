@@ -80,33 +80,6 @@
   background: var(--color-bg-card-hover);
   color: var(--color-text-primary);
 }
-.viewer .swatch {
-  padding: var(--space-1-5);
-  width: 2rem;
-  border: 1px solid transparent;
-}
-.swatch span {
-  height: 1.125rem;
-  width: 1.125rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border-card-hover);
-}
-[data-bg="dark"] {
-  background-color: #0c0c1d;
-}
-[data-bg="light"] {
-  background-color: #fff;
-}
-[data-bg="checker"] {
-  background: repeating-conic-gradient(
-      var(--color-bg-secondary) 0 25%,
-      var(--color-bg-card) 0 50%
-    )
-    0 0/20px 20px;
-}
-.swatch [data-bg="checker"] {
-  background: repeating-conic-gradient(#aaa 0 25%, white 0 50%) 0 0/8px 8px;
-}
 .zoom,
 .actions {
   gap: var(--space-1);

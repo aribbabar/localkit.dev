@@ -57,6 +57,28 @@ describe("svg optimizer", () => {
     expect(result.blob.type).toBe("image/svg+xml");
   });
 
+  it.each(["<svg>y</svg>", "<svg>longer</svg>", "<svg>✓</svg>"])(
+    "keeps the original when %s is no smaller",
+    async (candidate) => {
+      const source = "<svg>x</svg>";
+      optimizeMock.mockReturnValueOnce(candidate);
+      const result = await optimizeNamedSvg("tiny.svg", source);
+      expect(result.svgString).toBe(source);
+      expect(await result.blob.text()).toBe(source);
+      expect(new TextDecoder().decode(result.buffer)).toBe(source);
+      expect(result.optimizedBytes).toBe(result.originalBytes);
+      expect(result.bytesSaved).toBe(0);
+      expect(result.savedPercent).toBe(0);
+    },
+  );
+  it("preserves uploaded bytes when optimization increases size", async () => {
+    const file = new File(["\uFEFF<svg>x</svg>"], "test.svg");
+    optimizeMock.mockReturnValueOnce("<svg>longer</svg>");
+    const [result] = await optimizeSvgBatch([file]);
+    expect(result.originalBytes).toBe(file.size);
+    expect(result.buffer).toEqual(await file.arrayBuffer());
+    expect(await result.blob.arrayBuffer()).toEqual(await file.arrayBuffer());
+  });
   it("optimizes batches and surfaces per-file failures", async () => {
     optimizeMock.mockImplementationOnce(() => {
       throw new Error("bad svg");

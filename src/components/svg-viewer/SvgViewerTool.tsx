@@ -14,7 +14,8 @@ import styles from "./SvgViewerTool.module.css";
 import { useState, useRef, useEffect, useMemo } from "react";
 import { inspectSvg, hasAnimation } from "../../lib/svg";
 
-type BgMode = "dark" | "light" | "checker";
+import { PreviewBackground, type BgMode } from "../ui/PreviewBackground";
+import bg from "../ui/PreviewBackground.module.css";
 
 const SAMPLE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
   <circle cx="100" cy="100" r="80" fill="#a855f7" opacity="0.8">
@@ -248,29 +249,7 @@ export default function SvgViewerTool() {
         {source && (
           <div className={styles.toolbar}>
             <div className={styles.row}>
-              <div
-                className={shared.segments}
-                role="group"
-                aria-label="Preview background"
-              >
-                {(["light", "dark", "checker"] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    className={styles.swatch}
-                    aria-pressed={background === mode}
-                    title={
-                      mode === "checker"
-                        ? "Checkerboard"
-                        : mode === "light"
-                          ? "Light"
-                          : "Dark"
-                    }
-                    onClick={() => setBackground(mode)}
-                  >
-                    <span data-bg={mode} />
-                  </button>
-                ))}
-              </div>
+              <PreviewBackground value={background} onChange={setBackground} />
               {!full && open}
             </div>
             <div className={styles.zoom}>
@@ -327,7 +306,7 @@ export default function SvgViewerTool() {
           </div>
         )}
         <div
-          className={styles.viewport}
+          className={`${styles.viewport} ${bg.surface}`}
           ref={viewport}
           data-bg={ready ? background : undefined}
           data-pan={canPan}

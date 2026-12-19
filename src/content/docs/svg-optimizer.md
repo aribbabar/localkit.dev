@@ -4,21 +4,21 @@ description: "Reduce the size of SVG files in your browser with svgtidy."
 tool: "svg-optimizer"
 accent: "cyan"
 icon: "ArrowsInSimple"
-lastUpdated: 2026-04-18
+lastUpdated: 2026-12-19
 order: 4
 ---
 
 ## Getting started
 
-Drop in one or more SVG files. Compare the original markup with the optimized version, then download each file or save the batch as a ZIP.
+Drop one or more SVG files into the optimizer. Each batch starts automatically. **Add files** processes new files and keeps the results you already have.
 
-Design tools often leave comments, metadata and extra groups in exported SVGs. Check the result before replacing an original, especially if you rely on hidden elements.
+Select a file and switch between **Original** and **Optimized** to check the artwork. Try a light, dark or checkerboard background to inspect transparency. Choose **Code** to compare or copy the markup.
 
-Check the size comparison to see how many bytes you saved and the percentage change for each file.
+The results list shows each file’s size before and after optimization. **Unchanged** means the new version was the same size or larger, so the optimizer kept the original file. Download files individually or choose **Download ZIP** for multiple results. Files that failed are excluded from the ZIP.
 
 ## How it works
 
-The browser reads each SVG as text. When you start optimization, it loads the WebAssembly build of `svgtidy` to remove redundant markup. For batch downloads, `jszip` packages the results into a single archive.
+The browser reads each SVG as text. It loads the WebAssembly build of `svgtidy` to remove redundant markup. For batch downloads, `jszip` packages the results into a single archive.
 
 ### Source files
 
