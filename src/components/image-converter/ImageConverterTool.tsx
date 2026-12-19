@@ -1,11 +1,8 @@
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
-import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
-import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "../ui/Shared.module.css";
-import { useFileDrop } from "../../hooks/useFileDrop";
+import ConverterWorkspace from "../ui/ConverterWorkspace";
 import {
   type DownloadFile,
   toDownloadFile,
@@ -146,14 +143,6 @@ export default function ImageConverterTool() {
     setConvertedFiles([]);
   }
 
-  const {
-    isDragging,
-    handleFileInputChange,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useFileDrop(addFiles, isConverting);
-
   function removeFile(index: number) {
     setConvertedFiles([]);
     setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
@@ -198,12 +187,7 @@ export default function ImageConverterTool() {
   }
 
   async function downloadAll() {
-    if (!convertedFiles.length || isZipping) return;
-
-    if (convertedFiles.length === 1) {
-      downloadFile(convertedFiles[0]);
-      return;
-    }
+    if (convertedFiles.length < 2 || isZipping) return;
 
     setStatus("zipping");
     try {
@@ -219,206 +203,138 @@ export default function ImageConverterTool() {
     <div className={shared.toolGrid}>
       {errorNotice}
 
-      <div className={shared.sections}>
-        <div
-          className={`${shared.dropZone} ${
-            isDragging ? shared.dragActive : shared.dragIdle
-          }`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          <input
-            type="file"
-            aria-label="Choose images to convert"
-            multiple
-            accept={ACCEPTED_INPUTS}
-            className={shared.fileInput}
-            onChange={handleFileInputChange}
-          />
+      <ConverterWorkspace
+        kind="image"
+        files={selectedFiles}
+        accept={ACCEPTED_INPUTS}
+        hint="PNG, JPG, GIF, HEIC, TIFF and more"
+        disabled={isConverting}
+        onAdd={addFiles}
+        onClear={clearFiles}
+        onRemove={removeFile}
+      >
+        <div className={shared.panel}>
+          <h2 className={shared.sectionTitle}>Conversion settings</h2>
 
-          <div className={shared.uploadBadge}>
-            <UploadSimpleIcon
-              aria-hidden="true"
-              className={shared.uploadIcon}
-            />
-          </div>
-
-          <p className={shared.heading}>
-            Drop images here or <span className={shared.highlight}>browse</span>
-          </p>
-          <p className={shared.fileHint}>PNG, JPG, GIF, HEIC, TIFF and more</p>
-        </div>
-      </div>
-
-      <div className={shared.stack}>
-        {hasFiles && (
-          <div className={shared.panel}>
-            <div className={shared.sectionHeader}>
-              <h3 className={shared.heading}>
-                Selected Files{" "}
-                <span className={shared.muted}>({selectedFiles.length})</span>
-              </h3>
-              <button
-                type="button"
-                disabled={isConverting}
-                onClick={clearFiles}
-                className={shared.clearButton}
-              >
-                Clear all
-              </button>
-            </div>
-
-            <div className={shared.fileList}>
-              {selectedFiles.map((file, index) => (
-                <div
-                  key={`${file.name}-${file.size}-${index}`}
-                  className={shared.fileRow}
-                >
-                  <div className={styles.badge}>
-                    <ImageIcon aria-hidden="true" className={styles.fileIcon} />
-                  </div>
-                  <div className={shared.fileDetails}>
-                    <p className={shared.fileName}>{file.name}</p>
-                    <p className={shared.microcopy}>{formatSize(file.size)}</p>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={isConverting}
-                    onClick={() => removeFile(index)}
-                    className={shared.removeButton}
-                    aria-label={`Remove ${file.name}`}
-                  >
-                    <XIcon aria-hidden="true" className={shared.icon} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {hasFiles && (
-          <div className={shared.panel}>
-            <h3 className={shared.sectionTitle}>Conversion Settings</h3>
-
-            <div className={shared.stack}>
-              <div>
-                <label htmlFor="output-format" className={shared.fieldLabel}>
-                  Output Format
-                </label>
-                <select
-                  id="output-format"
-                  value={outputFormat}
-                  onChange={(e) => setOutputFormat(e.target.value)}
-                  className={shared.select}
-                >
-                  {outputFormats.map((format) => (
-                    <option key={format.ext} value={format.ext}>
-                      {format.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {showQuality && (
-                <div>
-                  <label htmlFor="quality-slider" className={shared.labelRow}>
-                    <span>Quality</span>
-                    <span className={shared.value}>{quality}%</span>
-                  </label>
-                  <input
-                    type="range"
-                    id="quality-slider"
-                    min="1"
-                    max="100"
-                    value={quality}
-                    onChange={(e) => setQuality(Number(e.target.value))}
-                    className={`${styles.qualityRange} ${shared.control}`}
-                  />
-                </div>
-              )}
-
-              <div>
-                <label htmlFor="resize-input" className={shared.fieldLabel}>
-                  Resize <span className={shared.muted}>(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  id="resize-input"
-                  placeholder="e.g. 800x600 or 50%"
-                  value={resize}
-                  onChange={(e) => setResize(e.target.value)}
-                  className={styles.resize}
-                />
-              </div>
-
-              <label className={shared.checkboxLabel}>
-                <input
-                  type="checkbox"
-                  checked={stripMetadata}
-                  onChange={(e) => setStripMetadata(e.target.checked)}
-                  className={shared.visuallyHidden}
-                />
-                <div
-                  className={`${shared.checkbox} ${
-                    stripMetadata ? styles.checked : shared.inactive
-                  }`}
-                >
-                  <CheckIcon
-                    aria-hidden="true"
-                    className={`${shared.checkIcon} ${stripMetadata ? shared.block : shared.hidden}`}
-                  />
-                </div>
-                <span className={shared.description}>
-                  Strip metadata (EXIF, etc.)
-                </span>
+          <div className={shared.stack}>
+            <div>
+              <label htmlFor="output-format" className={shared.fieldLabel}>
+                Output Format
               </label>
+              <select
+                id="output-format"
+                value={outputFormat}
+                onChange={(e) => setOutputFormat(e.target.value)}
+                className={shared.select}
+              >
+                {outputFormats.map((format) => (
+                  <option key={format.ext} value={format.ext}>
+                    {format.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <button
-              type="button"
-              onClick={convertFiles}
-              disabled={status !== "idle"}
-              className={styles.convert}
-            >
-              <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
-              {loading
-                ? "Loading ImageMagick…"
-                : isConverting
-                  ? "Converting..."
-                  : "Convert"}
-            </button>
-          </div>
-        )}
+            {showQuality && (
+              <div>
+                <label htmlFor="quality-slider" className={shared.labelRow}>
+                  <span>Quality</span>
+                  <span className={shared.value}>{quality}%</span>
+                </label>
+                <input
+                  type="range"
+                  id="quality-slider"
+                  min="1"
+                  max="100"
+                  value={quality}
+                  onChange={(e) => setQuality(Number(e.target.value))}
+                  className={`${styles.qualityRange} ${shared.control}`}
+                />
+              </div>
+            )}
 
-        {isConverting && (
-          <button type="button" onClick={cancel} className={styles.cancel}>
-            Cancel conversion
-          </button>
-        )}
-        {isConverting && (
-          <div className={shared.panel}>
-            <div className={shared.progressHeader}>
-              <span className={shared.label}>Converting...</span>
-              <span className={shared.fileSize}>
-                {progress.done}/{progress.total}
-              </span>
-            </div>
-            <div className={shared.progressTrack}>
-              <div
-                className={shared.progressFill}
-                style={{
-                  width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
-                }}
+            <div>
+              <label htmlFor="resize-input" className={shared.fieldLabel}>
+                Resize <span className={shared.muted}>(optional)</span>
+              </label>
+              <input
+                type="text"
+                id="resize-input"
+                placeholder="e.g. 800x600 or 50%"
+                value={resize}
+                onChange={(e) => setResize(e.target.value)}
+                className={styles.resize}
               />
             </div>
-          </div>
-        )}
 
-        {convertedFiles.length > 0 && (
-          <div className={shared.panel}>
-            <div className={shared.sectionHeader}>
-              <h3 className={shared.successTitle}>Conversion Complete</h3>
+            <label className={shared.checkboxLabel}>
+              <input
+                type="checkbox"
+                checked={stripMetadata}
+                onChange={(e) => setStripMetadata(e.target.checked)}
+                className={shared.visuallyHidden}
+              />
+              <div
+                className={`${shared.checkbox} ${
+                  stripMetadata ? styles.checked : shared.inactive
+                }`}
+              >
+                <CheckIcon
+                  aria-hidden="true"
+                  className={`${shared.checkIcon} ${stripMetadata ? shared.block : shared.hidden}`}
+                />
+              </div>
+              <span className={shared.description}>
+                Strip metadata (EXIF, etc.)
+              </span>
+            </label>
+          </div>
+
+          <button
+            type="button"
+            onClick={convertFiles}
+            disabled={status !== "idle"}
+            className={styles.convert}
+          >
+            <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
+            {loading
+              ? "Loading ImageMagick…"
+              : isConverting
+                ? "Converting..."
+                : "Convert"}
+          </button>
+        </div>
+      </ConverterWorkspace>
+
+      {isConverting && (
+        <button type="button" onClick={cancel} className={styles.cancel}>
+          Cancel conversion
+        </button>
+      )}
+      {isConverting && (
+        <div className={shared.panel}>
+          <div className={shared.progressHeader}>
+            <span className={shared.label}>Converting...</span>
+            <span className={shared.fileSize}>
+              {progress.done}/{progress.total}
+            </span>
+          </div>
+          <div className={shared.progressTrack}>
+            <div
+              className={shared.progressFill}
+              style={{
+                width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
+              }}
+            />
+          </div>
+        </div>
+      )}
+
+      {convertedFiles.length > 0 && (
+        <div className={shared.panel}>
+          <div className={shared.sectionHeader}>
+            <h3 className={shared.successTitle}>Conversion Complete</h3>
+            {convertedFiles.length > 1 && (
               <button
                 type="button"
                 onClick={downloadAll}
@@ -431,60 +347,60 @@ export default function ImageConverterTool() {
                 />
                 {isZipping ? "Zipping..." : "Download ZIP"}
               </button>
-            </div>
-
-            <div className={shared.stackSmall}>
-              {convertedFiles.map((file, index) => {
-                const originalSize = selectedFiles[index]?.size ?? 0;
-                const outputSize = file.blob.size;
-                const delta =
-                  originalSize > 0
-                    ? ((outputSize - originalSize) / originalSize) * 100
-                    : 0;
-                const shrank = delta < -1;
-                const grew = delta > 1;
-
-                return (
-                  <div
-                    key={`${file.name}-${outputSize}-${index}`}
-                    className={shared.resultRow}
-                  >
-                    <div className={shared.resultBadge}>
-                      <CheckIcon
-                        aria-hidden="true"
-                        className={shared.successIcon}
-                      />
-                    </div>
-                    <div className={shared.fileDetails}>
-                      <p className={shared.fileName}>{file.name}</p>
-                      <p className={shared.microcopy}>
-                        {formatSize(originalSize)}
-                        <span className={shared.separator}>&rarr;</span>
-                        {formatSize(outputSize)}
-                        {(shrank || grew) && (
-                          <span
-                            className={`${styles.change} ${shrank ? shared.success : styles.increase}`}
-                          >
-                            ({delta > 0 ? "+" : ""}
-                            {Math.round(delta)}%)
-                          </span>
-                        )}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => downloadFile(convertedFiles[index])}
-                      className={shared.downloadButton}
-                    >
-                      Save
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
+            )}
           </div>
-        )}
-      </div>
+
+          <div className={shared.stackSmall}>
+            {convertedFiles.map((file, index) => {
+              const originalSize = selectedFiles[index]?.size ?? 0;
+              const outputSize = file.blob.size;
+              const delta =
+                originalSize > 0
+                  ? ((outputSize - originalSize) / originalSize) * 100
+                  : 0;
+              const shrank = delta < -1;
+              const grew = delta > 1;
+
+              return (
+                <div
+                  key={`${file.name}-${outputSize}-${index}`}
+                  className={shared.resultRow}
+                >
+                  <div className={shared.resultBadge}>
+                    <CheckIcon
+                      aria-hidden="true"
+                      className={shared.successIcon}
+                    />
+                  </div>
+                  <div className={shared.fileDetails}>
+                    <p className={shared.fileName}>{file.name}</p>
+                    <p className={shared.microcopy}>
+                      {formatSize(originalSize)}
+                      <span className={shared.separator}>&rarr;</span>
+                      {formatSize(outputSize)}
+                      {(shrank || grew) && (
+                        <span
+                          className={`${styles.change} ${shrank ? shared.success : styles.increase}`}
+                        >
+                          ({delta > 0 ? "+" : ""}
+                          {Math.round(delta)}%)
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => downloadFile(convertedFiles[index])}
+                    className={shared.downloadButton}
+                  >
+                    Save
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

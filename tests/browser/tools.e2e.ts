@@ -115,6 +115,44 @@ test("saved comparison survives reload", async ({ page }) => {
     ),
   ).toBe(true);
 });
+test("image selection supports previews, appending and clearing", async ({
+  page,
+}) => {
+  await openTool(page, "image-converter");
+  const picker = page.getByLabel("Choose images to convert");
+  await picker.setInputFiles("tests/images/JPG.jpg");
+  const files = page.getByRole("region", { name: "Selected files" });
+  await expect(picker).toHaveCount(0);
+  await expect(files.locator("img")).toHaveJSProperty("complete", true);
+  await files.getByLabel("Add files").setInputFiles("tests/images/PNG.png");
+  await expect(files.locator("img")).toHaveCount(2);
+  await expect
+    .poll(() =>
+      files
+        .locator("img")
+        .evaluateAll((images) =>
+          images.every(
+            (image) =>
+              image instanceof HTMLImageElement && image.naturalWidth > 0,
+          ),
+        ),
+    )
+    .toBe(true);
+  await files.getByLabel("Remove JPG.jpg").click();
+  await expect(files.locator("img")).toHaveCount(1);
+  await files.evaluate((region) => {
+    const dataTransfer = new DataTransfer();
+    dataTransfer.items.add(new File(["no preview"], "art.psd"));
+    region.dispatchEvent(
+      new DragEvent("drop", { bubbles: true, dataTransfer }),
+    );
+  });
+  await expect(files.getByText("art.psd")).toBeVisible();
+  await expect(files.locator("img")).toHaveCount(1);
+  await files.getByRole("button", { name: "Clear all" }).click();
+  await expect(picker).toBeAttached();
+});
+
 test("image worker cancellation, retry and repeated conversion", async ({
   page,
 }) => {
@@ -155,6 +193,9 @@ test("image worker cancellation, retry and repeated conversion", async ({
   );
   console.log("Max timer gap (ms)", gap);
   expect(gap).toBeLessThan(1000);
+  await expect(page.getByRole("button", { name: "Download ZIP" })).toHaveCount(
+    0,
+  );
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Save", exact: true }).first().click();
   expect((await download).suggestedFilename()).toMatch(/\.png$/);
@@ -358,6 +399,28 @@ test("video conversion uses the FFmpeg worker", async ({ page }) => {
     .locator("input[type=file]")
     .first()
     .setInputFiles("tests/videos/AVI.avi");
+  const format = page.getByLabel("Output Format");
+  const bitrate = page.getByLabel("Audio Bitrate");
+  const mute = page.getByText("Remove audio track");
+  const advanced = page.getByText("Advanced settings", { exact: true });
+  await expect(page.getByLabel("Resolution")).toBeHidden();
+  await advanced.click();
+  await expect(page.getByLabel("Resolution")).toBeVisible();
+  await expect(page.getByLabel("Encoding Speed")).toBeHidden();
+  await page.getByRole("button", { name: "Balanced" }).click();
+  await expect(page.getByLabel("Encoding Speed")).toBeVisible();
+  await page.getByRole("button", { name: "Fast" }).click();
+  await mute.click();
+  await expect(bitrate).toBeHidden();
+  await format.selectOption("mp3");
+  await expect(bitrate).toBeVisible();
+  await format.selectOption("gif");
+  await expect(bitrate).toBeHidden();
+  await expect(mute).toBeHidden();
+  await expect(page.getByLabel("Quality")).toBeHidden();
+  await format.selectOption("mp4");
+  await mute.click();
+  await advanced.click();
   await page
     .getByRole("button", { name: "Convert", exact: true })
     .click({ timeout: 20000 });
@@ -370,6 +433,12 @@ test("video conversion uses the FFmpeg worker", async ({ page }) => {
   await expect(
     page.getByRole("button", { name: "Save", exact: true }),
   ).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Download ZIP" })).toHaveCount(
+    0,
+  );
+  await page.getByRole("button", { name: "Remove AVI.avi" }).click();
+  await expect(page.getByText("Conversion Complete")).toHaveCount(0);
+  await expect(page.getByLabel("Choose videos to convert")).toBeAttached();
 });
 test("output assets stay below the static host file limit", () => {
   for (const name of readdirSync("dist/_astro")) {
