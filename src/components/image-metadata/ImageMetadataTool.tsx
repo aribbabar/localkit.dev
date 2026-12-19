@@ -1,672 +1,376 @@
-import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
+import { useState, useRef, useEffect } from "react";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
+import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
-import { EraserIcon } from "@phosphor-icons/react/dist/ssr/Eraser";
-import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
-import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
 import { MapPinIcon } from "@phosphor-icons/react/dist/ssr/MapPin";
-import { PencilSimpleIcon } from "@phosphor-icons/react/dist/ssr/PencilSimple";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
+import { useFileDrop } from "../../hooks/useFileDrop";
+import { useToolError } from "../../hooks/useToolError";
+import {
+  downloadBlob,
+  downloadZip,
+  formatSize,
+  type DownloadFile,
+} from "../../lib/files";
+import type { ImageMetadata } from "../../lib/image-metadata";
+import { useMetadataFiles, getMetadataLib } from "./useMetadataFiles";
 import shared from "../ui/Shared.module.css";
 import styles from "./ImageMetadataTool.module.css";
-import { isComposing } from "../../lib/keyboard";
-import { useFileDrop } from "../../hooks/useFileDrop";
-import { useMetadataFiles, getMetadataLib } from "./useMetadataFiles";
-import CategoryIcon from "./CategoryIcon";
-import { formatSize, downloadBlob, downloadZip } from "../../lib/files";
-import { useToolError } from "../../hooks/useToolError";
-import { useEffect, useRef, useState } from "react";
-import type {
-  MetadataCategory,
-  MetadataField,
-  StrippedImage,
-} from "../../lib/image-metadata";
 
-const ACCEPTED_INPUTS = "image/*,.heic,.heif,.tiff,.tif,.bmp,.webp,.avif";
-
-function isAcceptedImage(file: File) {
-  return (
-    file.type.startsWith("image/") ||
-    /\.(heic|heif|tiff?|bmp|webp|avif)$/i.test(file.name)
-  );
-}
-
+const categories = [
+  "All",
+  "Location",
+  "Camera",
+  "Image",
+  "Author",
+  "Dates",
+  "Software",
+  "Other",
+];
+const accept = "image/*,.heic,.heif,.tiff,.tif,.avif";
 export default function ImageMetadataTool() {
-  const { reportError, errorNotice } = useToolError();
-
   const { files, append, remove, clear } = useMetadataFiles();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-
-  const [isStripping, setIsStripping] = useState(false);
-  const [isZipping, setIsZipping] = useState(false);
-  const [strippedFiles, setStrippedFiles] = useState<StrippedImage[]>([]);
-  const [progress, setProgress] = useState({ done: 0, total: 0 });
-  const [editedFields, setEditedFields] = useState<Record<string, string>>({});
-  const [editingKey, setEditingKey] = useState<string | null>(null);
-  const [expandedCategories, setExpandedCategories] = useState<Set<string>>(
-    new Set(),
-  );
-  const [searchQuery, setSearchQuery] = useState("");
-  const editInputRef = useRef<HTMLInputElement>(null);
-
-  const hasFiles = files.length > 0;
-  const selected = hasFiles ? files[selectedIndex] : null;
-  const metadata = selected?.metadata;
-
-  // Auto-expand all categories when metadata loads
-  useEffect(() => {
-    if (metadata) {
-      setExpandedCategories(new Set(metadata.categories.map((c) => c.label)));
-    }
-  }, [metadata]);
-
-  // Focus edit input when editing starts
-  useEffect(() => {
-    if (editingKey && editInputRef.current) {
-      editInputRef.current.focus();
-      editInputRef.current.select();
-    }
-  }, [editingKey]);
-
-  function addFiles(newFiles: File[]) {
-    const accepted = newFiles.filter(isAcceptedImage);
-    if (!accepted.length) return;
-
-    append(accepted);
-    setStrippedFiles([]);
-    setEditedFields({});
-    setEditingKey(null);
-
-    // Select first new file if nothing selected
-    if (!hasFiles) setSelectedIndex(0);
-  }
-
+  const [index, select] = useState(0);
+  const [busy, setBusy] = useState("");
+  const [errors, setErrors] = useState<Record<number, string>>({});
+  const { reportError, errorNotice } = useToolError();
+  const picker = useRef<HTMLInputElement>(null);
   const {
     isDragging,
-    handleFileInputChange,
     handleDragOver,
     handleDragLeave,
     handleDrop,
-  } = useFileDrop(addFiles, isStripping);
-
-  function removeFile(index: number) {
-    remove(index);
-    setSelectedIndex((prev) => {
-      if (prev >= index && prev > 0) return prev - 1;
-      return prev;
-    });
-    setStrippedFiles([]);
-    setEditedFields({});
-  }
-
-  function clearFiles() {
-    clear();
-    setSelectedIndex(0);
-    setStrippedFiles([]);
-    setProgress({ done: 0, total: 0 });
-    setEditedFields({});
-    setEditingKey(null);
-  }
-
-  function toggleCategory(label: string) {
-    setExpandedCategories((prev) => {
-      const next = new Set(prev);
-      if (next.has(label)) next.delete(label);
-      else next.add(label);
-      return next;
-    });
-  }
-
-  function startEditing(field: MetadataField) {
-    setEditingKey(field.key);
-    if (!(field.key in editedFields)) {
-      setEditedFields((prev) => ({ ...prev, [field.key]: field.value }));
-    }
-  }
-
-  function saveEdit() {
-    setEditingKey(null);
-    // The edited value is already in editedFields
-  }
-
-  function cancelEdit() {
-    if (editingKey) {
-      setEditedFields((prev) => {
-        const next = { ...prev };
-        delete next[editingKey];
-        return next;
-      });
-      setEditingKey(null);
-    }
-  }
-
-  function getFieldValue(field: MetadataField): string {
-    return field.key in editedFields ? editedFields[field.key] : field.value;
-  }
-
-  function isFieldEdited(field: MetadataField): boolean {
-    return field.key in editedFields && editedFields[field.key] !== field.value;
-  }
-
-  async function stripAllMetadata() {
-    if (!files.length || isStripping) return;
-
-    setIsStripping(true);
-    setStrippedFiles([]);
-    setProgress({ done: 0, total: files.length });
-
-    try {
-      const lib = await getMetadataLib();
-      const results = await lib.stripMetadataBatch(
-        files.map((f) => f.file),
-        (done, total) => setProgress({ done, total }),
-      );
-      setStrippedFiles(results);
-    } catch (err: any) {
-      reportError(`Error stripping metadata: ${err?.message ?? String(err)}`);
-    } finally {
-      setIsStripping(false);
-    }
-  }
-
-  async function stripSingleFile(index: number) {
-    const entry = files[index];
-    if (!entry) return;
-
-    try {
-      const lib = await getMetadataLib();
-      const result = await lib.stripMetadata(entry.file);
-      downloadBlob(result.blob, result.name);
-    } catch (err: any) {
-      reportError(`Error: ${err?.message ?? String(err)}`);
-    }
-  }
-
-  function downloadStrippedFile(file: StrippedImage) {
-    downloadBlob(file.blob, file.name);
-  }
-
-  async function downloadAllStripped() {
-    if (!strippedFiles.length || isZipping) return;
-
-    if (strippedFiles.length === 1) {
-      downloadStrippedFile(strippedFiles[0]);
-      return;
-    }
-
-    setIsZipping(true);
-    try {
-      await downloadZip(strippedFiles, "localkit-clean-images.zip");
-    } catch (err: any) {
-      reportError(`Zip error: ${err?.message ?? String(err)}`);
-    } finally {
-      setIsZipping(false);
-    }
-  }
-
-  function exportMetadataJson() {
-    if (!metadata) return;
-    const data = JSON.stringify(metadata.raw, null, 2);
-    const blob = new Blob([data], { type: "application/json" });
-    downloadBlob(
-      blob,
-      `${metadata.fileName.replace(/\.[^.]+$/, "")}_metadata.json`,
+    handleFileInputChange,
+  } = useFileDrop((batch) => {
+    const images = batch.filter(
+      (file) =>
+        file.type.startsWith("image/") ||
+        /\.(jpe?g|png|webp|heic|heif|avif|tiff?|bmp|gif)$/i.test(file.name),
     );
+    reportError(
+      images.length !== batch.length ? "Only image files can be added." : "",
+    );
+    if (images.length) {
+      select(files.length);
+      append(images);
+    }
+  }, !!busy);
+  const selected = files[index];
+  const meta = selected?.metadata;
+  async function clean(all: boolean) {
+    const batch = all ? files.filter((item) => item.metadata) : [selected];
+    const results: DownloadFile[] = [];
+    const failed = { ...errors };
+    reportError("");
+    try {
+      setBusy("Cleaning…");
+      const lib = await getMetadataLib();
+      for (const [i, item] of batch.entries()) {
+        if (!item.metadata) continue;
+        if (all) setBusy("Cleaning " + (i + 1) + " of " + batch.length);
+        try {
+          results.push(await lib.stripMetadata(item.file, item.metadata));
+          delete failed[item.id];
+        } catch {
+          failed[item.id] = "Could not clean this image.";
+        }
+      }
+      setErrors(failed);
+      if (all) {
+        if (results.length) {
+          setBusy("Creating ZIP…");
+          await downloadZip(results, "clean-images.zip");
+        }
+        if (results.length !== files.length)
+          reportError(
+            results.length
+              ? "ZIP contains " +
+                  results.length +
+                  " of " +
+                  files.length +
+                  " images. Failed files were skipped."
+              : "No images could be cleaned.",
+          );
+      } else if (results.length) downloadBlob(results[0].blob, results[0].name);
+    } catch {
+      reportError("Could not download images. Try a smaller batch.");
+    } finally {
+      setBusy("");
+    }
   }
-
-  // Filter categories/fields based on search
-  function getFilteredCategories(): MetadataCategory[] {
-    if (!metadata) return [];
-    if (!searchQuery.trim()) return metadata.categories;
-
-    const q = searchQuery.toLowerCase();
-    return metadata.categories
-      .map((cat) => ({
-        ...cat,
-        fields: cat.fields.filter(
-          (f) =>
-            f.label.toLowerCase().includes(q) ||
-            f.key.toLowerCase().includes(q) ||
-            getFieldValue(f).toLowerCase().includes(q),
-        ),
-      }))
-      .filter((cat) => cat.fields.length > 0);
-  }
-
-  const totalFields =
-    metadata?.categories.reduce((sum, c) => sum + c.fields.length, 0) ?? 0;
-  const hasGps = metadata?.categories.some((c) => c.icon === "gps") ?? false;
-  const filteredCategories = getFilteredCategories();
-
   return (
-    <div className={shared.sections}>
+    <div
+      className={styles.tool}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      data-dragging={isDragging}
+    >
+      <input
+        type="file"
+        ref={picker}
+        className={shared.hidden}
+        multiple
+        accept={accept}
+        onChange={handleFileInputChange}
+      />
       {errorNotice}
-
-      {/* Drop zone */}
-      <div
-        className={`${shared.dropZone} ${
-          isDragging ? shared.dragActive : shared.dragIdle
-        }`}
-        onDragOver={handleDragOver}
-        onDragLeave={handleDragLeave}
-        onDrop={handleDrop}
-      >
-        <input
-          type="file"
-          multiple
-          accept={ACCEPTED_INPUTS}
-          className={shared.fileInput}
-          onChange={handleFileInputChange}
-        />
-        <div className={shared.uploadBadge}>
-          <UploadSimpleIcon aria-hidden="true" className={shared.uploadIcon} />
-        </div>
-        <p className={shared.heading}>
-          Drop images here or <span className={shared.highlight}>browse</span>
-        </p>
-        <p className={shared.fileHint}>
-          JPEG, PNG, TIFF, HEIC, WebP, AVIF and more
-        </p>
-      </div>
-
-      {hasFiles && (
-        <div className={styles.layout}>
-          {/* Left sidebar: file list */}
-          <div className={shared.stack}>
-            <div className={styles.files}>
-              <div className={shared.panelHeader}>
-                <h3 className={shared.heading}>
-                  Images <span className={shared.muted}>({files.length})</span>
-                </h3>
+      {!selected ? (
+        <button
+          type="button"
+          className={
+            shared.dropZone +
+            " " +
+            (isDragging ? shared.dragActive : shared.dragIdle)
+          }
+          onClick={() => picker.current?.click()}
+        >
+          <span className={shared.uploadBadge}>
+            <UploadSimpleIcon className={shared.uploadIcon} />
+          </span>
+          <span className={shared.heading}>
+            Drop images here or <span className={shared.highlight}>browse</span>
+          </span>
+          <span className={shared.fileHint}>
+            JPEG, PNG, WebP, TIFF, HEIC, AVIF
+          </span>
+        </button>
+      ) : (
+        <>
+          <div className={styles.bar}>
+            <button
+              className={styles.button}
+              disabled={!!busy}
+              onClick={() => picker.current?.click()}
+            >
+              <PlusIcon />
+              Add images
+            </button>
+            <button
+              className={shared.clearButton}
+              disabled={!!busy}
+              onClick={() => {
+                clear();
+                select(0);
+                setErrors({});
+                reportError("");
+              }}
+            >
+              Clear
+            </button>
+            {files.length > 1 && (
+              <button
+                className={styles.button + " " + styles.end}
+                disabled={
+                  !!busy ||
+                  files.some((f) => f.loading) ||
+                  !files.some((f) => f.metadata)
+                }
+                onClick={() => clean(true)}
+              >
+                <DownloadSimpleIcon />
+                Clean all &amp; download ZIP
+              </button>
+            )}
+            {busy && <span role="status">{busy}</span>}
+          </div>
+          <div className={styles.files}>
+            {files.map(({ file, id, metadata, loading, error }, i) => (
+              <div className={styles.file} key={id} data-active={index === i}>
                 <button
-                  type="button"
-                  onClick={clearFiles}
-                  className={shared.clearButton}
+                  className={styles.pick}
+                  aria-pressed={i === index}
+                  onClick={() => select(i)}
                 >
-                  Clear all
-                </button>
-              </div>
-              <div className={styles.fileList}>
-                {files.map((entry, index) => (
-                  <button
-                    key={`${entry.file.name}-${entry.file.size}-${index}`}
-                    type="button"
-                    onClick={() => {
-                      setSelectedIndex(index);
-                      setEditedFields({});
-                      setEditingKey(null);
-                      setSearchQuery("");
-                    }}
-                    className={`${styles.file} ${
-                      index === selectedIndex
-                        ? styles.selected
-                        : shared.optionIdle
-                    }`}
-                  >
-                    {/* Thumbnail */}
-                    <div className={styles.thumbnail}>
-                      {entry.metadata?.previewUrl ? (
-                        <img
-                          src={entry.metadata.previewUrl}
-                          alt={`Thumbnail of ${entry.file.name}`}
-                          className={styles.image}
-                        />
-                      ) : (
-                        <div className={styles.placeholder}>
-                          <ImageIcon
-                            aria-hidden="true"
-                            className={styles.fileIcon}
-                          />
-                        </div>
+                  {metadata && <img src={metadata.previewUrl} alt="" />}
+                  <span className={styles.details}>
+                    <strong>{file.name}</strong>
+                    <span>
+                      {formatSize(file.size)} {loading && " · Reading…"}
+                      {metadata?.hasGPS && (
+                        <span className={styles.gps}>
+                          <MapPinIcon />
+                          GPS
+                        </span>
                       )}
-                    </div>
-                    <div className={shared.fileDetails}>
-                      <p className={shared.fileName}>{entry.file.name}</p>
-                      <p className={shared.microcopy}>
-                        {formatSize(entry.file.size)}
-                        {entry.loading && " (reading metadata...)"}
-                        {entry.error && " (error)"}
-                        {entry.metadata &&
-                          ` · ${entry.metadata.categories.reduce((s, c) => s + c.fields.length, 0)} fields`}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        removeFile(index);
-                      }}
-                      className={shared.removeButton}
-                      aria-label={`Remove ${entry.file.name}`}
-                    >
-                      <XIcon aria-hidden="true" className={shared.actionIcon} />
-                    </button>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Bulk actions */}
-            <div className={styles.files}>
-              <h3 className={shared.panelTitle}>Bulk Actions</h3>
-              <div className={shared.stackSmall}>
+                    </span>
+                    {(error || errors[id]) && (
+                      <span role="alert" className={styles.error}>
+                        {error || errors[id]}
+                      </span>
+                    )}
+                  </span>
+                </button>
                 <button
-                  type="button"
-                  onClick={stripAllMetadata}
-                  disabled={isStripping}
-                  className={styles.addButton}
+                  className={styles.icon}
+                  aria-label={"Remove " + file.name}
+                  disabled={!!busy}
+                  onClick={() => {
+                    remove(i);
+                    select(
+                      Math.max(
+                        0,
+                        i < index || index === files.length - 1
+                          ? index - 1
+                          : index,
+                      ),
+                    );
+                    reportError("");
+                  }}
                 >
-                  <EraserIcon
-                    aria-hidden="true"
-                    className={shared.actionIcon}
-                  />
-                  {isStripping ? "Stripping..." : "Strip All Metadata"}
+                  <XIcon />
                 </button>
               </div>
-            </div>
-
-            {/* Progress */}
-            {isStripping && (
-              <div className={styles.files}>
-                <div className={shared.progressHeader}>
-                  <span className={shared.label}>Stripping metadata...</span>
-                  <span className={shared.fileSize}>
-                    {progress.done}/{progress.total}
+            ))}
+          </div>
+          {meta && (
+            <>
+              <div className={styles.bar}>
+                {files.length > 1 && (
+                  <strong className={styles.name}>{selected.file.name}</strong>
+                )}
+                {meta.reencode && (
+                  <span>
+                    {meta.format === "jpeg" ? "Re-encoded JPEG" : "PNG export"}
                   </span>
-                </div>
-                <div className={shared.progressTrack}>
-                  <div
-                    className={shared.progressFill}
-                    style={{
-                      width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
-                    }}
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Stripped results */}
-            {strippedFiles.length > 0 && (
-              <div className={styles.queue}>
-                <div className={shared.panelHeader}>
-                  <h3 className={shared.successTitle}>Clean Images Ready</h3>
+                )}
+                {!meta.inspectionUnavailable && (
                   <button
-                    type="button"
-                    onClick={downloadAllStripped}
-                    disabled={isZipping}
-                    className={shared.secondaryButton}
+                    className={styles.button + " " + styles.end}
+                    onClick={() =>
+                      downloadBlob(
+                        new Blob([JSON.stringify(meta.raw, null, 2)], {
+                          type: "application/json",
+                        }),
+                        selected.file.name.replace(/\.[^.]+$/, "") +
+                          "_metadata.json",
+                      )
+                    }
                   >
-                    <DownloadSimpleIcon
-                      aria-hidden="true"
-                      className={shared.actionIcon}
-                    />
-                    {isZipping
-                      ? "Zipping..."
-                      : strippedFiles.length === 1
-                        ? "Download"
-                        : "Download ZIP"}
+                    Export original JSON
                   </button>
-                </div>
-                <div className={styles.queueList}>
-                  {strippedFiles.map((file, i) => (
-                    <div key={`${file.name}-${i}`} className={styles.queueItem}>
-                      <CheckIcon
-                        aria-hidden="true"
-                        className={styles.queueIcon}
-                      />
-                      <span className={styles.queueName}>{file.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => downloadStrippedFile(file)}
-                        className={styles.remove}
-                      >
-                        Save
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Right panel: metadata viewer */}
-          <div className={shared.stack}>
-            {selected?.loading && (
-              <div className={styles.loading}>
-                <div className={styles.loadingLabel}>
-                  <div className={styles.spinner} />
-                  <p className={shared.helper}>Parsing metadata...</p>
-                </div>
-              </div>
-            )}
-
-            {selected?.error && (
-              <div className={styles.error}>
-                <WarningCircleIcon
-                  aria-hidden="true"
-                  className={styles.errorIcon}
-                />
-                <p className={styles.message}>{selected.error}</p>
-              </div>
-            )}
-
-            {metadata && (
-              <>
-                {/* File summary header */}
-                <div className={shared.panel}>
-                  <div className={styles.summary}>
-                    {/* Preview */}
-                    <div className={styles.preview}>
-                      <img
-                        src={metadata.previewUrl}
-                        alt={`Preview of ${metadata.fileName}`}
-                        className={styles.image}
-                      />
-                    </div>
-                    <div className={shared.fileDetails}>
-                      <h3 className={styles.title}>{metadata.fileName}</h3>
-                      <div className={styles.tags}>
-                        <span className={styles.tag}>
-                          {formatSize(metadata.fileSize)}
-                        </span>
-                        <span className={styles.tag}>
-                          {metadata.fileType || "unknown"}
-                        </span>
-                        <span className={styles.editedTag}>
-                          {totalFields} metadata fields
-                        </span>
-                        {hasGps && (
-                          <span className={styles.statusTag}>
-                            <MapPinIcon
-                              aria-hidden="true"
-                              className={styles.statusIcon}
-                            />
-                            Contains GPS data
-                          </span>
-                        )}
-                      </div>
-                      <div className={styles.actions}>
-                        <button
-                          type="button"
-                          onClick={() => stripSingleFile(selectedIndex)}
-                          className={styles.action}
-                        >
-                          <EraserIcon
-                            aria-hidden="true"
-                            className={shared.smallIcon}
-                          />
-                          Strip & Download
-                        </button>
-                        <button
-                          type="button"
-                          onClick={exportMetadataJson}
-                          className={styles.primaryAction}
-                        >
-                          <DownloadSimpleIcon
-                            aria-hidden="true"
-                            className={shared.smallIcon}
-                          />
-                          Export JSON
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Search bar */}
-                {totalFields > 5 && (
-                  <div className={styles.search}>
-                    <MagnifyingGlassIcon
-                      aria-hidden="true"
-                      className={styles.searchIcon}
-                    />
-                    <input
-                      type="text"
-                      placeholder="Search metadata fields..."
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      className={styles.input}
-                    />
-                  </div>
                 )}
-
-                {/* No metadata message */}
-                {totalFields === 0 && (
-                  <div className={styles.empty}>
-                    <FileTextIcon
-                      aria-hidden="true"
-                      className={styles.emptyIcon}
-                    />
-                    <p className={shared.helper}>
-                      No metadata found in this image
-                    </p>
-                    <p className={shared.hint}>
-                      The image may have already been stripped of metadata
-                    </p>
-                  </div>
-                )}
-
-                {/* Metadata categories */}
-                {filteredCategories.map((category) => (
-                  <div key={category.label} className={shared.card}>
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory(category.label)}
-                      className={styles.category}
-                    >
-                      <div className={styles.badge}>
-                        <CategoryIcon icon={category.icon} />
-                      </div>
-                      <span className={styles.categoryName}>
-                        {category.label}
-                      </span>
-                      <span className={styles.count}>
-                        {category.fields.length}
-                      </span>
-                      <CaretDownIcon
-                        aria-hidden="true"
-                        className={`${styles.chevron} ${expandedCategories.has(category.label) ? shared.expanded : ""}`}
-                      />
-                    </button>
-
-                    {expandedCategories.has(category.label) && (
-                      <div className={styles.fields}>
-                        {category.fields.map((field) => (
-                          <div key={field.key} className={styles.field}>
-                            <span className={styles.name}>{field.label}</span>
-                            <div className={shared.fileDetails}>
-                              {editingKey === field.key ? (
-                                <div className={shared.inline}>
-                                  <input
-                                    ref={editInputRef}
-                                    type="text"
-                                    value={
-                                      editedFields[field.key] ?? field.value
-                                    }
-                                    onChange={(e) =>
-                                      setEditedFields((prev) => ({
-                                        ...prev,
-                                        [field.key]: e.target.value,
-                                      }))
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (isComposing(e.nativeEvent)) return;
-                                      if (e.key === "Enter") saveEdit();
-                                      if (e.key === "Escape") cancelEdit();
-                                    }}
-                                    className={styles.editor}
-                                  />
-                                  <button
-                                    type="button"
-                                    onClick={() => saveEdit()}
-                                    className={styles.save}
-                                  >
-                                    <CheckIcon
-                                      aria-hidden="true"
-                                      className={shared.smallIcon}
-                                    />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    onClick={cancelEdit}
-                                    className={styles.cancel}
-                                  >
-                                    <XIcon
-                                      aria-hidden="true"
-                                      className={shared.smallIcon}
-                                    />
-                                  </button>
-                                </div>
-                              ) : (
-                                <div className={styles.valueRow}>
-                                  <p
-                                    className={`${styles.value} ${isFieldEdited(field) ? shared.highlight : shared.primary}`}
-                                  >
-                                    {getFieldValue(field)}
-                                    {isFieldEdited(field) && (
-                                      <span className={styles.edited}>
-                                        (edited)
-                                      </span>
-                                    )}
-                                  </p>
-                                  {field.editable && (
-                                    <button
-                                      type="button"
-                                      onClick={() => startEditing(field)}
-                                      className={styles.edit}
-                                      aria-label={`Edit ${field.label}`}
-                                    >
-                                      <PencilSimpleIcon
-                                        aria-hidden="true"
-                                        className={shared.smallIcon}
-                                      />
-                                    </button>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                ))}
-
-                {searchQuery && filteredCategories.length === 0 && (
-                  <div className={styles.notice}>
-                    <p className={shared.helper}>
-                      No fields match "{searchQuery}"
-                    </p>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        </div>
+                <button
+                  disabled={!!busy}
+                  className={styles.button + " " + styles.primary}
+                  onClick={() => clean(false)}
+                >
+                  <DownloadSimpleIcon />
+                  Remove metadata
+                </button>
+              </div>
+              <Inspector key={selected.id} meta={meta} />
+            </>
+          )}
+        </>
       )}
+      <div className={styles.credit}>
+        Powered by {meta?.format === "webp" ? "ExifReader" : "exifr"}
+      </div>
     </div>
+  );
+}
+
+function Inspector({ meta }: { meta: ImageMetadata }) {
+  const [filter, setFilter] = useState("All");
+  const [query, setQuery] = useState("");
+  const [copied, setCopied] = useState("");
+  const { errorNotice, reportError } = useToolError();
+  useEffect(() => {
+    if (copied) {
+      const timer = setTimeout(() => setCopied(""), 1500);
+      return () => clearTimeout(timer);
+    }
+  }, [copied]);
+  const fields = meta.fields.filter(
+    (f) =>
+      (filter === "All" || filter === f.category) &&
+      [f.key, f.label, f.value].some((t) =>
+        t.toLowerCase().includes(query.trim().toLowerCase()),
+      ),
+  );
+  if (!meta.fields.length)
+    return (
+      <p className={shared.panel}>
+        {meta.inspectionUnavailable
+          ? "Metadata inspection unavailable for this format."
+          : "No readable metadata found."}
+      </p>
+    );
+  return (
+    <>
+      {meta.summary.length > 0 && (
+        <dl className={styles.summary}>
+          {meta.summary.map(({ label, value, sensitive }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd data-sensitive={sensitive}>{value}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {errorNotice}
+      <div className={styles.bar}>
+        {categories
+          .filter(
+            (c) => c === "All" || meta.fields.some((f) => f.category === c),
+          )
+          .map((c) => (
+            <button
+              key={c}
+              className={styles.filter}
+              aria-pressed={filter === c}
+              onClick={() => setFilter(c)}
+            >
+              {c}
+            </button>
+          ))}
+        <input
+          type="search"
+          className={shared.input + " " + styles.search}
+          placeholder="Search metadata"
+          aria-label="Search metadata"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+        />
+      </div>
+      {fields.length ? (
+        <table className={styles.table} aria-label="Image metadata">
+          <tbody>
+            {fields.map((f) => (
+              <tr key={f.key}>
+                <th scope="row" title={f.key}>
+                  {f.label}
+                </th>
+                <td>{f.value}</td>
+                <td>
+                  <button
+                    className={styles.icon}
+                    aria-label={
+                      (copied === f.key ? "Copied " : "Copy ") + f.label
+                    }
+                    onClick={async () => {
+                      try {
+                        await navigator.clipboard.writeText(f.value);
+                        setCopied(f.key);
+                        reportError("");
+                      } catch {
+                        reportError("Could not copy this value.");
+                      }
+                    }}
+                  >
+                    {copied === f.key ? <CheckIcon /> : <CopyIcon />}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p>No matching fields.</p>
+      )}
+    </>
   );
 }

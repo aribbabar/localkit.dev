@@ -10,27 +10,20 @@ order: 2
 
 ## Check a photo before sharing it
 
-A photo can reveal where and when you took it. Open the image and look for **Contains GPS data**. Expand the location category to check the coordinates. You can also search the fields for a camera model, timestamp or author.
+Look for **GPS** beside each filename. Select an image to see available details such as location, camera, serial number, date and author. Choose **Location** for coordinates, or search the table by field name or value. You can copy any displayed value.
 
-For a batch, select each file to see its details. You can download a clean copy of one image or save the batch as a ZIP. The original files stay on your device.
+**Export original JSON** saves the metadata the tool read, including any coordinates. Keep this file private.
 
-## What happens when I strip metadata?
+## Download clean copies
 
-The browser draws the decoded image on a canvas and saves a new file without copying the original metadata. A photo named `beach.jpg` becomes `beach_clean.jpg`.
+**Remove metadata** downloads a copy of the selected image. **Clean all & download ZIP** saves the batch and skips files that failed. The originals stay on your device.
 
-- JPEG files are encoded again at a quality setting of 0.95. You may notice a small change in quality or file size.
-- Other images that your browser can decode are saved as PNG. The output can be larger than the original.
+- JPEG, PNG and WebP files normally keep their encoded image data and color profiles. The tool uses [metadata-remover](https://www.npmjs.com/package/metadata-remover) to remove standard metadata blocks such as EXIF and XMP.
+- When a photo relies on EXIF orientation, the browser redraws it to preserve its appearance. JPEG is re-encoded at 95% quality. Other redrawn images are saved as PNG.
+- For other formats, export depends on your browser's ability to decode the image. PNG export saves a single frame.
 
-Check the downloaded image before sharing it. Removing GPS coordinates won't hide a street sign or address visible in the photo.
+Review the copy before sharing. A street sign or address visible in the picture will still be visible.
 
-### Can I edit individual fields?
+## Which files can I inspect?
 
-You can change some values in the preview. **Export JSON** saves the original metadata, including any GPS coordinates. The clean image download strips the metadata. Neither download includes your preview edits.
-
-### Which files can I inspect?
-
-The tool uses [exifr](https://github.com/MikeKovarik/exifr) to read metadata such as EXIF, GPS, IPTC, XMP and ICC profiles from formats including JPEG, TIFF, PNG, HEIC and WebP. Reading metadata and decoding pixels are separate steps. You may be able to inspect a file even if your browser can't export a clean copy.
-
-## Where to find the code
-
-The page lives in `src/pages/tools/image-metadata.astro`. The table and batch controls are in `src/components/image-metadata/ImageMetadataTool.tsx`. The parsing and canvas export functions are in `src/lib/image-metadata.ts`.
+[exifr](https://github.com/MikeKovarik/exifr) reads JPEG, PNG, TIFF and HEIF metadata. [ExifReader](https://github.com/mattiasw/ExifReader) reads WebP. Some files can be inspected even when your browser cannot display them. An empty table means the reader found no readable fields. It cannot rule out data in unsupported tags.

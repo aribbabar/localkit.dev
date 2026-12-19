@@ -1,49 +1,17 @@
 import exifr from "exifr";
-
-export interface MetadataCategory {
-  label: string;
-  icon: string;
-  fields: MetadataField[];
-}
-
-export interface MetadataField {
-  key: string;
-  label: string;
-  value: string;
-  category: string;
-  editable: boolean;
-}
+import { sniffFormat, stripMetadata as stripBlocks } from "metadata-remover";
+import type { DownloadFile } from "./files";
 
 export interface ImageMetadata {
-  fileName: string;
-  fileSize: number;
-  fileType: string;
-  categories: MetadataCategory[];
   raw: Record<string, unknown>;
-  thumbnailUrl?: string;
-  previewUrl?: string;
+  fields: { key: string; label: string; value: string; category: string }[];
+  summary: { label: string; value: string; sensitive: boolean }[];
+  hasGPS: boolean;
+  previewUrl: string;
+  format: ReturnType<typeof sniffFormat>;
+  reencode: boolean;
+  inspectionUnavailable: boolean;
 }
-
-const GPS_KEYS = new Set([
-  "latitude",
-  "longitude",
-  "GPSLatitude",
-  "GPSLongitude",
-  "GPSAltitude",
-  "GPSLatitudeRef",
-  "GPSLongitudeRef",
-  "GPSAltitudeRef",
-  "GPSTimeStamp",
-  "GPSDateStamp",
-  "GPSSpeed",
-  "GPSSpeedRef",
-  "GPSImgDirection",
-  "GPSImgDirectionRef",
-  "GPSDestBearing",
-  "GPSDestBearingRef",
-  "GPSMapDatum",
-  "GPSProcessingMethod",
-]);
 
 const CAMERA_KEYS = new Set([
   "Make",
@@ -118,6 +86,9 @@ const DATE_KEYS = new Set([
 ]);
 
 const AUTHOR_KEYS = new Set([
+  "Creator",
+  "Author",
+  "CameraOwnerName",
   "Artist",
   "Copyright",
   "ImageDescription",
@@ -146,26 +117,31 @@ const SOFTWARE_KEYS = new Set([
   "InteropVersion",
 ]);
 
-function categorizeKey(key: string): string {
-  if (GPS_KEYS.has(key)) return "gps";
-  if (CAMERA_KEYS.has(key)) return "camera";
-  if (IMAGE_KEYS.has(key)) return "image";
-  if (DATE_KEYS.has(key)) return "dates";
-  if (AUTHOR_KEYS.has(key)) return "author";
-  if (SOFTWARE_KEYS.has(key)) return "software";
-  return "other";
+function category(key: string) {
+  if (/^GPS|^(latitude|longitude)$/i.test(key)) return "Location";
+  if (CAMERA_KEYS.has(key) || key.includes("SerialNumber")) return "Camera";
+  if (IMAGE_KEYS.has(key)) return "Image";
+  if (AUTHOR_KEYS.has(key)) return "Author";
+  if (DATE_KEYS.has(key)) return "Dates";
+  if (SOFTWARE_KEYS.has(key)) return "Software";
+  return "Other";
 }
 
-function humanizeKey(key: string): string {
+function label(key: string) {
+  if (key.startsWith("YCbCr")) return "YCbCr " + key.slice(5).toLowerCase();
   return key
-    .replace(/([A-Z])/g, " $1")
-    .replace(/^./, (s) => s.toUpperCase())
-    .replace(/GPS /g, "GPS ")
-    .replace(/XP /g, "XP ")
-    .replace(/ISO /g, "ISO ")
-    .trim();
+    .replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .split(" ")
+    .map((word, i) =>
+      i === 0
+        ? word.charAt(0).toUpperCase() + word.slice(1)
+        : /^[A-Z]+$/.test(word)
+          ? word
+          : word.toLowerCase(),
+    )
+    .join(" ");
 }
-
 function formatValue(value: unknown): string {
   if (value === null || value === undefined) return "";
   if (value instanceof Date) return value.toLocaleString();
@@ -182,40 +158,6 @@ function formatValue(value: unknown): string {
   return String(value);
 }
 
-const EDITABLE_KEYS = new Set([
-  "Artist",
-  "Copyright",
-  "ImageDescription",
-  "XPTitle",
-  "XPComment",
-  "XPAuthor",
-  "XPKeywords",
-  "XPSubject",
-  "UserComment",
-  "DocumentName",
-]);
-
-const CATEGORY_META: Record<string, { label: string; icon: string }> = {
-  camera: { label: "Camera & Lens", icon: "camera" },
-  image: { label: "Image Details", icon: "image" },
-  gps: { label: "GPS / Location", icon: "gps" },
-  dates: { label: "Dates & Time", icon: "dates" },
-  author: { label: "Author & Copyright", icon: "author" },
-  software: { label: "Software", icon: "software" },
-  other: { label: "Other", icon: "other" },
-};
-
-const CATEGORY_ORDER = [
-  "camera",
-  "image",
-  "gps",
-  "dates",
-  "author",
-  "software",
-  "other",
-];
-
-// Keys to skip (internal or not useful to display)
 const SKIP_KEYS = new Set([
   "thumbnail",
   "ThumbnailOffset",
@@ -229,173 +171,176 @@ const SKIP_KEYS = new Set([
   "undefined",
 ]);
 
-export async function parseMetadata(file: File): Promise<ImageMetadata> {
-  const buffer = await file.arrayBuffer();
-
-  let raw: Record<string, unknown> = {};
-  let thumbnailUrl: string | undefined;
-
-  try {
-    const parsed = await exifr.parse(buffer, {
-      tiff: true,
-      xmp: true,
-      icc: false,
-      iptc: true,
-      jfif: true,
-      ihdr: true,
-      exif: true,
-      gps: true,
-      interop: true,
-      makerNote: false,
-      userComment: true,
-      translateKeys: true,
-      translateValues: true,
-      reviveValues: true,
-      mergeOutput: true,
-    });
-
-    if (parsed) {
-      raw = parsed;
-    }
-  } catch {
-    // File may not contain any EXIF data
+export function describeMetadata(raw: Record<string, unknown>) {
+  const fields = Object.entries(raw).flatMap(([key, value]) => {
+    if (SKIP_KEYS.has(key)) return [];
+    const formatted =
+      Array.isArray(value) &&
+      value.length === 3 &&
+      /^GPS(Latitude|Longitude)$/.test(key)
+        ? `${value[0]}° ${value[1]}′ ${value[2]}″`
+        : typeof value === "number" &&
+            /^(latitude|longitude|GPSLatitude|GPSLongitude)$/.test(key)
+          ? value.toFixed(6)
+          : formatValue(value);
+    return formatted
+      ? [{ key, label: label(key), value: formatted, category: category(key) }]
+      : [];
+  });
+  const hasGPS = fields.some((f) => f.category === "Location");
+  const summary: ImageMetadata["summary"] = [];
+  const get = (...keys: string[]) =>
+    keys.map((k) => fields.find((f) => f.key === k)?.value).find(Boolean);
+  function add(label: string, value?: string, sensitive = false) {
+    if (value) summary.push({ label, value, sensitive });
   }
-
-  try {
-    const thumb = await exifr.thumbnail(buffer);
-    if (thumb) {
-      thumbnailUrl = URL.createObjectURL(
-        new Blob([thumb.buffer as ArrayBuffer], { type: "image/jpeg" }),
-      );
-    }
-  } catch {
-    // No embedded thumbnail
-  }
-
-  // Build preview URL
-  const previewUrl = URL.createObjectURL(file);
-
-  // Categorize fields
-  const grouped: Record<string, MetadataField[]> = {};
-
-  for (const [key, value] of Object.entries(raw)) {
-    if (SKIP_KEYS.has(key)) continue;
-    const formatted = formatValue(value);
-    if (!formatted) continue;
-
-    const cat = categorizeKey(key);
-    if (!grouped[cat]) grouped[cat] = [];
-    grouped[cat].push({
-      key,
-      label: humanizeKey(key),
-      value: formatted,
-      category: cat,
-      editable: EDITABLE_KEYS.has(key),
-    });
-  }
-
-  const categories: MetadataCategory[] = CATEGORY_ORDER.filter(
-    (cat) => grouped[cat]?.length,
-  ).map((cat) => ({
-    label: CATEGORY_META[cat].label,
-    icon: CATEGORY_META[cat].icon,
-    fields: grouped[cat],
-  }));
-
-  return {
-    fileName: file.name,
-    fileSize: file.size,
-    fileType: file.type || "unknown",
-    categories,
-    raw,
-    thumbnailUrl,
-    previewUrl,
-  };
+  if (hasGPS)
+    add(
+      "GPS location",
+      get("latitude") && get("longitude")
+        ? [get("latitude"), get("longitude")].join(", ")
+        : "GPS data present",
+      true,
+    );
+  for (const field of fields.filter((f) => f.key.includes("SerialNumber")))
+    add(field.label, field.value, true);
+  const model = get("Model"),
+    make = get("Make");
+  add(
+    "Camera",
+    model && make && !model.toLowerCase().startsWith(make.toLowerCase())
+      ? make + " " + model
+      : model || make,
+  );
+  add("Date taken", get("DateTimeOriginal", "CreateDate", "DateTimeDigitized"));
+  add(
+    "Author",
+    get(
+      "Artist",
+      "Creator",
+      "Author",
+      "XPAuthor",
+      "OwnerName",
+      "CameraOwnerName",
+    ),
+  );
+  return { fields, summary, hasGPS };
 }
 
-export interface StrippedImage {
-  name: string;
-  blob: Blob;
-  buffer: ArrayBuffer;
+// exifr does not read RIFF containers.
+async function readWebp(buffer: ArrayBuffer) {
+  const { load } = await import("exifreader");
+  const { exif, xmp, gps, iptc } = load(buffer, { expanded: true });
+  const raw: Record<string, unknown> = {};
+  for (const [key, tag] of Object.entries({ ...xmp, ...iptc, ...exif })) {
+    if (
+      !key.endsWith("IFD Pointer") &&
+      key !== "_raw" &&
+      tag &&
+      typeof tag === "object" &&
+      "description" in tag
+    )
+      raw[key] = tag.description;
+  }
+  if (gps) {
+    raw.latitude = gps.Latitude;
+    raw.longitude = gps.Longitude;
+  }
+  return raw;
+}
+
+// exifr supports silentErrors at runtime but omits it from its Options declaration.
+const parseOptions = {
+  silentErrors: false,
+  xmp: true,
+  iptc: true,
+  userComment: true,
+  ihdr: false,
+  jfif: false,
+};
+
+export async function parseMetadata(file: File): Promise<ImageMetadata> {
+  const buffer = await file.arrayBuffer();
+  const format = sniffFormat(new Uint8Array(buffer));
+  const supported = ["jpeg", "png", "webp"].includes(format);
+  let inspectionUnavailable = false;
+  let raw: Record<string, unknown>;
+  try {
+    raw =
+      format === "webp"
+        ? await readWebp(buffer)
+        : ((await exifr.parse(buffer, parseOptions)) ?? {});
+  } catch {
+    if (!supported && !["tiff", "heic"].includes(format)) {
+      const bitmap = await createImageBitmap(file).catch(() => null);
+      if (!bitmap) throw new Error("Cannot open this image.");
+      bitmap.close();
+      raw = {};
+      inspectionUnavailable = true;
+    } else throw new Error("Could not read image metadata.");
+  }
+  const previewUrl = URL.createObjectURL(file);
+  if (supported) {
+    const image = new Image();
+    image.src = previewUrl;
+    try {
+      await image.decode();
+    } catch {
+      URL.revokeObjectURL(previewUrl);
+      throw new Error("Cannot open this image.");
+    }
+  }
+  const reencode =
+    !supported ||
+    (!!raw.Orientation &&
+      !["Horizontal (normal)", "top-left", 1].includes(
+        raw.Orientation as string | number,
+      ));
+  return {
+    raw,
+    inspectionUnavailable,
+    ...describeMetadata(raw),
+    previewUrl,
+    format,
+    reencode,
+  };
 }
 
 export async function stripMetadata(
   file: File,
-  onProgress?: (done: number, total: number) => void,
-): Promise<StrippedImage> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-
-    img.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = img.naturalWidth;
-        canvas.height = img.naturalHeight;
-
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          reject(new Error("Canvas context unavailable"));
-          return;
-        }
-        ctx.drawImage(img, 0, 0);
-
-        const ext = file.name.split(".").pop()?.toLowerCase() || "png";
-        const mimeType =
-          ext === "jpg" || ext === "jpeg" ? "image/jpeg" : "image/png";
-        const quality = mimeType === "image/jpeg" ? 0.95 : undefined;
-
-        canvas.toBlob(
-          (blob) => {
-            URL.revokeObjectURL(url);
-            if (!blob) {
-              reject(new Error("Failed to export image"));
-              return;
-            }
-
-            const baseName = file.name.replace(/\.[^.]+$/, "");
-            const outExt = mimeType === "image/jpeg" ? "jpg" : "png";
-            const name = `${baseName}_clean.${outExt}`;
-
-            blob.arrayBuffer().then((buffer) => {
-              onProgress?.(1, 1);
-              resolve({ name, blob, buffer });
-            });
-          },
-          mimeType,
-          quality,
-        );
-      } catch (err) {
-        URL.revokeObjectURL(url);
-        reject(err);
-      }
+  meta: ImageMetadata,
+): Promise<DownloadFile> {
+  const base = file.name.replace(/\.[^.]+$/, "") + "_clean.";
+  if (!meta.reencode) {
+    const { cleaned, format } = stripBlocks(
+      new Uint8Array(await file.arrayBuffer()),
+    );
+    return {
+      name: base + (format === "jpeg" ? "jpg" : format),
+      blob: new Blob([cleaned.slice()], { type: "image/" + format }),
     };
-
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error(`Failed to load image: ${file.name}`));
-    };
-
-    img.src = url;
-  });
-}
-
-export async function stripMetadataBatch(
-  files: File[],
-  onProgress?: (done: number, total: number) => void,
-): Promise<StrippedImage[]> {
-  const results: StrippedImage[] = [];
-
-  for (let i = 0; i < files.length; i++) {
-    const result = await stripMetadata(files[i]);
-    results.push(result);
-    onProgress?.(i + 1, files.length);
   }
-
-  return results;
+  // Bake the displayed orientation into the pixels before discarding EXIF.
+  const image = new Image();
+  image.src = meta.previewUrl;
+  await image.decode();
+  const canvas = document.createElement("canvas");
+  canvas.width = image.naturalWidth;
+  canvas.height = image.naturalHeight;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas unavailable");
+  context.drawImage(image, 0, 0);
+  const blob = await new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob(
+      (result) =>
+        result ? resolve(result) : reject(new Error("Export failed")),
+      meta.format === "jpeg" ? "image/jpeg" : "image/png",
+      0.95,
+    ),
+  );
+  return { name: base + (blob.type === "image/jpeg" ? "jpg" : "png"), blob };
 }
 
-export function cleanupMetadata(meta: ImageMetadata): void {
-  if (meta.thumbnailUrl) URL.revokeObjectURL(meta.thumbnailUrl);
-  if (meta.previewUrl) URL.revokeObjectURL(meta.previewUrl);
+export function cleanupMetadata(meta: ImageMetadata) {
+  URL.revokeObjectURL(meta.previewUrl);
 }

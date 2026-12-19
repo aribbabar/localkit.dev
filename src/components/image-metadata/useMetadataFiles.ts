@@ -7,7 +7,7 @@ export async function getMetadataLib() {
 }
 
 interface FileEntry {
-  id: symbol;
+  id: number;
   file: File;
   metadata: ImageMetadata | null;
   loading: boolean;
@@ -16,8 +16,9 @@ interface FileEntry {
 
 export function useMetadataFiles() {
   const [files, setFiles] = useState<FileEntry[]>([]);
-  const owned = useRef(new Map<symbol, ImageMetadata | null>());
-  function release(entry: symbol) {
+  const nextId = useRef(0);
+  const owned = useRef(new Map<number, ImageMetadata | null>());
+  function release(entry: number) {
     const metadata = owned.current.get(entry);
     if (metadata) metadataLib?.cleanupMetadata(metadata);
     owned.current.delete(entry);
@@ -56,7 +57,7 @@ export function useMetadataFiles() {
   }
   function append(batch: File[]) {
     const entries = batch.map((file) => ({
-      id: Symbol(),
+      id: nextId.current++,
       file,
       loading: true,
       error: null,

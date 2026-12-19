@@ -297,7 +297,7 @@ test("real paragraphs load on demand and persist", async ({ page }) => {
   ).toBe("faker");
 });
 for (const [slug, action] of [
-  ["image-metadata", "Strip & Download"],
+  ["image-metadata", "Remove metadata"],
   ["image-collage-maker", "Download Collage"],
 ]) {
   test("download from " + slug, async ({ page }) => {
