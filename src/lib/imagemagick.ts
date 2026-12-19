@@ -69,7 +69,7 @@ const MIME_MAP: Record<SupportedExt, string> = {
 let initPromise: Promise<void> | null = null;
 let writableFormats: Set<MagickFormat> | null = null;
 
-async function ensureInitialized() {
+export async function ensureInitialized() {
   if (!initPromise) {
     initPromise = fetch(wasmUrl)
       .then((res) => {

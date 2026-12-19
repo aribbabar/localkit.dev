@@ -10,6 +10,8 @@ order: 4
 
 ## Getting started
 
+To meet an upload limit, try the [Video Compressor](/tools/video-compressor/).
+
 Choose a video and an output format. [FFmpeg](https://ffmpeg.org/) runs in your browser, so the first conversion can take longer while the browser downloads WebAssembly.
 
 You can queue several videos and follow each file's progress. Choose an output such as MP4, WebM, AVI, MKV, MOV or OGV, then select the video and audio codecs. **Fast mode** uses faster encoder settings and still transcodes every file.

@@ -30,6 +30,15 @@ const catalog: Tool[] = [
     slug: "image-converter",
   },
   {
+    title: "Image Compressor",
+    description:
+      "Compress JPEG, PNG and WebP images by quality or file size in your browser.",
+    icon: "Image",
+    accentColor: "purple",
+    category: "image",
+    slug: "image-compressor",
+  },
+  {
     title: "Video Converter",
     description:
       "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more using FFmpeg.",
@@ -37,6 +46,15 @@ const catalog: Tool[] = [
     accentColor: "blue",
     category: "video",
     slug: "video-converter",
+  },
+  {
+    title: "Video Compressor",
+    description:
+      "Compress videos to MP4 or WebM with a quality preset or a file size limit.",
+    icon: "VideoCamera",
+    accentColor: "blue",
+    category: "video",
+    slug: "video-compressor",
   },
   {
     title: "PDF Tools",

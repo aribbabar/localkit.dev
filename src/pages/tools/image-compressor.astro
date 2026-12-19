@@ -1,0 +1,106 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import ImageCompressorTool from "../../components/image-compressor/ImageCompressorTool";
+
+const pageTitle = "Image Compressor – Shrink JPEG, PNG and WebP | LocalKit";
+const pageDescription =
+  "Compress JPEG, PNG and WebP images by quality or file size in your browser.";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Image Compressor",
+  url: "https://localkit.dev/tools/image-compressor/",
+  mainEntityOfPage: "https://localkit.dev/tools/image-compressor/",
+  description: pageDescription,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  browserRequirements: "Requires WebAssembly support",
+  softwareHelp: "https://localkit.dev/docs/image-compressor/",
+  isPartOf: {
+    "@type": "WebSite",
+    name: "LocalKit",
+    url: "https://localkit.dev",
+  },
+};
+
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "LocalKit",
+      item: "https://localkit.dev/",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "Image Compressor",
+      item: "https://localkit.dev/tools/image-compressor/",
+    },
+  ],
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="https://localkit.dev/og/image-compressor.png"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(breadcrumbJsonLd)}
+    />
+  </Fragment>
+  <Navbar />
+
+  <main class={shared.page}>
+    <!-- Background effects -->
+    <div class={shared.effects}>
+      <div class={shared.imageGlow}></div>
+      <div class={shared.imageHalo}></div>
+    </div>
+
+    <div class={shared.container}>
+      <!-- Header -->
+      <div class={shared.pageHeader}>
+        <a href="/" class={shared.backLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={shared.imageBadge}>
+              <ImageIcon aria-hidden="true" className={shared.imageIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>Image Compressor</h1>
+          </div>
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your images stay on this device
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <ImageCompressorTool client:load />
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

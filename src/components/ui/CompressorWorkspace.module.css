@@ -1,0 +1,133 @@
+.stack,
+.results,
+.players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-width: 0;
+  font-size: var(--text-sm);
+  accent-color: var(--accent);
+}
+.stack label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.stack label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.stack input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.stack button,
+.link {
+  cursor: pointer;
+}
+.stack input[type="range"],
+.stack progress,
+.players video {
+  width: 100%;
+}
+.stack p,
+.name p,
+.notice {
+  color: var(--color-text-secondary);
+}
+.notice {
+  margin-bottom: var(--space-3);
+}
+.choices {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--color-bg-secondary);
+  border-radius: var(--radius-lg);
+}
+.choices button {
+  flex: 1;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  padding: var(--space-2) 2px;
+  border-radius: var(--radius-md);
+}
+.choices button[aria-pressed="true"],
+.choices button:hover,
+.link:hover {
+  background: color-mix(in oklab, var(--accent) 20%, transparent);
+  color: var(--color-text-primary);
+}
+.target {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5rem;
+  gap: var(--space-2);
+}
+.submit {
+  background: var(--color-accent-green);
+  color: var(--color-bg-primary);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  font-weight: 700;
+}
+.submit:hover {
+  background: var(--color-accent-green-hover);
+}
+.results {
+  grid-column: 1/-1;
+}
+.result {
+  border-top: 1px solid var(--color-border-card);
+  padding-top: var(--space-3);
+}
+.line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+.name {
+  flex: 1 1 15rem;
+  overflow-wrap: anywhere;
+}
+.link {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+}
+.viewport {
+  overflow: auto;
+  max-height: 55vh;
+}
+.compare {
+  position: relative;
+}
+.compare img {
+  width: 100%;
+}
+.compare img + img,
+.compare span {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.compare span {
+  width: 2px;
+  background: var(--color-white);
+  box-shadow: 0 0 3px var(--color-black);
+}
+.players,
+.viewport {
+  margin-top: var(--space-3);
+}
+.players video {
+  max-height: 55vh;
+}
+@media (min-width: 48rem) {
+  .players {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

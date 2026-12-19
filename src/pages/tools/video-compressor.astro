@@ -1,0 +1,94 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import VideoCompressorTool from "../../components/video-compressor/VideoCompressorTool";
+
+const pageTitle = "Video Compressor – Reduce MP4 and WebM File Size | LocalKit";
+const pageDescription =
+  "Compress videos to MP4 or WebM with a quality preset or a file size limit.";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Video Compressor",
+  url: "https://localkit.dev/tools/video-compressor/",
+  description: pageDescription,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  browserRequirements: "Requires WebAssembly support",
+  isPartOf: {
+    "@type": "WebSite",
+    name: "LocalKit",
+    url: "https://localkit.dev",
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="https://localkit.dev/og/video-compressor.png"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Navbar />
+
+  <main class={shared.page}>
+    <!-- Background effects -->
+    <div class={shared.effects}>
+      <div class={styles.videoGlow}></div>
+      <div class={shared.imageHalo}></div>
+    </div>
+
+    <div class={shared.container}>
+      <!-- Header -->
+      <div class={styles.toolHeading}>
+        <a href="/" class={shared.backLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={styles.videoBadge}>
+              <VideoCameraIcon
+                aria-hidden="true"
+                className={styles.videoIcon}
+              />
+            </div>
+            <h1 class={shared.pageTitle}>Video Compressor</h1>
+          </div>
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your videos never leave your device
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- WASM notice -->
+      <div class={styles.videoNotice}>
+        <InfoIcon aria-hidden="true" className={styles.videoNoticeIcon} />
+        <p class={shared.description}>
+          Powered by <strong class={shared.primary}>FFmpeg WASM</strong>. The
+          first compression downloads about 32 MB.
+        </p>
+      </div>
+
+      <VideoCompressorTool client:load />
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

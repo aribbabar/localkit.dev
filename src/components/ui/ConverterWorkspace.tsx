@@ -6,7 +6,7 @@ import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { useState, type ReactNode } from "react";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
-import { formatSize } from "../../lib/files";
+import { formatSize, formatDecimalSize } from "../../lib/files";
 import shared from "./Shared.module.css";
 import styles from "./ConverterWorkspace.module.css";
 
@@ -27,6 +27,7 @@ function Thumbnail({ file }: { file: File }) {
 }
 
 interface Props {
+  action?: "convert" | "compress";
   kind: "image" | "video";
   files: File[];
   accept: string;
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export default function ConverterWorkspace({
+  action = "convert",
   kind,
   files,
   accept,
@@ -59,7 +61,7 @@ export default function ConverterWorkspace({
   const input = (
     <input
       type="file"
-      aria-label={files.length ? "Add files" : `Choose ${kind}s to convert`}
+      aria-label={files.length ? "Add files" : `Choose ${kind}s to ${action}`}
       multiple
       accept={accept}
       disabled={disabled}
@@ -127,7 +129,11 @@ export default function ConverterWorkspace({
                     <p className={shared.fileName} title={file.name}>
                       {file.name}
                     </p>
-                    <p className={shared.microcopy}>{formatSize(file.size)}</p>
+                    <p className={shared.microcopy}>
+                      {action === "compress"
+                        ? formatDecimalSize(file.size)
+                        : formatSize(file.size)}
+                    </p>
                   </div>
                   <button
                     type="button"

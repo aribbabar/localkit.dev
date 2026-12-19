@@ -1,4 +1,4 @@
-import { FFmpeg, FFFSType } from "@ffmpeg/ffmpeg";
+import { FFmpeg } from "@ffmpeg/ffmpeg";
 import { fetchFile, toBlobURL } from "@ffmpeg/util";
 
 export type ConversionMode = "fast" | "balanced" | "small";
@@ -216,6 +216,14 @@ export async function warmFFmpeg(
   return getSelectedFFmpegEngine();
 }
 
+export function cancelFFmpeg() {
+  ffmpegInstance?.terminate();
+  ffmpegInstance = null;
+  loadPromise = null;
+  currentProgressCallback = undefined;
+  currentLogCallback = undefined;
+}
+
 async function getFFmpeg(
   onProgress?: (progress: number) => void,
   onLog?: (message: string) => void,
@@ -233,15 +241,19 @@ async function getFFmpeg(
   currentProgressCallback = onProgress;
   currentLogCallback = onLog;
 
+  const instance = ffmpegInstance;
   if (!loadPromise) {
     selectedEngine = isMultiThreadFFmpegAvailable()
       ? "multi-thread"
       : "single-thread";
 
     loadPromise = getFFmpegCoreConfig(selectedEngine, onLog)
-      .then((config) => ffmpegInstance?.load(config))
+      .then((config) =>
+        instance === ffmpegInstance ? instance.load(config) : undefined,
+      )
       .then(() => {})
       .catch((error) => {
+        if (instance !== ffmpegInstance) throw error;
         ffmpegInstance?.terminate();
         ffmpegInstance = null;
         loadPromise = null;
@@ -251,7 +263,9 @@ async function getFFmpeg(
   }
 
   await loadPromise;
-  return ffmpegInstance;
+  if (instance !== ffmpegInstance)
+    throw new DOMException("Cancelled", "AbortError");
+  return instance;
 }
 
 function getFFmpegCoreConfig(
@@ -418,6 +432,7 @@ async function prepareInputFile(
 ): Promise<{ inputName: string; mounted: boolean }> {
   try {
     await ffmpeg.createDir(mountPoint);
+    const { FFFSType } = await import("@ffmpeg/ffmpeg");
     await ffmpeg.mount(
       FFFSType.WORKERFS,
       { blobs: [{ name: inputFileName, data: file }] },
@@ -486,6 +501,32 @@ async function readOutput(
     timings,
     engine: getSelectedFFmpegEngine(),
   };
+}
+
+export async function withVideoInput<T>(
+  file: File,
+  format: string,
+  progress: (fraction: number) => void,
+  process: (ffmpeg: FFmpeg, input: string, output: string) => Promise<T>,
+): Promise<T> {
+  const ffmpeg = await getFFmpeg(progress);
+  const { inputFileName, mountPoint, outputName } = makeFileNames(file, format);
+  try {
+    const { inputName, mounted } = await prepareInputFile(
+      ffmpeg,
+      file,
+      inputFileName,
+      mountPoint,
+    );
+    try {
+      return await process(ffmpeg, inputName, outputName);
+    } finally {
+      await cleanupInput(ffmpeg, inputName, mountPoint, mounted);
+      await ffmpeg.deleteFile(outputName).catch(() => {});
+    }
+  } finally {
+    if (ffmpeg === ffmpegInstance) currentProgressCallback = undefined;
+  }
 }
 
 export async function convertVideo(

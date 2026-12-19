@@ -7,10 +7,16 @@ export function toDownloadFile({ name, blob }: DownloadFile): DownloadFile {
   return { name, blob };
 }
 export function formatSize(bytes: number) {
+  return formatBytes(bytes, 1024);
+}
+export function formatDecimalSize(bytes: number) {
+  return formatBytes(bytes, 1000);
+}
+function formatBytes(bytes: number, base: 1000 | 1024) {
   const units = ["B", "KB", "MB", "GB", "TB"];
   let unit = 0;
-  while (bytes >= 1024 && unit < units.length - 1) {
-    bytes /= 1024;
+  while (bytes >= base && unit < units.length - 1) {
+    bytes /= base;
     unit++;
   }
   return `${unit ? bytes.toFixed(1) : bytes} ${units[unit]}`;

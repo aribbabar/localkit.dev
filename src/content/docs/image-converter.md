@@ -10,6 +10,8 @@ order: 1
 
 ## Getting started
 
+To meet an upload limit, try the [Image Compressor](/tools/image-compressor/).
+
 Drop your images into the converter and choose an output format. You can save individual files or download the whole batch as a ZIP.
 
 - Check the format menu after adding files. Options depend on the browser build of ImageMagick and can include PNG, JPG, GIF, BMP, TIFF, ICO, TGA, PSD, PPM, PGM, HDR, PCX, HEIC and HEIF.

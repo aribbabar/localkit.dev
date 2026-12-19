@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
@@ -87,18 +88,23 @@ const breadcrumbJsonLd = {
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
-        <div class={shared.row}>
-          <div class={shared.imageBadge}>
-            <ImageIcon aria-hidden="true" className={shared.imageIcon} />
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={shared.imageBadge}>
+              <ImageIcon aria-hidden="true" className={shared.imageIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>Image Converter</h1>
           </div>
-          <h1 class={shared.pageTitle}>Image Converter</h1>
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your images stay on this device
+            </span>
+          </div>
         </div>
-      </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>Your images stay on this device</span>
       </div>
 
       <ImageConverterTool client:load />

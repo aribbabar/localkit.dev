@@ -1,5 +1,15 @@
 import { expect, it } from "vitest";
-import { formatSize, toDownloadFile } from "../src/lib/files";
+import {
+  formatDecimalSize,
+  formatSize,
+  toDownloadFile,
+} from "../src/lib/files";
+it("shows decimal upload limits in the compressor", () => {
+  expect([200000, 1000000].map(formatDecimalSize)).toEqual([
+    "200.0 KB",
+    "1.0 MB",
+  ]);
+});
 it("formats byte counts at unit boundaries", () => {
   expect([0, 1023, 1024, 1048576, 1073741824].map(formatSize)).toEqual([
     "0 B",
