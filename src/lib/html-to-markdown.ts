@@ -1,81 +1,71 @@
-import TurndownService from "turndown";
-import { gfm } from "turndown-plugin-gfm";
-
-/* ------------------------------------------------------------------ */
-/*  Types                                                              */
-/* ------------------------------------------------------------------ */
-
-export interface HtmlToMdOptions {
-  headingStyle: "atx" | "setext";
-  bulletListMarker: "-" | "*" | "+";
-  codeBlockStyle: "fenced" | "indented";
-  linkStyle: "inlined" | "referenced";
-  stripStyles: boolean;
-  stripScripts: boolean;
-  stripImages: boolean;
-  preserveLineBreaks: boolean;
-  enableGfm: boolean;
-}
-
-export const DEFAULT_OPTIONS: HtmlToMdOptions = {
-  headingStyle: "atx",
-  bulletListMarker: "-",
-  codeBlockStyle: "fenced",
-  linkStyle: "inlined",
-  stripStyles: true,
-  stripScripts: true,
-  stripImages: false,
-  preserveLineBreaks: false,
-  enableGfm: true,
-};
-
-/* ------------------------------------------------------------------ */
-/*  Preprocessing                                                      */
-/* ------------------------------------------------------------------ */
-
-function preprocessHtml(html: string, options: HtmlToMdOptions): string {
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(html, "text/html");
-
-  if (options.stripScripts) {
-    doc.querySelectorAll("script").forEach((el) => el.remove());
-  }
-
-  if (options.stripStyles) {
-    doc.querySelectorAll("style").forEach((el) => el.remove());
-    doc
-      .querySelectorAll("[style]")
-      .forEach((el) => el.removeAttribute("style"));
-  }
-
-  if (options.stripImages) {
-    doc.querySelectorAll("img").forEach((el) => el.remove());
-  }
-
-  return doc.body.innerHTML;
-}
-
-/* ------------------------------------------------------------------ */
-/*  Public API                                                         */
-/* ------------------------------------------------------------------ */
+import type { Root } from "hast";
+import { visit } from "unist-util-visit";
+import { unified } from "unified";
+import rehypeParse from "rehype-parse";
+import rehypeRemark from "rehype-remark";
+import remarkGfm from "remark-gfm";
+import remarkStringify from "remark-stringify";
+import { sanitize, defaultSchema } from "hast-util-sanitize";
+import type { HtmlToMdOptions } from "../components/html-to-markdown/preferences";
 
 export function convertHtmlToMarkdown(
   html: string,
   options: HtmlToMdOptions,
 ): string {
-  const cleaned = preprocessHtml(html, options);
-
-  const service = new TurndownService({
-    headingStyle: options.headingStyle === "atx" ? "atx" : "setext",
-    bulletListMarker: options.bulletListMarker,
-    codeBlockStyle: options.codeBlockStyle,
-    linkStyle: options.linkStyle,
-    br: options.preserveLineBreaks ? "\n" : "",
-  });
-
-  if (options.enableGfm) {
-    service.use(gfm);
-  }
-
-  return service.turndown(cleaned);
+  // Parse a detached syntax tree, never browser elements that can load resources.
+  const processor = unified()
+    .use(rehypeParse, { fragment: true })
+    .use(
+      () => (tree: Root) =>
+        sanitize(tree, {
+          tagNames: defaultSchema.tagNames?.filter(
+            (tag) => options.includeImages || tag !== "img",
+          ),
+          attributes: {
+            a: ["href", "title"],
+            img: ["src", "alt", "title"],
+            input: ["checked"],
+            code: [["className", /^language-[\w-]+$/]],
+            ol: ["start"],
+            td: ["align", "colSpan", "rowSpan"],
+            th: ["align", "colSpan", "rowSpan"],
+          },
+          protocols: {
+            href: ["http", "https", "mailto", "tel"],
+            src: ["http", "https"],
+          },
+          strip: [
+            "script",
+            "style",
+            "iframe",
+            "object",
+            "template",
+            "svg",
+            "math",
+            "title",
+            "noscript",
+          ],
+        }) as Root,
+    )
+    .use(() => (tree: Root) => {
+      visit(tree, "element", (node) => {
+        if (node.tagName === "a" && !node.properties.href)
+          node.tagName = "span";
+        if (node.tagName === "img" && !node.properties.src) {
+          node.tagName = "span";
+          node.children = [
+            { type: "text", value: String(node.properties.alt ?? "") },
+          ];
+        }
+      });
+    })
+    .use(rehypeRemark)
+    .use(remarkGfm)
+    .use(remarkStringify, {
+      setext: options.headingStyle === "setext",
+      bullet: options.bulletListMarker,
+      fences: true,
+      listItemIndent: "one",
+    });
+  return String(processor.processSync(html)).trimEnd();
 }

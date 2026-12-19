@@ -1,7 +1,6 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { FileCodeIcon } from "@phosphor-icons/react/dist/ssr/FileCode";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
 import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -12,7 +11,7 @@ import HtmlToMarkdownApp from "../../components/html-to-markdown/HtmlToMarkdownA
 const pageTitle =
   "HTML to Markdown Converter – Tables, Links & Headings | LocalKit";
 const pageDescription =
-  "Paste HTML or open an HTML file to convert headings, links, tables and task lists to Markdown. Choose heading styles and remove scripts, styles or images.";
+  "Paste HTML or open an HTML file to convert headings, links, tables and task lists to Markdown. Choose a heading style, bullet marker and whether to include images.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -31,8 +30,8 @@ const jsonLd = {
     "GitHub Flavored Markdown (GFM) support",
     "Tables, strikethrough, and task lists",
     "Configurable heading style (ATX or Setext)",
-    "Configurable bullet markers and code block style",
-    "Inline or referenced link style",
+    "Configurable bullet markers and fenced code blocks",
+    "Inline links",
     "File upload support (.html, .htm)",
     "Copy to clipboard and download as .md",
     "100% client-side processing",
@@ -55,17 +54,10 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={styles.markupGlow}></div>
-      <div class={styles.markupHalo}></div>
-    </div>
-
+  <main class={styles.compactPage}>
     <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.pageHeader}>
-        <a href="/" class={shared.backLink}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
@@ -75,14 +67,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>HTML to Markdown</h1>
         </div>
-      </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your browser converts the HTML locally
-        </span>
       </div>
 
       <HtmlToMarkdownApp client:load />

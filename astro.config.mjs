@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "astro/config";
 
 import wasm from "vite-plugin-wasm";
@@ -50,11 +51,28 @@ export default defineConfig({
 
   vite: {
     // Redaction runs on CPU inside its own worker. Skip the larger WebGPU runtime.
-    resolve: { alias: { "onnxruntime-web/webgpu": "onnxruntime-web/wasm" } },
+    resolve: {
+      alias: {
+        "onnxruntime-web/webgpu": "onnxruntime-web/wasm",
+        // Remark's browser decoder uses document. Its default export works in workers too.
+        "decode-named-character-reference": fileURLToPath(
+          import.meta.resolve("decode-named-character-reference"),
+        ),
+      },
+    },
     plugins: [mupdfBrowserNodeShim(), wasm()],
     worker: { format: "es", plugins: () => [mupdfBrowserNodeShim(), wasm()] },
     optimizeDeps: {
-      include: ["jszip", "compromise", "docx"],
+      include: [
+        "jszip",
+        "compromise",
+        "docx",
+        "unified",
+        "rehype-parse",
+        "rehype-remark",
+        "remark-gfm",
+        "remark-stringify",
+      ],
       exclude: [
         "@ffmpeg/ffmpeg",
         "@ffmpeg/util",

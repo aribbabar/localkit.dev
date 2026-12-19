@@ -167,7 +167,7 @@ const catalog: Tool[] = [
   {
     title: "HTML to Markdown",
     description:
-      "Convert HTML to clean Markdown with stripping options and GFM support.",
+      "Convert HTML to Markdown with tables, links and task lists.",
     icon: "FileCode",
     accentColor: "orange",
     category: "document",

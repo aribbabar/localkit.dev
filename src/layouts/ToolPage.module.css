@@ -26,20 +26,6 @@
   );
   filter: blur(120px);
 }
-.markupHalo {
-  position: absolute;
-  bottom: -5rem;
-  left: -10rem;
-  height: 300px;
-  width: 300px;
-  border-radius: 9999px;
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-teal) 5%,
-    transparent
-  );
-  filter: blur(100px);
-}
 .orangeBadge {
   display: flex;
   height: var(--space-10);
