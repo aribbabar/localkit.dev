@@ -257,12 +257,6 @@ test("image worker cancellation, retry and repeated conversion", async ({
 });
 for (const [slug, file, button, done] of [
   ["pdf-tools", "pdf/sample1.pdf", "Convert to Images", "Complete"],
-  [
-    "image-to-svg",
-    "images/PNG.png",
-    "Convert with Potrace",
-    "Conversion Complete",
-  ],
   ["info-redactor", "redactor/sample.txt", "Scan document", "Review matches"],
 ])
   test("process a local file " + slug, async ({ page }) => {

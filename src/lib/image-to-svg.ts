@@ -1,126 +1,29 @@
-export type PotracePresetId = "balanced" | "logo" | "illustration" | "photo";
+import type { Options as VTracerOptions } from "@visioncortex/vtracer";
 
-export interface PotraceOptions {
-  turdsize: number;
-  turnpolicy: number;
-  alphamax: number;
-  opticurve: number;
-  opttolerance: number;
-  extractcolors: boolean;
-  posterizelevel: number;
-  posterizationalgorithm: number;
-}
-
-export interface ConversionOptions {
-  potrace: PotraceOptions;
-}
-
-export interface ConvertFileOptions {
-  imageData?: ImageData;
-  maxDim?: number;
-  onProgress?: (progress: number) => void;
-}
-
-export interface SvgResult {
-  name: string;
-  svgString: string;
-  blob: Blob;
-  buffer: ArrayBuffer;
-  error?: string;
-}
-
-export type ProgressCallback = (
-  fileIndex: number,
-  fileProgress: number,
-  totalFiles: number,
-) => void;
-
-export const POTRACE_PRESETS: Record<
-  PotracePresetId,
-  {
-    label: string;
-    description: string;
-    options: PotraceOptions;
-  }
-> = {
-  balanced: {
-    label: "Balanced",
-    description: "Closer visual match without making the SVG too noisy.",
-    options: {
-      turdsize: 1,
-      turnpolicy: 4,
-      alphamax: 0.85,
-      opticurve: 1,
-      opttolerance: 0.1,
-      extractcolors: true,
-      posterizelevel: 5,
-      posterizationalgorithm: 1,
-    },
-  },
-  logo: {
-    label: "Logo",
-    description: "Simpler, cleaner output for marks, icons, and flat shapes.",
-    options: {
-      turdsize: 6,
-      turnpolicy: 4,
-      alphamax: 0.35,
-      opticurve: 1,
-      opttolerance: 0.2,
-      extractcolors: false,
-      posterizelevel: 2,
-      posterizationalgorithm: 0,
-    },
-  },
-  illustration: {
-    label: "Illustration",
-    description: "Preserves more color and contour detail in artwork.",
-    options: {
-      turdsize: 1,
-      turnpolicy: 4,
-      alphamax: 0.95,
-      opticurve: 1,
-      opttolerance: 0.08,
-      extractcolors: true,
-      posterizelevel: 7,
-      posterizationalgorithm: 1,
-    },
-  },
-  photo: {
-    label: "Photo",
-    description: "Higher detail tracing for textured or tonal images.",
-    options: {
-      turdsize: 0,
-      turnpolicy: 4,
-      alphamax: 1.1,
-      opticurve: 1,
-      opttolerance: 0.05,
-      extractcolors: true,
-      posterizelevel: 10,
-      posterizationalgorithm: 1,
-    },
-  },
+export const PRESETS = {
+  logo: { detail: 50, smoothness: 50 },
+  illustration: { detail: 65, smoothness: 45 },
+  photo: { detail: 40, smoothness: 60 },
 };
-
-export const DEFAULT_POTRACE_OPTIONS: PotraceOptions = {
-  ...POTRACE_PRESETS.balanced.options,
-};
-
-let potraceModule: typeof import("esm-potrace-wasm") | null = null;
-let potraceInitialized = false;
-
-async function getPotrace() {
-  if (!potraceModule) {
-    potraceModule = await import("esm-potrace-wasm");
-  }
-  if (!potraceInitialized) {
-    await potraceModule.init();
-    potraceInitialized = true;
-  }
-  return potraceModule;
+export type Preset = keyof typeof PRESETS;
+export interface TraceOptions {
+  mode: "color" | "mono";
+  preset: Preset;
+  detail: number;
+  smoothness: number;
+  colors: number;
+  removeBackground: boolean;
 }
-
-export const POTRACE_MAX_DIM = 1024;
-export const POTRACE_PREVIEW_MAX_DIM = 512;
+export const defaults: TraceOptions = {
+  mode: "color",
+  preset: "logo",
+  ...PRESETS.logo,
+  colors: 0,
+  removeBackground: false,
+};
+export const PREVIEW_SIZE = 512;
+export const exportSize = (settings: TraceOptions) =>
+  settings.detail > 80 && settings.preset !== "photo" ? 1536 : 1024;
 
 async function loadBitmap(
   file: File,
@@ -131,8 +34,8 @@ async function loadBitmap(
 
   if (maxDim && (width > maxDim || height > maxDim)) {
     const scale = Math.min(maxDim / width, maxDim / height);
-    const newWidth = Math.round(width * scale);
-    const newHeight = Math.round(height * scale);
+    const newWidth = Math.max(1, Math.round(width * scale));
+    const newHeight = Math.max(1, Math.round(height * scale));
     const originalBitmap = bitmap;
     bitmap = await createImageBitmap(file, {
       resizeWidth: newWidth,
@@ -175,89 +78,136 @@ export async function extractImageData(
   return ctx.getImageData(0, 0, width, height);
 }
 
-async function convertImageDataWithPotrace(
-  imageData: ImageData,
-  options: PotraceOptions,
-  onProgress?: (progress: number) => void,
-): Promise<string> {
-  const pt = await getPotrace();
-  onProgress?.(0);
-
-  const svg = await pt.potrace(imageData, {
-    turdsize: options.turdsize,
-    turnpolicy: options.turnpolicy,
-    alphamax: options.alphamax,
-    opticurve: options.opticurve,
-    opttolerance: options.opttolerance,
-    pathonly: false,
-    extractcolors: options.extractcolors,
-    posterizelevel: options.posterizelevel,
-    posterizationalgorithm: options.posterizationalgorithm,
-  });
-  onProgress?.(1);
-
-  return svg;
+// Erase only the border-connected matte, preserving enclosed areas of the same color.
+export function removeMatte({ data, width, height }: ImageData) {
+  const last = width * height - 1;
+  const corners = [0, width - 1, last - width + 1, last].filter(
+    (i) => data[i * 4 + 3] > 240,
+  );
+  const similar = (a: number, b: number) =>
+    [0, 1, 2].every((c) => Math.abs(data[a * 4 + c] - data[b * 4 + c]) <= 24);
+  const sample = corners.find(
+    (a) => corners.filter((b) => similar(a, b)).length >= 3,
+  );
+  if (sample === undefined) return;
+  const queue = new Uint32Array(width * height);
+  let head = 0,
+    tail = 0;
+  function add(i: number) {
+    if (data[i * 4 + 3] && similar(i, sample!)) {
+      data[i * 4 + 3] = 0;
+      queue[tail++] = i;
+    }
+  }
+  for (let x = 0; x < width; x++) {
+    add(x);
+    add(last - x);
+  }
+  for (let y = 0; y < height; y++) {
+    add(y * width);
+    add(y * width + width - 1);
+  }
+  while (head < tail) {
+    const i = queue[head++];
+    if (i >= width) add(i - width);
+    if (i + width <= last) add(i + width);
+    if (i % width) add(i - 1);
+    if (i % width !== width - 1) add(i + 1);
+  }
 }
 
-function changeExtension(filename: string, ext: string): string {
-  const dotIndex = filename.lastIndexOf(".");
-  const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename;
-  return `${baseName}.${ext}`;
-}
-
-function buildSvgResult(name: string, svgString: string): SvgResult {
-  const buffer = new TextEncoder().encode(svgString).buffer as ArrayBuffer;
+export function colorSettings(options: TraceOptions): VTracerOptions {
+  const { detail, smoothness, preset, colors } = options;
+  const profile =
+    preset === "illustration"
+      ? "poster"
+      : preset === "photo"
+        ? "photo"
+        : undefined;
+  const delta = detail - PRESETS[preset].detail;
+  const smoothing = smoothness - PRESETS[preset].smoothness;
   return {
-    name,
-    svgString,
-    blob: new Blob([svgString], { type: "image/svg+xml" }),
-    buffer,
+    ...(profile ? { preset: profile } : {}),
+    ...(colors ? { maxColors: colors } : {}),
+    ...(delta
+      ? {
+          filterSpeckle: Math.max(1, Math.round(4 - delta / 12)),
+          colorPrecision: Math.max(2, Math.min(8, 6 + Math.round(delta / 20))),
+        }
+      : {}),
+    ...(smoothing
+      ? {
+          cornerThreshold: Math.max(1, Math.round(60 + smoothing)),
+          lengthThreshold: Math.max(3, 4 + smoothing / 25),
+        }
+      : {}),
   };
+}
+
+let monoEngine: Promise<typeof import("esm-potrace-wasm")> | undefined;
+async function monochrome(image: ImageData, options: TraceOptions) {
+  monoEngine ??= import("esm-potrace-wasm").then(async (module) => {
+    await module.init();
+    return module;
+  });
+  // Composite transparency onto white so invisible RGB never becomes ink.
+  const { data } = image;
+  for (let i = 0; i < data.length; i += 4) {
+    const alpha = data[i + 3] / 255;
+    if (alpha === 1) continue;
+    for (let c = i; c < i + 3; c++) data[c] = 255 + (data[c] - 255) * alpha;
+    data[i + 3] = 255;
+  }
+  const { potrace } = await monoEngine;
+  return potrace(image, {
+    extractcolors: false,
+    pathonly: false,
+    turnpolicy: 4,
+    opticurve: 1,
+    turdsize: Math.round(12 * (1 - options.detail / 100)),
+    alphamax: options.smoothness / 80,
+    opttolerance: 0.05 + options.smoothness / 400,
+  });
 }
 
 export async function convertFile(
   file: File,
-  options: PotraceOptions,
-  { imageData, maxDim = POTRACE_MAX_DIM, onProgress }: ConvertFileOptions = {},
-): Promise<SvgResult> {
-  const name = changeExtension(file.name, "svg");
-  const sourceImageData = imageData ?? (await extractImageData(file, maxDim));
-  const svgString = await convertImageDataWithPotrace(
-    sourceImageData,
-    options,
-    onProgress,
-  );
-  return buildSvgResult(name, svgString);
+  options: TraceOptions,
+  maxDim = exportSize(options),
+) {
+  const image = await extractImageData(file, maxDim);
+  const { data, width, height } = image;
+  if (options.removeBackground) removeMatte(image);
+  let svg: string;
+  if (options.mode === "mono") svg = await monochrome(image, options);
+  else {
+    const { vectorize_rgba } =
+      await import("@visioncortex/vtracer/pkg/vtracer_wasm.js");
+    svg = vectorize_rgba(
+      new Uint8Array(data.buffer, data.byteOffset, data.byteLength),
+      width,
+      height,
+      colorSettings(options),
+    );
+    // VTracer emits fixed pixel dimensions. Supply a viewport for scalable embedding.
+    if (!svg.includes("viewBox="))
+      svg = svg.replace("<svg ", `<svg viewBox="0 0 ${width} ${height}" `);
+  }
+  if (!svg.includes("<svg")) throw new Error("Tracing failed");
+  return {
+    name: file.name.replace(/\.[^.]+$/, "") + ".svg",
+    svg,
+    width,
+    height,
+  };
 }
 
-export async function convertBatch(
-  files: File[],
-  options: ConversionOptions,
-  onProgress?: ProgressCallback,
-): Promise<SvgResult[]> {
-  const results: SvgResult[] = [];
-
-  for (let i = 0; i < files.length; i++) {
-    onProgress?.(i, 0, files.length);
-
-    try {
-      results.push(
-        await convertFile(files[i], options.potrace, {
-          maxDim: POTRACE_MAX_DIM,
-          onProgress: (p) => onProgress?.(i, p, files.length),
-        }),
-      );
-    } catch (err: unknown) {
-      results.push({
-        name: changeExtension(files[i].name, "svg"),
-        svgString: "",
-        blob: new Blob([], { type: "image/svg+xml" }),
-        buffer: new ArrayBuffer(0),
-        error: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
-
-  onProgress?.(files.length, 0, files.length);
-  return results;
+export function describeSvg(svg: string) {
+  const fills = new Set(
+    Array.from(svg.matchAll(/\bfill="(#[a-f0-9]+)"/gi), (match) =>
+      match[1].toLowerCase(),
+    ),
+  );
+  const paths = svg.match(/<path\b/g)?.length ?? 0;
+  return { paths, colors: fills.size || (paths ? 1 : 0) };
 }

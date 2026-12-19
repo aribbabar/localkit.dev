@@ -6,5 +6,4 @@ const engine = createEngine<typeof import("../lib/image-to-svg")>(
     }),
 );
 export const cancel = engine.cancel;
-export const convertBatch = engine.method("convertBatch");
 export const convertFile = engine.method("convertFile");

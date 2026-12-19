@@ -1,77 +1,32 @@
 import { getLocalStorage } from "../../lib/storage";
-import {
-  DEFAULT_POTRACE_OPTIONS,
-  type PotraceOptions,
-} from "../../lib/image-to-svg";
-
+import { defaults, type TraceOptions } from "../../lib/image-to-svg";
 export const IMAGE_TO_SVG_PREFERENCES_KEY = "localkit:image-to-svg";
-
-export interface ImageToSvgPreferences {
-  potrace: PotraceOptions;
-}
-
-export const DEFAULT_IMAGE_TO_SVG_PREFERENCES: ImageToSvgPreferences = {
-  potrace: { ...DEFAULT_POTRACE_OPTIONS },
-};
-
 type StorageLike = Pick<Storage, "getItem" | "setItem">;
-
-function clamp(
-  value: unknown,
-  min: number,
-  max: number,
-  fallback: number,
-): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
-  return Math.min(max, Math.max(min, value));
-}
-
-function sanitizePotrace(value: unknown): PotraceOptions {
-  const defaults = DEFAULT_POTRACE_OPTIONS;
+export function sanitizeImageToSvgPreferences(value: unknown): TraceOptions {
   if (!value || typeof value !== "object") return { ...defaults };
-
-  const candidate = value as Partial<PotraceOptions>;
+  const p = value as Partial<TraceOptions> & {
+    potrace?: { extractcolors?: boolean };
+  };
+  const percent = (n: unknown, fallback: number) =>
+    typeof n === "number" && Number.isFinite(n)
+      ? Math.max(0, Math.min(100, Math.round(n)))
+      : fallback;
   return {
-    turdsize: clamp(candidate.turdsize, 0, 100, defaults.turdsize),
-    turnpolicy: clamp(candidate.turnpolicy, 0, 6, defaults.turnpolicy),
-    alphamax: clamp(candidate.alphamax, 0, 1.34, defaults.alphamax),
-    opticurve: candidate.opticurve === 0 ? 0 : 1,
-    opttolerance: clamp(candidate.opttolerance, 0, 1, defaults.opttolerance),
-    extractcolors:
-      typeof candidate.extractcolors === "boolean"
-        ? candidate.extractcolors
-        : defaults.extractcolors,
-    posterizelevel: clamp(
-      candidate.posterizelevel,
-      1,
-      255,
-      defaults.posterizelevel,
-    ),
-    posterizationalgorithm: candidate.posterizationalgorithm === 1 ? 1 : 0,
+    mode:
+      p.mode === "mono" || (!p.mode && p.potrace?.extractcolors === false)
+        ? "mono"
+        : "color",
+    preset:
+      p.preset === "illustration" || p.preset === "photo" ? p.preset : "logo",
+    detail: percent(p.detail, defaults.detail),
+    smoothness: percent(p.smoothness, defaults.smoothness),
+    colors: p.colors && [2, 4, 8, 16, 32, 64].includes(p.colors) ? p.colors : 0,
+    removeBackground: p.removeBackground === true,
   };
 }
-
-export function sanitizeImageToSvgPreferences(
-  value: unknown,
-): ImageToSvgPreferences {
-  if (!value || typeof value !== "object") {
-    return {
-      potrace: { ...DEFAULT_IMAGE_TO_SVG_PREFERENCES.potrace },
-    };
-  }
-
-  const candidate = value as {
-    potrace?: unknown;
-  };
-
-  return {
-    potrace: sanitizePotrace(candidate.potrace),
-  };
-}
-
 export function loadImageToSvgPreferences(
   storage: StorageLike | undefined = getLocalStorage(),
-): ImageToSvgPreferences {
+): TraceOptions {
   try {
     const raw = storage?.getItem(IMAGE_TO_SVG_PREFERENCES_KEY);
     if (!raw) {
@@ -84,7 +39,7 @@ export function loadImageToSvgPreferences(
 }
 
 export function saveImageToSvgPreferences(
-  preferences: ImageToSvgPreferences,
+  preferences: TraceOptions,
   storage: StorageLike | undefined = getLocalStorage(),
 ) {
   try {

@@ -33,6 +33,7 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@visioncortex/vtracer": "1.0.0",
     "@wasm-fmt/clang-format": "^23.1.7",
     "astro": "^7.5.2",
     "card-validator": "^10.0.4",

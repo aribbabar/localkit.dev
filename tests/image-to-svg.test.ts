@@ -15,10 +15,13 @@ vi.mock("esm-potrace-wasm", () => ({
 }));
 
 import {
-  DEFAULT_POTRACE_OPTIONS,
-  POTRACE_PREVIEW_MAX_DIM,
-  convertBatch,
+  defaults,
+  PREVIEW_SIZE,
   convertFile,
+  removeMatte,
+  describeSvg,
+  colorSettings,
+  exportSize,
 } from "../src/lib/image-to-svg";
 
 const ILLUSTRATIONS_DIR = path.join(__dirname, "illustrations");
@@ -90,80 +93,45 @@ describe("image to svg conversion", () => {
     vi.unstubAllGlobals();
   });
 
-  it("converts illustration fixtures with potrace and reports progress", async () => {
-    const files = [
-      createFixtureFile("cute-cartoon-puppy-dog-illustration-free-vector.jpg"),
-      createFixtureFile(
-        "66bb67135fdd14f83c75ff3d_6694de41bd4a4967151e2f08_bold-illustration-style.png",
-      ),
-    ];
-    const progressEvents: Array<[number, number, number]> = [];
-
-    const results = await convertBatch(
-      files,
-      {
-        potrace: {
-          ...DEFAULT_POTRACE_OPTIONS,
-          extractcolors: false,
-        },
-      },
-      (fileIndex, fileProgress, totalFiles) => {
-        progressEvents.push([fileIndex, fileProgress, totalFiles]);
-      },
-    );
-
-    expect(results).toHaveLength(2);
-    expect(results.every((result) => !result.error)).toBe(true);
-    expect(results.map((result) => result.name)).toEqual([
-      "cute-cartoon-puppy-dog-illustration-free-vector.svg",
-      "66bb67135fdd14f83c75ff3d_6694de41bd4a4967151e2f08_bold-illustration-style.svg",
-    ]);
-    expect(results[0].svgString).toContain('data-width="1024"');
-    expect(results[0].svgString).toContain('data-height="768"');
-    expect(results[0].svgString).toContain('data-extractcolors="false"');
-    expect(results[0].buffer.byteLength).toBeGreaterThan(0);
-
-    expect(initMock).toHaveBeenCalledTimes(1);
-    expect(potraceMock).toHaveBeenCalledTimes(2);
-    expect(progressEvents[0]).toEqual([0, 0, 2]);
-    expect(progressEvents).toContainEqual([0, 1, 2]);
-    expect(progressEvents).toContainEqual([1, 1, 2]);
-    expect(progressEvents.at(-1)).toEqual([2, 0, 2]);
-  });
-
-  it("supports lower resolution preview conversions", async () => {
+  it("traces monochrome drafts and final files with one Potrace initialization", async () => {
+    const options = { ...defaults, mode: "mono" as const };
     const file = createFixtureFile(
       "cute-cartoon-puppy-dog-illustration-free-vector.jpg",
     );
-
-    const result = await convertFile(file, DEFAULT_POTRACE_OPTIONS, {
-      maxDim: POTRACE_PREVIEW_MAX_DIM,
+    expect(await convertFile(file, options, PREVIEW_SIZE)).toMatchObject({
+      width: 512,
+      height: 384,
     });
-
-    expect(result.error).toBeUndefined();
-    expect(result.svgString).toContain(
-      `data-width="${POTRACE_PREVIEW_MAX_DIM}"`,
-    );
-    expect(result.svgString).toContain('data-height="384"');
+    expect(await convertFile(file, options)).toMatchObject({
+      width: 1024,
+      height: 768,
+      name: file.name.replace(".jpg", ".svg"),
+    });
+    expect(initMock).toHaveBeenCalledTimes(1);
+    expect(potraceMock.mock.calls[0][1].extractcolors).toBe(false);
+    expect(potraceMock.mock.calls[0][0].data[0]).toBe(255);
   });
-
-  it("reuses provided image data without decoding the file again", async () => {
-    const file = createFixtureFile(
-      "66bb67135fdd14f83c75ff3d_6694de41bd4a4967151e2f08_bold-illustration-style.png",
-    );
-    const imageData = {
-      width: 320,
-      height: 180,
-      data: new Uint8ClampedArray(320 * 180 * 4),
-    } as ImageData;
-
-    const result = await convertFile(file, DEFAULT_POTRACE_OPTIONS, {
-      imageData,
+  it("applies color profiles and limits high detail photos", () => {
+    expect(colorSettings(defaults)).toEqual({});
+    expect(
+      colorSettings({ ...defaults, preset: "illustration", colors: 8 }),
+    ).toMatchObject({ preset: "poster", maxColors: 8 });
+    const high = { ...defaults, detail: 95 };
+    expect(exportSize(high)).toBe(1536);
+    expect(exportSize({ ...high, preset: "photo" })).toBe(1024);
+    expect(colorSettings({ ...high, preset: "photo" }).preset).toBe("photo");
+  });
+  it("keeps enclosed areas of the same color", () => {
+    const data = new Uint8ClampedArray(100).fill(255);
+    for (const i of [7, 11, 13, 17]) data[i * 4] = 0;
+    removeMatte({ width: 5, height: 5, data } as ImageData);
+    expect(data[3]).toBe(0);
+    expect(data[12 * 4 + 3]).toBe(255);
+  });
+  it("counts unique fills and paths", () => {
+    expect(describeSvg('<path fill="#abc"/><path fill="#ABC"/>')).toEqual({
+      paths: 2,
+      colors: 1,
     });
-
-    expect(result.error).toBeUndefined();
-    expect(result.svgString).toContain('data-width="320"');
-    expect(result.svgString).toContain('data-height="180"');
-    expect(globalThis.createImageBitmap).not.toHaveBeenCalled();
   });
 });

@@ -1,315 +1,96 @@
-import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
-import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
-import { QuestionIcon } from "@phosphor-icons/react/dist/ssr/Question";
-import shared from "../ui/Shared.module.css";
-import localStyles from "./TraceSettings.module.css";
-import type { ChangeEvent } from "react";
-import styles from "./ImageToSvgTool.module.css";
 import {
-  POTRACE_PRESETS,
-  POTRACE_PREVIEW_MAX_DIM,
-  type PotraceOptions,
-  type PotracePresetId,
+  PRESETS,
+  defaults,
+  type TraceOptions,
+  type Preset,
 } from "../../lib/image-to-svg";
-import { DEFAULT_IMAGE_TO_SVG_PREFERENCES } from "./preferences";
-const TURN_POLICY_LABELS = [
-  "Black",
-  "White",
-  "Left",
-  "Right",
-  "Minority",
-  "Majority",
-  "Random",
-];
-
-const POTRACE_PRESET_IDS = Object.keys(POTRACE_PRESETS) as PotracePresetId[];
-
-function matchesPreset<T extends object>(options: T, presetOptions: T) {
-  return Object.keys(presetOptions).every(
-    (key) => options[key as keyof T] === presetOptions[key as keyof T],
-  );
-}
+import styles from "./TraceSettings.module.css";
+import shared from "../ui/Shared.module.css";
 
 export default function TraceSettings({
-  potraceOpts,
-  setPotraceOpts,
+  settings,
+  onChange,
 }: {
-  potraceOpts: PotraceOptions;
-  setPotraceOpts: React.Dispatch<React.SetStateAction<PotraceOptions>>;
+  settings: TraceOptions;
+  onChange: (options: TraceOptions) => void;
 }) {
-  const currentPotracePreset =
-    POTRACE_PRESET_IDS.find((presetId) =>
-      matchesPreset(potraceOpts, POTRACE_PRESETS[presetId].options),
-    ) ?? "custom";
-
-  // ── Helpers for settings ─────────────────────────────────────────────
-
-  function updatePotrace<K extends keyof PotraceOptions>(
-    key: K,
-    value: PotraceOptions[K],
-  ) {
-    setPotraceOpts((prev) => ({ ...prev, [key]: value }));
-  }
-
-  function applyPotracePreset(presetId: PotracePresetId) {
-    setPotraceOpts({ ...POTRACE_PRESETS[presetId].options });
-  }
-
-  function resetSettings() {
-    setPotraceOpts({ ...DEFAULT_IMAGE_TO_SVG_PREFERENCES.potrace });
-  }
-
+  const update = (patch: Partial<TraceOptions>) =>
+    onChange({ ...settings, ...patch });
   return (
-    <>
-      {" "}
-      <div className={shared.sectionHeader}>
-        <h3 className={shared.heading}>Vectorization Settings</h3>
-        <button
-          type="button"
-          onClick={resetSettings}
-          className={localStyles.reset}
-          title="Reset to default values"
-        >
-          Reset
-        </button>
+    <div className={styles.controls}>
+      <div className={shared.segments} role="group" aria-label="Mode">
+        {(["color", "mono"] as const).map((mode) => (
+          <button
+            className={styles.option}
+            key={mode}
+            aria-pressed={settings.mode === mode}
+            onClick={() => {
+              if (mode !== settings.mode) update({ mode });
+            }}
+          >
+            {mode === "color" ? "Color" : "Black & white"}
+          </button>
+        ))}
       </div>
-      <div className={shared.fieldGroup}>
-        <SelectField
-          label="Preset"
-          value={currentPotracePreset}
-          onChange={(e) => {
-            if (e.target.value === "custom") return;
-            applyPotracePreset(e.target.value as PotracePresetId);
+      <label>
+        Preset
+        <select
+          value={settings.preset}
+          onChange={(event) => {
+            const preset = event.target.value as Preset;
+            update({ preset, ...PRESETS[preset], colors: 0 });
           }}
-          tooltip="Apply a tuned starting point for common image types. Once you adjust individual controls, the preset switches to Custom."
         >
-          {POTRACE_PRESET_IDS.map((presetId) => ({
-            value: presetId,
-            label: POTRACE_PRESETS[presetId].label,
-          })).map((preset) => (
-            <option key={preset.value} value={preset.value}>
-              {preset.label}
-            </option>
-          ))}
-          <option value="custom">Custom</option>
-        </SelectField>
-
-        <p className={localStyles.description}>
-          {currentPotracePreset === "custom"
-            ? "Custom Potrace tuning. Choose a preset to quickly reapply a starting profile."
-            : POTRACE_PRESETS[currentPotracePreset].description}
-        </p>
-
-        <p className={localStyles.warning}>
-          <InfoIcon aria-hidden="true" className={localStyles.warningIcon} />
-          Potrace is GPL-v2.0 and works best when you want tighter, simpler SVG
-          output.
-        </p>
-      </div>
-      <div className={localStyles.settings}>
-        <>
-          <SliderField
-            label="Noise Filter"
-            value={potraceOpts.turdsize}
-            min={0}
-            max={100}
-            step={1}
-            onChange={(v) => updatePotrace("turdsize", v)}
-            tooltip="Removes small speckles and noise smaller than this area (in pixels). Higher values give a cleaner result but may remove small details."
+          <option value="logo">Logo</option>
+          <option value="illustration">Illustration</option>
+          <option value="photo">Photo</option>
+        </select>
+      </label>
+      {(["detail", "smoothness"] as const).map((key) => (
+        <label key={key} className={styles.slider}>
+          <span>
+            {key === "detail" ? "Detail" : "Smoothness"}
+            <output>{settings[key]}</output>
+          </span>
+          <input
+            aria-label={key === "detail" ? "Detail" : "Smoothness"}
+            type="range"
+            min="0"
+            max="100"
+            step="5"
+            value={settings[key]}
+            onChange={(e) => update({ [key]: e.target.valueAsNumber })}
           />
-
-          <SelectField
-            label="Turn Policy"
-            value={potraceOpts.turnpolicy}
-            onChange={(e) =>
-              updatePotrace("turnpolicy", Number(e.target.value))
-            }
-            tooltip="How to resolve ambiguities when tracing edges. Minority and Majority usually give the best results for most images."
+        </label>
+      ))}
+      {settings.mode === "color" && (
+        <label>
+          Colors
+          <select
+            value={settings.colors}
+            onChange={(e) => update({ colors: Number(e.target.value) })}
           >
-            {TURN_POLICY_LABELS.map((label, i) => (
-              <option key={i} value={i}>
-                {label}
-              </option>
+            <option value="0">Auto</option>
+            {[2, 4, 8, 16, 32, 64].map((n) => (
+              <option key={n}>{n}</option>
             ))}
-          </SelectField>
-
-          <SliderField
-            label="Corner Smoothness"
-            value={potraceOpts.alphamax}
-            min={0}
-            max={1.34}
-            step={0.01}
-            onChange={(v) => updatePotrace("alphamax", v)}
-            tooltip="Controls how smooth corners are. 0 produces only sharp corners, 1.34 creates the smoothest possible curves."
-          />
-
-          <CheckboxField
-            label="Optimize curves"
-            checked={potraceOpts.opticurve === 1}
-            onChange={(v) => updatePotrace("opticurve", v ? 1 : 0)}
-            tooltip="Joins adjacent curves to create a simpler, smaller SVG file. Usually produces better results when enabled."
-          />
-
-          <SliderField
-            label="Optimization Tolerance"
-            value={potraceOpts.opttolerance}
-            min={0}
-            max={1}
-            step={0.01}
-            onChange={(v) => updatePotrace("opttolerance", v)}
-            tooltip="How much curves can deviate when being optimized. Higher values produce simpler output but less accurately match the original."
-          />
-
-          <CheckboxField
-            label="Extract colors"
-            checked={potraceOpts.extractcolors}
-            onChange={(v) => updatePotrace("extractcolors", v)}
-            tooltip="Detects and preserves colors from the original image. When off, output is black and white only."
-          />
-
-          <SliderField
-            label="Color Levels"
-            value={potraceOpts.posterizelevel}
-            min={1}
-            max={255}
-            step={1}
-            onChange={(v) => updatePotrace("posterizelevel", v)}
-            tooltip="Number of color levels to use. Higher values capture more color detail but create a more complex (larger) SVG."
-          />
-
-          <SelectField
-            label="Color Algorithm"
-            value={potraceOpts.posterizationalgorithm}
-            onChange={(e) =>
-              updatePotrace("posterizationalgorithm", Number(e.target.value))
-            }
-            tooltip="How colors are reduced. Simple divides colors evenly, Interpolation blends between levels for smoother gradients."
-          >
-            <option value={0}>Simple</option>
-            <option value={1}>Interpolation</option>
-          </SelectField>
-        </>
-      </div>
-      <p className={localStyles.footnote}>
-        Live preview updates the selected file after a short pause and uses a
-        reduced {POTRACE_PREVIEW_MAX_DIM}px source for speed. Use the full
-        convert action to refresh downloadable SVGs for every file.
-      </p>
-    </>
-  );
-}
-function InfoTooltip({ text }: { text: string }) {
-  return (
-    <span className={localStyles.tooltip}>
-      <QuestionIcon aria-hidden="true" className={localStyles.help} />
-      <span className={localStyles.tooltipText}>{text}</span>
-    </span>
-  );
-}
-
-function SliderField({
-  label,
-  value,
-  min,
-  max,
-  step,
-  onChange,
-  unit = "",
-  tooltip,
-}: {
-  label: string;
-  value: number;
-  min: number;
-  max: number;
-  step: number;
-  onChange: (value: number) => void;
-  unit?: string;
-  tooltip?: string;
-}) {
-  return (
-    <div>
-      <label className={shared.labelRow}>
-        <span className={localStyles.label}>
-          {label}
-          {tooltip && <InfoTooltip text={tooltip} />}
-        </span>
-        <span className={shared.value}>
-          {step < 1 ? value.toFixed(step < 0.1 ? 2 : 1) : value}
-          {unit}
-        </span>
-      </label>
-      <input
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(e) => onChange(Number(e.target.value))}
-        className={`${styles.sliderRange} ${shared.control}`}
-      />
-    </div>
-  );
-}
-
-function CheckboxField({
-  label,
-  checked,
-  onChange,
-  tooltip,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (value: boolean) => void;
-  tooltip?: string;
-}) {
-  return (
-    <label className={shared.checkboxLabel}>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-        className={shared.visuallyHidden}
-      />
-      <div
-        className={`${shared.checkbox} ${
-          checked ? localStyles.checked : shared.inactive
-        }`}
+          </select>
+        </label>
+      )}
+      <label
+        className={styles.remove}
+        title="Remove a solid edge color shared by at least three corners"
       >
-        <CheckIcon
-          aria-hidden="true"
-          className={`${shared.checkIcon} ${checked ? shared.block : shared.hidden}`}
+        <input
+          type="checkbox"
+          checked={settings.removeBackground}
+          onChange={(e) => update({ removeBackground: e.target.checked })}
         />
-      </div>
-      <span className={localStyles.check}>
-        {label}
-        {tooltip && <InfoTooltip text={tooltip} />}
-      </span>
-    </label>
-  );
-}
-
-function SelectField({
-  label,
-  value,
-  onChange,
-  children,
-  tooltip,
-}: {
-  label: string;
-  value: string | number;
-  onChange: (e: ChangeEvent<HTMLSelectElement>) => void;
-  children: React.ReactNode;
-  tooltip?: string;
-}) {
-  return (
-    <div>
-      <label className={localStyles.fieldLabel}>
-        {label}
-        {tooltip && <InfoTooltip text={tooltip} />}
+        Remove background
       </label>
-      <select value={value} onChange={onChange} className={shared.select}>
-        {children}
-      </select>
+      <button className={shared.clearButton} onClick={() => onChange(defaults)}>
+        Reset
+      </button>
     </div>
   );
 }

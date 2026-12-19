@@ -1,6 +1,6 @@
 ---
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import styles from "../../layouts/ToolPage.module.css";
 import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
 import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
@@ -9,9 +9,9 @@ import Footer from "../../components/Footer.astro";
 import ImageToSvgTool from "../../components/image-to-svg/ImageToSvgTool";
 
 const pageTitle =
-  "Image to SVG Converter – Trace PNG & JPG with Potrace | LocalKit";
+  "Image to SVG Converter – Trace PNG & JPG with VTracer & Potrace | LocalKit";
 const pageDescription =
-  "Turn PNG and JPG images into SVG paths in your browser. Trace logos, icons and illustrations with Potrace, preview the result and download individual SVGs or a ZIP.";
+  "Turn PNG and JPG images into SVG paths in your browser. Trace logos, icons and illustrations with VTracer or Potrace, preview the result and download individual SVGs or a ZIP.";
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -41,17 +41,10 @@ const jsonLd = {
   </Fragment>
   <Navbar />
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={shared.imageGlow}></div>
-      <div class={shared.imageHalo}></div>
-    </div>
-
+  <main class={styles.compactPage}>
     <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.pageHeader}>
-        <a href="/" class={shared.backLink}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
@@ -61,14 +54,6 @@ const jsonLd = {
           </div>
           <h1 class={shared.pageTitle}>Image to SVG</h1>
         </div>
-      </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your images never leave your device
-        </span>
       </div>
 
       <ImageToSvgTool client:load />

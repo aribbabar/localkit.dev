@@ -44,6 +44,38 @@ const mupdfBrowserNodeShim = () => {
   };
 };
 
+// The pinned VTracer package ships wasm-bindgen glue for Node. Keep its
+// generated bindings, replacing only CommonJS exports and the fs loader.
+/** @returns {import("vite").Plugin} */
+const vtracerBrowser = () => ({
+  name: "localkit:vtracer-browser",
+  enforce: "pre",
+  transform(code, id) {
+    if (
+      !id
+        .split("?")[0]
+        .replaceAll("\\", "/")
+        .endsWith("/@visioncortex/vtracer/pkg/vtracer_wasm.js")
+    )
+      return;
+    const start = code.indexOf("const wasmPath =");
+    if (start < 0 || !code.includes("exports.vectorize_rgba = vectorize_rgba;"))
+      throw new Error("Unexpected VTracer bindings");
+    return (
+      code
+        .slice(0, start)
+        .replace("exports.vectorize_bytes = vectorize_bytes;", "")
+        .replace(
+          "exports.vectorize_rgba = vectorize_rgba;",
+          "export { vectorize_rgba };",
+        ) +
+      `import init from "./vtracer_wasm_bg.wasm?init";
+ const {exports:wasm}=await init(__wbg_get_imports());
+ wasm.__wbindgen_start();`
+    );
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://localkit.dev",
@@ -60,8 +92,11 @@ export default defineConfig({
         ),
       },
     },
-    plugins: [mupdfBrowserNodeShim(), wasm()],
-    worker: { format: "es", plugins: () => [mupdfBrowserNodeShim(), wasm()] },
+    plugins: [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
+    worker: {
+      format: "es",
+      plugins: () => [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
+    },
     optimizeDeps: {
       include: [
         "jszip",
@@ -80,6 +115,7 @@ export default defineConfig({
         "@huggingface/transformers",
         "@wasm-fmt/clang-format",
         "esm-potrace-wasm",
+        "@visioncortex/vtracer",
         "svgtidy",
       ],
     },

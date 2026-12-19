@@ -1,745 +1,259 @@
-import { CaretLeftIcon } from "@phosphor-icons/react/dist/ssr/CaretLeft";
-import { CaretRightIcon } from "@phosphor-icons/react/dist/ssr/CaretRight";
-import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
-import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
-import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
-import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
-import shared from "../ui/Shared.module.css";
-import styles from "./ImageToSvgTool.module.css";
-import CancelProcessing from "../CancelProcessing";
+import { useState, useEffect, useRef } from "react";
 import { useFileDrop } from "../../hooks/useFileDrop";
-import { useObjectUrl } from "../../hooks/useObjectUrl";
-import { formatSize, downloadZip, downloadBlob } from "../../lib/files";
-import { useToolError } from "../../hooks/useToolError";
-import { cancel, convertBatch, convertFile } from "../../workers/trace";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useToolError } from "../../hooks/useToolError";
+import { useObjectUrl } from "../../hooks/useObjectUrl";
+import { downloadBlob, downloadZip, formatSize } from "../../lib/files";
+import { defaults } from "../../lib/image-to-svg";
 import {
-  startTransition,
-  useDeferredValue,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-import {
-  extractImageData,
-  POTRACE_PREVIEW_MAX_DIM,
-  type PotraceOptions,
-  type SvgResult,
-} from "../../lib/image-to-svg";
-import { optimizeSvgAsset } from "../../workers/svg";
-import {
-  DEFAULT_IMAGE_TO_SVG_PREFERENCES,
   loadImageToSvgPreferences,
   saveImageToSvgPreferences,
 } from "./preferences";
 import TraceSettings from "./TraceSettings";
+import TracePreview from "./TracePreview";
+import { useTracing } from "./useTracing";
+import shared from "../ui/Shared.module.css";
+import styles from "./ImageToSvgTool.module.css";
 
-const ACCEPTED_INPUTS =
-  "image/png,image/jpeg,image/gif,image/bmp,image/webp,image/tiff";
-
-function isAcceptedImage(file: File) {
-  return file.type.startsWith("image/");
+const accept =
+  "image/png,image/jpeg,image/gif,image/bmp,image/webp,image/tiff,image/avif";
+function Thumb({ file }: { file: File }) {
+  const url = useObjectUrl(file);
+  return url ? <img src={url} alt="" /> : null;
 }
-
-function toSvgName(filename: string): string {
-  const dotIndex = filename.lastIndexOf(".");
-  const baseName = dotIndex > 0 ? filename.slice(0, dotIndex) : filename;
-  return `${baseName}.svg`;
-}
-
-type BgMode = "dark" | "light" | "checker";
-type ViewMode = "svg" | "original" | "side-by-side";
-
-const LIVE_PREVIEW_DEBOUNCE_MS = 300;
-
-const BG_STYLES: Record<BgMode, React.CSSProperties> = {
-  dark: { backgroundColor: "#0c0c1d" },
-  light: { backgroundColor: "#ffffff" },
-  checker: {
-    backgroundImage:
-      "linear-gradient(45deg, #1a1b3e 25%, transparent 25%), linear-gradient(-45deg, #1a1b3e 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1a1b3e 75%), linear-gradient(-45deg, transparent 75%, #1a1b3e 75%)",
-    backgroundSize: "20px 20px",
-    backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0px",
-    backgroundColor: "#0f1029",
-  },
-};
 
 export default function ImageToSvgTool() {
-  const { reportError, errorNotice } = useToolError();
-
-  const savedPreferences = DEFAULT_IMAGE_TO_SVG_PREFERENCES;
-
-  // File state
-  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
-  const [convertedResults, setConvertedResults] = useState<SvgResult[]>([]);
-
-  // Settings
-  const [potraceOpts, setPotraceOpts] = useState<PotraceOptions>(
-    savedPreferences.potrace,
-  );
-
-  // UI states
-
-  const [isConverting, setIsConverting] = useState(false);
-  const [isZipping, setIsZipping] = useState(false);
-  const [progress, setProgress] = useState({
-    fileIndex: 0,
-    fileProgress: 0,
-    total: 0,
-  });
-
-  // Preview
-  const [previewIndex, setPreviewIndex] = useState(0);
-  const [bgMode, setBgMode] = useState<BgMode>("checker");
-  const [zoom, setZoom] = useState(100);
-  const [viewMode, setViewMode] = useState<ViewMode>("svg");
-  const [livePreviewResult, setLivePreviewResult] = useState<SvgResult | null>(
-    null,
-  );
-  const [isPreviewRendering, setIsPreviewRendering] = useState(false);
-  const previewImageDataCacheRef = useRef(
-    new WeakMap<File, Promise<ImageData>>(),
-  );
-  const previewRequestIdRef = useRef(0);
-  const deferredPotraceOpts = useDeferredValue(potraceOpts);
-  const hasFiles = selectedFiles.length > 0;
-  const hasResults = convertedResults.length > 0;
-  const previewFile = selectedFiles[previewIndex] ?? null;
-  const previewResult = livePreviewResult;
-  // Save preferences
-  const preferencesReady = useRestorePreferences(
-    loadImageToSvgPreferences,
-    (value) => {
-      setPotraceOpts(value.potrace);
-    },
-  );
+  const [files, setFiles] = useState<File[]>([]);
+  const [index, select] = useState(0);
+  const [settings, change] = useState(defaults);
+  const [zipping, setZipping] = useState(false);
+  const { errorNotice, reportError } = useToolError();
+  const picker = useRef<HTMLInputElement>(null);
+  const ready = useRestorePreferences(loadImageToSvgPreferences, change);
   useEffect(() => {
-    if (!preferencesReady) return;
-    saveImageToSvgPreferences({
-      potrace: potraceOpts,
-    });
-  }, [preferencesReady, potraceOpts]);
-
-  const svgBlobUrl = useObjectUrl(
-    previewResult?.error ? null : previewResult?.blob,
+    if (ready) saveImageToSvgPreferences(settings);
+  }, [settings, ready]);
+  const file = files[index];
+  const { entries, pending, paused, setPaused, retryFile } = useTracing(
+    files,
+    file,
+    settings,
+    ready,
   );
-  const originalBlobUrl = useObjectUrl(previewFile);
-  useEffect(() => {
-    setLivePreviewResult(null);
-    setIsPreviewRendering(false);
-  }, [previewFile]);
-
-  useEffect(() => {
-    if (!previewFile || isConverting) {
-      previewRequestIdRef.current += 1;
-      setIsPreviewRendering(false);
-      return;
+  const results = entries.flatMap((e) => (e?.result ? [e.result] : []));
+  const entry = entries[index];
+  const result = entry?.result;
+  const current = result ?? entry?.draft;
+  const batch = files.length > 1;
+  const drop = useFileDrop((incoming) => {
+    const images = incoming.filter(
+      (f) =>
+        accept.split(",").includes(f.type) ||
+        /\.(png|jpe?g|gif|bmp|webp|tiff?|avif)$/i.test(f.name),
+    );
+    reportError(
+      images.length !== incoming.length
+        ? "Choose a supported raster image."
+        : "",
+    );
+    if (images.length) {
+      select(files.length);
+      setFiles([...files, ...images]);
+      setPaused(false);
     }
-
-    const requestId = ++previewRequestIdRef.current;
-    const timerId = window.setTimeout(async () => {
-      setIsPreviewRendering(true);
-
-      try {
-        let imageDataPromise =
-          previewImageDataCacheRef.current.get(previewFile);
-        if (!imageDataPromise) {
-          imageDataPromise = extractImageData(
-            previewFile,
-            POTRACE_PREVIEW_MAX_DIM,
-          );
-          previewImageDataCacheRef.current.set(previewFile, imageDataPromise);
-        }
-
-        const imageData = await imageDataPromise;
-        const result = await convertFile(previewFile, deferredPotraceOpts, {
-          imageData,
-        });
-
-        if (previewRequestIdRef.current !== requestId) return;
-
-        startTransition(() => {
-          setLivePreviewResult(result);
-        });
-      } catch (err) {
-        previewImageDataCacheRef.current.delete(previewFile);
-        if (previewRequestIdRef.current !== requestId) return;
-
-        const message = err instanceof Error ? err.message : String(err);
-        startTransition(() => {
-          setLivePreviewResult({
-            name: toSvgName(previewFile.name),
-            svgString: "",
-            blob: new Blob([], { type: "image/svg+xml" }),
-            buffer: new ArrayBuffer(0),
-            error: message,
-          });
-        });
-      } finally {
-        if (previewRequestIdRef.current === requestId) {
-          setIsPreviewRendering(false);
-        }
-      }
-    }, LIVE_PREVIEW_DEBOUNCE_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [deferredPotraceOpts, previewFile, isConverting]);
-
-  // ── File handling ────────────────────────────────────────────────────
-
-  function addFiles(files: File[]) {
-    const nextFiles = files.filter(isAcceptedImage);
-    if (!nextFiles.length) return;
-    setSelectedFiles((prev) => [...prev, ...nextFiles]);
-    setConvertedResults([]);
-    setPreviewIndex(0);
-  }
-
-  const {
-    isDragging,
-    handleFileInputChange,
-    handleDragOver,
-    handleDragLeave,
-    handleDrop,
-  } = useFileDrop(addFiles, isConverting);
-
-  function removeFile(index: number) {
-    setSelectedFiles((prev) => prev.filter((_, i) => i !== index));
-    setConvertedResults([]);
-    setPreviewIndex(0);
-  }
-
-  function clearFiles() {
-    setSelectedFiles([]);
-    setConvertedResults([]);
-    setPreviewIndex(0);
-    setProgress({ fileIndex: 0, fileProgress: 0, total: 0 });
-  }
-
-  // ── Conversion ───────────────────────────────────────────────────────
-
-  async function convertFiles() {
-    if (!selectedFiles.length || isConverting) return;
-
+  }, zipping);
+  function remove(i: number) {
+    setFiles(files.filter((_, at) => at !== i));
+    select(
+      Math.max(0, index - (i < index || index === files.length - 1 ? 1 : 0)),
+    );
     reportError("");
-    setIsConverting(true);
-    setProgress({ fileIndex: 0, fileProgress: 0, total: selectedFiles.length });
-    setConvertedResults([]);
-
-    try {
-      const results = await convertBatch(
-        selectedFiles,
-        { potrace: potraceOpts },
-        (fileIndex, fileProgress, totalFiles) =>
-          setProgress({ fileIndex, fileProgress, total: totalFiles }),
-      );
-      setConvertedResults(results);
-      // Auto-select first successful result for preview
-      const firstSuccess = results.findIndex((r) => !r.error);
-      setPreviewIndex(firstSuccess >= 0 ? firstSuccess : 0);
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Conversion error: ${err?.message ?? String(err)}`);
-    } finally {
-      setIsConverting(false);
-    }
   }
-
-  // ── Download ─────────────────────────────────────────────────────────
-
-  async function buildDownloadAsset(file: SvgResult) {
+  async function zip() {
+    setZipping(true);
     try {
-      return await optimizeSvgAsset(file.name, file.svgString);
+      await downloadZip(results, "localkit-image-to-svg.zip");
+      if (results.length !== files.length)
+        reportError(
+          "The ZIP includes " +
+            results.length +
+            " of " +
+            files.length +
+            " files. Failed images were skipped.",
+        );
     } catch {
-      return file;
-    }
-  }
-
-  async function downloadFile(file: SvgResult) {
-    const downloadAsset = await buildDownloadAsset(file);
-    downloadBlob(downloadAsset.blob, downloadAsset.name);
-  }
-
-  async function downloadAll() {
-    const successful = convertedResults.filter((r) => !r.error);
-    if (!successful.length || isZipping) return;
-
-    if (successful.length === 1) {
-      downloadFile(successful[0]);
-      return;
-    }
-
-    setIsZipping(true);
-    try {
-      const assets = [];
-      for (const file of successful)
-        assets.push(await buildDownloadAsset(file));
-      await downloadZip(assets, "localkit-image-to-svg.zip");
-    } catch (err: any) {
-      reportError(`Zip error: ${err?.message ?? String(err)}`);
+      reportError("Could not create the ZIP. Try a smaller batch.");
     } finally {
-      setIsZipping(false);
+      setZipping(false);
     }
   }
-
-  // ── Render ───────────────────────────────────────────────────────────
-
-  const progressPercent = progress.total
-    ? Math.round(
-        ((progress.fileIndex + progress.fileProgress) / progress.total) * 100,
-      )
-    : 0;
-
   return (
-    <div className={shared.toolGrid}>
+    <div
+      className={styles.tool}
+      data-dragging={drop.isDragging}
+      onDragOver={drop.handleDragOver}
+      onDragLeave={drop.handleDragLeave}
+      onDrop={drop.handleDrop}
+    >
+      <input
+        ref={picker}
+        type="file"
+        multiple
+        hidden
+        accept={accept}
+        onChange={drop.handleFileInputChange}
+      />
       {errorNotice}
-      {isConverting && <CancelProcessing cancel={cancel} />}
-
-      {/* ── Left column ──────────────────────────────────────────────── */}
-      <div className={shared.sections}>
-        {/* Drop zone */}
-        <div
-          className={`${shared.dropZone} ${
-            isDragging ? shared.dragActive : shared.dragIdle
-          }`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
+      {!file ? (
+        <button
+          className={
+            shared.dropZone +
+            " " +
+            (drop.isDragging ? shared.dragActive : shared.dragIdle)
+          }
+          onClick={() => picker.current?.click()}
         >
-          <input
-            type="file"
-            multiple
-            accept={ACCEPTED_INPUTS}
-            className={shared.fileInput}
-            onChange={handleFileInputChange}
-          />
-
-          <div className={shared.uploadBadge}>
-            <UploadSimpleIcon
-              aria-hidden="true"
-              className={shared.uploadIcon}
-            />
-          </div>
-
-          <p className={shared.heading}>
+          <span className={shared.uploadBadge}>
+            <UploadSimpleIcon className={shared.uploadIcon} />
+          </span>
+          <span className={shared.heading}>
             Drop images here or <span className={shared.highlight}>browse</span>
-          </p>
-          <p className={shared.fileHint}>PNG, JPG, GIF, BMP, WebP, TIFF</p>
-        </div>
-
-        {/* SVG Preview */}
-        {hasFiles && previewFile && (
-          <div className={styles.preview}>
-            {/* Preview toolbar */}
-            <div className={styles.toolbar}>
-              <div className={shared.inline}>
-                {/* View mode toggle */}
-                {(["svg", "original", "side-by-side"] as ViewMode[]).map(
-                  (mode) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      onClick={() => setViewMode(mode)}
-                      className={`${styles.tab} ${
-                        viewMode === mode ? styles.active : shared.quiet
-                      }`}
-                    >
-                      {mode === "side-by-side"
-                        ? "Side by Side"
-                        : mode === "svg"
-                          ? "SVG"
-                          : "Original"}
-                    </button>
-                  ),
-                )}
-              </div>
-              <div className={shared.row}>
-                <div className={styles.details}>
-                  <p className={styles.name}>{previewFile.name}</p>
-                  <p className={shared.microcopy}>
-                    {isPreviewRendering
-                      ? "Updating live preview..."
-                      : `Live preview at ${POTRACE_PREVIEW_MAX_DIM}px max`}
-                  </p>
-                </div>
-                {/* Background mode */}
-                {(["checker", "dark", "light"] as BgMode[]).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    onClick={() => setBgMode(mode)}
-                    className={`${styles.swatch} ${
-                      bgMode === mode ? styles.selected : styles.idle
-                    }`}
-                    style={
-                      mode === "checker"
-                        ? {
-                            backgroundImage:
-                              "linear-gradient(45deg, #666 25%, transparent 25%, transparent 75%, #666 75%)",
-                            backgroundSize: "6px 6px",
-                            backgroundColor: "#999",
-                          }
-                        : {
-                            backgroundColor:
-                              mode === "dark" ? "#0c0c1d" : "#ffffff",
-                          }
-                    }
-                    title={mode}
-                  />
-                ))}
-                {/* Zoom */}
-                <select
-                  value={zoom}
-                  onChange={(e) => setZoom(Number(e.target.value))}
-                  className={styles.select}
-                >
-                  {[50, 75, 100, 150, 200].map((z) => (
-                    <option key={z} value={z}>
-                      {z}%
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            {/* Preview area */}
-            <div
-              className={styles.controls}
-              style={{
-                ...BG_STYLES[bgMode],
-                minHeight: "300px",
-                maxHeight: "500px",
+          </span>
+          <span className={shared.fileHint}>
+            PNG, JPG, GIF, BMP, WebP, TIFF, AVIF
+          </span>
+        </button>
+      ) : (
+        <>
+          <div className={styles.bar} data-batch={batch}>
+            <button
+              className={styles.button}
+              onClick={() => picker.current?.click()}
+              disabled={zipping}
+            >
+              <PlusIcon />
+              Add images
+            </button>
+            <button
+              className={shared.clearButton}
+              onClick={() => {
+                setFiles([]);
+                select(0);
+                reportError("");
+                setPaused(false);
               }}
             >
-              {previewResult?.error ? (
-                <div className={styles.error}>
-                  <WarningCircleIcon
-                    aria-hidden="true"
-                    className={styles.errorIcon}
-                  />
-                  <p className={styles.message}>Preview Failed</p>
-                  <p className={styles.hint}>{previewResult.error}</p>
-                </div>
-              ) : viewMode === "side-by-side" ? (
-                <div
-                  className={styles.comparison}
-                  style={{ minHeight: "300px", maxHeight: "500px" }}
-                >
-                  <div className={styles.original}>
-                    {originalBlobUrl && (
-                      <img
-                        src={originalBlobUrl}
-                        alt="Original"
-                        className={styles.image}
-                        style={{
-                          transform: `scale(${zoom / 100})`,
-                          transformOrigin: "center center",
-                        }}
-                      />
-                    )}
-                  </div>
-                  <div className={styles.result}>
-                    {svgBlobUrl ? (
-                      <img
-                        src={svgBlobUrl}
-                        alt="SVG Preview"
-                        className={styles.image}
-                        style={{
-                          transform: `scale(${zoom / 100})`,
-                          transformOrigin: "center center",
-                        }}
-                      />
-                    ) : (
-                      <PreviewLoadingState />
-                    )}
-                  </div>
-                </div>
-              ) : viewMode === "original" ? (
-                originalBlobUrl && (
-                  <img
-                    src={originalBlobUrl}
-                    alt="Original"
-                    className={styles.image}
-                    style={{
-                      transform: `scale(${zoom / 100})`,
-                      transformOrigin: "center center",
-                    }}
-                  />
-                )
-              ) : svgBlobUrl ? (
-                <img
-                  src={svgBlobUrl}
-                  alt="SVG Preview"
-                  className={styles.vector}
-                  style={{
-                    transform: `scale(${zoom / 100})`,
-                    transformOrigin: "center center",
-                  }}
-                />
-              ) : (
-                <PreviewLoadingState />
-              )}
-            </div>
-
-            {/* File navigation for batch */}
-            {selectedFiles.length > 1 && (
-              <div className={styles.footer}>
-                <button
-                  type="button"
-                  onClick={() => setPreviewIndex((i) => Math.max(0, i - 1))}
-                  disabled={previewIndex === 0}
-                  className={styles.action}
-                >
-                  <CaretLeftIcon aria-hidden="true" className={shared.icon} />
-                </button>
-                <span className={shared.description}>
-                  {previewIndex + 1} / {selectedFiles.length}
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPreviewIndex((i) =>
-                      Math.min(selectedFiles.length - 1, i + 1),
-                    )
-                  }
-                  disabled={previewIndex === selectedFiles.length - 1}
-                  className={styles.action}
-                >
-                  <CaretRightIcon aria-hidden="true" className={shared.icon} />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-
-      {/* ── Right column ─────────────────────────────────────────────── */}
-      <div className={shared.stack}>
-        {/* Selected files */}
-        {hasFiles && (
-          <div className={shared.panel}>
-            <div className={shared.sectionHeader}>
-              <h3 className={shared.heading}>
-                Selected Files{" "}
-                <span className={shared.muted}>({selectedFiles.length})</span>
-              </h3>
+              Clear
+            </button>
+            <span className={styles.name}>
+              {batch
+                ? results.length + " of " + files.length + " ready"
+                : file.name}
+            </span>
+            {pending && (
               <button
-                type="button"
-                onClick={clearFiles}
-                className={shared.clearButton}
+                className={styles.text}
+                onClick={() => setPaused(!paused)}
               >
-                Clear all
+                {paused ? "Resume" : "Cancel"}
+              </button>
+            )}
+            <div className={styles.downloads}>
+              {batch && (
+                <button
+                  className={styles.button}
+                  disabled={pending || !results.length || zipping}
+                  onClick={zip}
+                >
+                  <DownloadSimpleIcon />
+                  {zipping ? "Creating ZIP…" : "Download ZIP"}
+                </button>
+              )}
+              <button
+                className={styles.button + " " + styles.primary}
+                disabled={!result}
+                onClick={() => result && downloadBlob(result.blob, result.name)}
+              >
+                <DownloadSimpleIcon />
+                Download SVG
               </button>
             </div>
-
-            <div className={shared.fileList}>
-              {selectedFiles.map((file, index) => (
-                <div
-                  key={`${file.name}-${file.size}-${index}`}
-                  className={`${styles.fileRow} ${
-                    previewIndex === index ? styles.current : shared.optionIdle
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setPreviewIndex(index)}
-                    className={styles.file}
-                  >
-                    <div className={styles.badge}>
-                      <ImageIcon
-                        aria-hidden="true"
-                        className={styles.fileIcon}
-                      />
-                    </div>
-                    <div className={shared.fileDetails}>
-                      <p className={shared.fileName}>{file.name}</p>
-                      <p className={shared.microcopy}>
-                        {formatSize(file.size)}
-                      </p>
-                    </div>
+          </div>
+          {batch && (
+            <div className={styles.files}>
+              {files.map((item, i) => (
+                <div className={styles.file} data-active={index === i} key={i}>
+                  <button aria-pressed={index === i} onClick={() => select(i)}>
+                    <Thumb file={item} />
+                    <span className={styles.name}>{item.name}</span>
+                    {entries[i]?.error && (
+                      <span className={styles.error}>Failed</span>
+                    )}
                   </button>
                   <button
-                    type="button"
-                    onClick={() => removeFile(index)}
-                    className={shared.removeButton}
-                    aria-label={`Remove ${file.name}`}
+                    className={styles.icon}
+                    aria-label={"Remove " + item.name}
+                    onClick={() => remove(i)}
                   >
-                    <XIcon aria-hidden="true" className={shared.icon} />
+                    <XIcon />
                   </button>
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {/* Settings */}
-        {hasFiles && (
-          <div className={shared.panel}>
-            <TraceSettings
-              potraceOpts={potraceOpts}
-              setPotraceOpts={setPotraceOpts}
+          )}
+          <TraceSettings
+            settings={settings}
+            onChange={(next) => {
+              change(next);
+              setPaused(false);
+              reportError("");
+            }}
+          />
+          {entry?.error ? (
+            <div className={styles.error} role="alert">
+              {entry.error}{" "}
+              <button onClick={() => retryFile(file)}>Retry</button>
+            </div>
+          ) : (
+            <TracePreview
+              key={index + "-" + file.name}
+              file={file}
+              blob={current?.blob}
+              status={
+                result
+                  ? ""
+                  : paused
+                    ? "Paused"
+                    : entry?.draft
+                      ? "Draft · Finishing SVG…"
+                      : "Tracing…"
+              }
             />
-            {/* Convert button */}
-            <button
-              type="button"
-              onClick={convertFiles}
-              disabled={isConverting}
-              className={styles.convert}
-            >
-              <SparkleIcon aria-hidden="true" className={shared.icon} />
-              {isConverting ? "Converting..." : "Convert with Potrace"}
-            </button>
-          </div>
+          )}
+        </>
+      )}
+      <div className={styles.footer}>
+        {result && (
+          <span data-trace-stats="">
+            {result.width} × {result.height} · {result.colors}{" "}
+            {result.colors === 1 ? "color" : "colors"} · {result.paths}{" "}
+            {result.paths === 1 ? "path" : "paths"} ·{" "}
+            {formatSize(result.blob.size)}
+          </span>
         )}
-
-        {/* Progress */}
-        {isConverting && (
-          <div className={shared.panel}>
-            <div className={shared.progressHeader}>
-              <span className={shared.label}>Converting...</span>
-              <span className={shared.fileSize}>
-                {Math.min(progress.fileIndex + 1, progress.total)}/
-                {progress.total}
-              </span>
-            </div>
-            <div className={shared.progressTrack}>
-              <div
-                className={shared.progressFill}
-                style={{ width: `${progressPercent}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {/* Results */}
-        {hasResults &&
-          (() => {
-            const successCount = convertedResults.filter(
-              (r) => !r.error,
-            ).length;
-            const failCount = convertedResults.length - successCount;
-
-            return (
-              <div className={shared.panel}>
-                <div className={shared.sectionHeader}>
-                  <div>
-                    <h3 className={shared.successTitle}>Conversion Complete</h3>
-                    {failCount > 0 && (
-                      <p className={styles.warning}>
-                        {failCount} file{failCount > 1 ? "s" : ""} failed
-                      </p>
-                    )}
-                  </div>
-                  {successCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={downloadAll}
-                      disabled={isZipping}
-                      className={shared.secondaryButton}
-                    >
-                      <DownloadSimpleIcon
-                        aria-hidden="true"
-                        className={shared.actionIcon}
-                      />
-                      {isZipping
-                        ? "Zipping..."
-                        : successCount > 1
-                          ? "Download ZIP"
-                          : "Download"}
-                    </button>
-                  )}
-                </div>
-
-                <div className={shared.stackSmall}>
-                  {convertedResults.map((result, index) => {
-                    const originalSize = selectedFiles[index]?.size ?? 0;
-                    const outputSize = result.buffer.byteLength;
-                    const failed = !!result.error;
-
-                    return (
-                      <div
-                        key={`${result.name}-${outputSize}-${index}`}
-                        className={`${styles.resultRow} ${
-                          failed
-                            ? previewIndex === index
-                              ? styles.failed
-                              : styles.errorRow
-                            : previewIndex === index
-                              ? styles.current
-                              : styles.successRow
-                        }`}
-                        onClick={() => setPreviewIndex(index)}
-                      >
-                        <div
-                          className={`${styles.resultBadge} ${
-                            failed ? styles.failedBadge : styles.successBadge
-                          }`}
-                        >
-                          {failed ? (
-                            <XIcon
-                              aria-hidden="true"
-                              className={shared.errorIcon}
-                            />
-                          ) : (
-                            <CheckIcon
-                              aria-hidden="true"
-                              className={shared.successIcon}
-                            />
-                          )}
-                        </div>
-                        <div className={shared.fileDetails}>
-                          <p className={shared.fileName}>{result.name}</p>
-                          {failed ? (
-                            <p className={styles.status} title={result.error}>
-                              Failed
-                            </p>
-                          ) : (
-                            <p className={shared.microcopy}>
-                              {formatSize(originalSize)}
-                              <span className={shared.separator}>&rarr;</span>
-                              {formatSize(outputSize)}
-                            </p>
-                          )}
-                        </div>
-                        {!failed && (
-                          <button
-                            type="button"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              downloadFile(result);
-                            }}
-                            className={shared.downloadButton}
-                          >
-                            Save
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })()}
+        <span>
+          Powered by{" "}
+          {file
+            ? settings.mode === "color"
+              ? "VTracer"
+              : "Potrace"
+            : "VTracer & Potrace"}
+        </span>
       </div>
-    </div>
-  );
-}
-
-// ── Reusable sub-components ──────────────────────────────────────────────
-
-function PreviewLoadingState() {
-  return (
-    <div className={styles.error}>
-      <div className={styles.spinner} />
-      <p className={shared.label}>Rendering preview</p>
-      <p className={styles.progressHint}>
-        Potrace is retracing the selected image with the latest settings.
-      </p>
     </div>
   );
 }

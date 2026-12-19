@@ -177,7 +177,7 @@ const catalog: Tool[] = [
   {
     title: "Image to SVG",
     description:
-      "Convert raster images to scalable SVG vector graphics with Potrace, entirely in your browser.",
+      "Trace logos, illustrations and photos into color or black and white SVGs.",
     icon: "Sparkle",
     accentColor: "purple",
     category: "image",
