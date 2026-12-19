@@ -86,3 +86,48 @@ describe("image collage layout", () => {
     }
   });
 });
+describe("collage presets", () => {
+  it.each([
+    ["grid", [2, 2]],
+    ["feature", [1, 3]],
+    ["rows", [1, 1, 1, 1]],
+  ] as const)("arranges four photos in the %s pattern", (pattern, lengths) => {
+    const layout = createCollageLayout(sampleImages.slice(0, 4), {
+      ratioPreset: "square",
+      pattern,
+      gap: 10,
+    });
+    expect(layout.rows.map((row) => row.length)).toEqual(lengths);
+    const [first, second] = layout.tiles;
+    if (pattern === "grid") expect(first.width).toBeCloseTo(second.width);
+    if (pattern === "feature")
+      expect(first.height).toBeCloseTo(second.height * 2);
+  });
+  it.each(["grid", "feature", "rows"] as const)(
+    "keeps every tile inside the %s preset",
+    (pattern) => {
+      for (let count = 1; count <= 15; count++) {
+        const images = Array.from({ length: count }, (_, i) => ({
+          ...sampleImages[i % sampleImages.length],
+          id: String(i),
+        }));
+        const layout = createCollageLayout(images, {
+          ratioPreset: "auto",
+          pattern,
+          gap: 40,
+        });
+        expect(layout.tiles.map((tile) => tile.imageId)).toEqual(
+          images.map((image) => image.id),
+        );
+        for (const tile of layout.tiles) {
+          expect(tile.width).toBeGreaterThan(0);
+          expect(tile.height).toBeGreaterThan(0);
+          expect(tile.x + tile.width).toBeLessThanOrEqual(layout.width + 0.01);
+          expect(tile.y + tile.height).toBeLessThanOrEqual(
+            layout.height + 0.01,
+          );
+        }
+      }
+    },
+  );
+});

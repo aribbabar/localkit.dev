@@ -7,7 +7,10 @@ export interface CollageImageInput {
   height: number;
 }
 
+export type CollagePattern = "auto" | "grid" | "feature" | "rows";
+
 export interface CollageLayoutOptions {
+  pattern?: CollagePattern;
   ratioPreset: CollageRatioPreset;
   gap: number;
   maxPixels?: number;
@@ -79,7 +82,11 @@ export function createCollageLayout(
   let bestLayout: CollageLayout | null = null;
 
   for (const candidateRatio of candidateRatios) {
-    const rows = findBestRows(ratios, candidateRatio);
+    const pattern = options.pattern ?? "auto";
+    const rows =
+      pattern === "auto"
+        ? findBestRows(ratios, candidateRatio)
+        : presetRows(pattern, ratios.length);
     const dimensions = chooseCanvasDimensions(
       usableImages,
       candidateRatio,
@@ -93,6 +100,7 @@ export function createCollageLayout(
       dimensions.width,
       dimensions.height,
       Math.max(0, options.gap),
+      pattern,
     );
 
     if (!bestLayout || layout.score < bestLayout.score) {
@@ -101,6 +109,29 @@ export function createCollageLayout(
   }
 
   return bestLayout!;
+}
+
+function presetRows(
+  pattern: Exclude<CollagePattern, "auto">,
+  count: number,
+): ScoredRows {
+  const rows: number[][] = [];
+  const columns = Math.ceil(Math.sqrt(count));
+  if (pattern === "feature") rows.push([0]);
+  const start = rows.length;
+  const rowCount =
+    pattern === "rows"
+      ? Math.min(count, 6)
+      : pattern === "feature"
+        ? Math.ceil((count - 1) / Math.max(3, columns))
+        : Math.ceil(count / columns);
+  for (let index = start; index < count;) {
+    const remaining = rowCount - (rows.length - start);
+    const end = index + Math.ceil((count - index) / remaining);
+    rows.push(range(index, end));
+    index = end;
+  }
+  return { rows, score: 0 };
 }
 
 function buildAutoRatioCandidates(ratios: number[]) {
@@ -238,6 +269,7 @@ function buildLayout(
   canvasWidth: number,
   canvasHeight: number,
   gap: number,
+  pattern: CollagePattern,
 ): CollageLayout {
   const maxColumns = Math.max(...scoredRows.rows.map((row) => row.length));
   const effectiveGap = Math.min(
@@ -247,7 +279,8 @@ function buildLayout(
   );
   const availableHeight =
     canvasHeight - Math.max(0, scoredRows.rows.length - 1) * effectiveGap;
-  const naturalHeights = scoredRows.rows.map((row) => {
+  const naturalHeights = scoredRows.rows.map((row, index) => {
+    if (pattern !== "auto") return pattern === "feature" && index === 0 ? 2 : 1;
     const rowGap = Math.max(0, row.length - 1) * effectiveGap;
     return (canvasWidth - rowGap) / sum(row.map((index) => ratios[index]));
   });
@@ -271,7 +304,9 @@ function buildLayout(
       const width =
         columnIndex === row.length - 1
           ? canvasWidth - x
-          : (availableWidth * ratios[imageIndex]) / ratioSum;
+          : pattern === "auto"
+            ? (availableWidth * ratios[imageIndex]) / ratioSum
+            : availableWidth / row.length;
       const height = rowHeight;
       const tileRatio = width / height;
       const imageRatio = ratios[imageIndex];

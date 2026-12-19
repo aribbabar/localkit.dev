@@ -5,6 +5,8 @@ import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react/dist/ssr/Magnify
 import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
+import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr/Shuffle";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import shared from "../ui/Shared.module.css";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import {
@@ -16,7 +18,12 @@ import {
   resizeHorizontalDivider,
 } from "./CollageDividers";
 import { renderCollage } from "./exportCollage";
-import { IconButton, SegmentedControl, SliderField } from "./CollageControls";
+import {
+  IconButton,
+  PatternPicker,
+  SegmentedControl,
+  SliderField,
+} from "./CollageControls";
 import { formatSize, downloadBlob } from "../../lib/files";
 import { useToolError } from "../../hooks/useToolError";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
@@ -31,6 +38,7 @@ import {
 } from "react";
 import {
   createCollageLayout,
+  type CollagePattern,
   type CollageLayout,
   type CollageRatioPreset,
 } from "../../lib/image-collage";
@@ -70,8 +78,8 @@ interface PreviewViewportSize {
 }
 
 const ACCEPTED_INPUTS = "image/png,image/jpeg,image/webp,image/gif,image/bmp";
+const backgroundOptions = ["#ffffff", "#111827", "#f4e8da", "#c4b5fd"];
 const ZOOM_STEP = 10;
-const PREVIEW_VIEWPORT_HEIGHT = "70vh";
 
 const ratioOptions: Array<{ value: CollageRatioPreset; label: string }> = [
   { value: "auto", label: "Auto" },
@@ -86,7 +94,7 @@ function isAcceptedImage(file: File) {
 }
 
 function formatDimensions(width: number, height: number) {
-  return `${Math.round(width)} x ${Math.round(height)} px`;
+  return `${Math.round(width)} × ${Math.round(height)} px`;
 }
 
 function clampViewerZoom(value: number) {
@@ -124,6 +132,7 @@ export default function ImageCollageMakerTool() {
   const { reportError, errorNotice } = useToolError();
 
   const savedPreferences = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES;
+  const [pattern, setPattern] = useState<CollagePattern>("auto");
   const [photos, setPhotos] = useState<CollagePhoto[]>([]);
   const [layout, setLayout] = useState<CollageLayout | null>(null);
   const [ratioPreset, setRatioPreset] = useState<CollageRatioPreset>(
@@ -171,13 +180,12 @@ export default function ImageCollageMakerTool() {
   const viewerZoomRef = useRef(viewerZoom);
   const previewTransformRef = useRef(previewTransform);
   const panDragRef = useRef<PanDrag | null>(null);
-  const hasInitializedTransformRef = useRef(false);
 
   const photoById = useMemo(
     () => new Map(photos.map((photo) => [photo.id, photo])),
     [photos],
   );
-  const hasPhotos = photos.length > 0;
+
   const hasLayout = layout !== null;
   const canUndo = history.length > 0;
   const canRedo = future.length > 0;
@@ -195,7 +203,7 @@ export default function ImageCollageMakerTool() {
       return { width: 0, height: 0 };
     }
 
-    const width = Math.max(160, Math.min(fitWidth, fitHeight * aspectRatio));
+    const width = Math.min(fitWidth, fitHeight * aspectRatio);
     return { width, height: width / aspectRatio };
   }, [layout, previewViewportSize.height, previewViewportSize.width]);
 
@@ -259,15 +267,27 @@ export default function ImageCollageMakerTool() {
       setLayout(null);
       setHistory([]);
       setFuture([]);
-      hasInitializedTransformRef.current = false;
       return;
     }
 
-    const nextLayout = createCollageLayout(photos, { ratioPreset, gap });
+    // Keep shuffled photos in position when the layout or file list changes.
+    const remaining = new Map(photoById);
+    const ordered: CollagePhoto[] = [];
+    for (const { imageId } of layoutRef.current?.tiles ?? []) {
+      const photo = remaining.get(imageId);
+      if (photo) ordered.push(photo);
+      remaining.delete(imageId);
+    }
+    ordered.push(...remaining.values());
+    const nextLayout = createCollageLayout(ordered, {
+      ratioPreset,
+      gap,
+      pattern,
+    });
     setLayout(nextLayout);
     setHistory([]);
     setFuture([]);
-  }, [photos, ratioPreset, gap]);
+  }, [photos, photoById, ratioPreset, gap, pattern]);
 
   useLayoutEffect(() => {
     const viewport = previewViewportRef.current;
@@ -327,7 +347,6 @@ export default function ImageCollageMakerTool() {
   useLayoutEffect(() => {
     const viewport = previewViewportRef.current;
     if (!viewport || !previewBaseSize.width || !previewBaseSize.height) return;
-    if (hasInitializedTransformRef.current) return;
 
     const scale = viewerZoomRef.current / 100;
     const transform = centerTransform({
@@ -339,8 +358,12 @@ export default function ImageCollageMakerTool() {
     });
     setPreviewTransform(transform);
     previewTransformRef.current = transform;
-    hasInitializedTransformRef.current = true;
-  }, [previewBaseSize.height, previewBaseSize.width]);
+  }, [
+    previewBaseSize.height,
+    previewBaseSize.width,
+    previewViewportSize.width,
+    previewViewportSize.height,
+  ]);
 
   const pushHistory = useCallback((previousLayout: CollageLayout) => {
     setHistory((prev) => [...prev.slice(-24), cloneLayout(previousLayout)]);
@@ -389,14 +412,29 @@ export default function ImageCollageMakerTool() {
     setPhotos((prev) => prev.filter((photo) => photo.id !== id));
   }
 
-  function regenerateLayout() {
-    if (!photos.length) return;
-    const nextLayout = createCollageLayout(photos, { ratioPreset, gap });
-    if (layout) pushHistory(layout);
-    setLayout(nextLayout);
+  function shuffle() {
+    if (!layout || layout.tiles.length < 2) return;
+    const next = cloneLayout(layout);
+    for (let i = next.tiles.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * i);
+      [next.tiles[i].imageId, next.tiles[j].imageId] = [
+        next.tiles[j].imageId,
+        next.tiles[i].imageId,
+      ];
+    }
+    pushHistory(layout);
+    setLayout(next);
   }
 
   function resetOptions() {
+    setPattern("auto");
+    resetView();
+    if (layout) {
+      pushHistory(layout);
+      setLayout(
+        createCollageLayout(photos, DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES),
+      );
+    }
     const defaults = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES;
     setRatioPreset(defaults.ratioPreset);
     setFitMode(defaults.fitMode);
@@ -444,7 +482,12 @@ export default function ImageCollageMakerTool() {
   }
 
   function handlePreviewPanStart(e: PointerEvent<HTMLDivElement>) {
-    if (e.button !== 0 || activeDrag) return;
+    if (
+      e.button !== 0 ||
+      activeDrag ||
+      (e.pointerType === "touch" && viewerZoom <= 100)
+    )
+      return;
     const target = e.target;
     if (
       target instanceof Element &&
@@ -607,159 +650,121 @@ export default function ImageCollageMakerTool() {
     }
   }
 
+  const orderedPhotos =
+    layout?.tiles.flatMap((tile) => photoById.get(tile.imageId) ?? []) ?? [];
+  const ratios = (
+    <SegmentedControl
+      label="Output ratio"
+      value={ratioPreset}
+      options={ratioOptions}
+      onChange={(value) => setRatioPreset(value as CollageRatioPreset)}
+    />
+  );
+  const patterns = <PatternPicker value={pattern} onChange={setPattern} />;
+  const upload = (
+    <input
+      type="file"
+      multiple
+      accept={ACCEPTED_INPUTS}
+      aria-label="Add images"
+      disabled={isLoadingFiles || isExporting}
+      className={shared.fileInput}
+      onChange={handleFileInputChange}
+    />
+  );
   return (
-    <div className={styles.layout}>
+    <div
+      className={styles.tool}
+      data-dragging={isDragging}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       {errorNotice}
-
-      <div className={styles.workspace}>
-        <div
-          className={`${shared.dropZone} ${
-            isDragging ? shared.dragActive : shared.dragIdle
-          }`}
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-        >
-          <input
-            type="file"
-            multiple
-            accept={ACCEPTED_INPUTS}
-            className={shared.fileInput}
-            onChange={handleFileInputChange}
-          />
-
-          <div className={shared.uploadBadge}>
-            <UploadSimpleIcon
-              aria-hidden="true"
-              className={shared.uploadIcon}
-            />
+      {!layout ? (
+        <div className={styles.start}>
+          <label
+            className={`${shared.dropZone} ${shared.dragIdle} ${styles.drop}`}
+          >
+            {upload}
+            <span className={shared.uploadBadge}>
+              <UploadSimpleIcon
+                aria-hidden="true"
+                className={shared.uploadIcon}
+              />
+            </span>
+            <span className={shared.heading}>
+              {isLoadingFiles ? "Reading images…" : "Drop images here"}
+            </span>
+            <span className={styles.primary}>Browse files</span>
+          </label>
+          <div className={styles.startHeader}>
+            <h2>Layout</h2>
+            {ratios}
           </div>
-
-          <p className={shared.heading}>
-            Drop images here or <span className={shared.highlight}>browse</span>
-          </p>
-          <p className={shared.fileHint}>
-            PNG, JPG, WebP, GIF, BMP and other browser-readable images
-          </p>
-          <p className={shared.hint}>
-            {isLoadingFiles
-              ? "Reading image dimensions..."
-              : "Multiple files supported"}
-          </p>
+          {patterns}
         </div>
+      ) : (
+        <div className={styles.editor} data-collage-editor>
+          <div className={styles.toolbar}>
+            <div className={styles.actions}>
+              <IconButton label="Undo" disabled={!canUndo} onClick={undo}>
+                <ArrowCounterClockwiseIcon
+                  aria-hidden="true"
+                  className={shared.icon}
+                />
+              </IconButton>
+              <IconButton label="Redo" disabled={!canRedo} onClick={redo}>
+                <ArrowClockwiseIcon
+                  aria-hidden="true"
+                  className={shared.icon}
+                />
+              </IconButton>
 
-        {hasPhotos && (
-          <div className={shared.panel}>
-            <div className={shared.panelHeader}>
-              <h3 className={shared.heading}>
-                Selected images{" "}
-                <span className={shared.muted}>({photos.length})</span>
-              </h3>
+              <IconButton
+                label="Shuffle photos"
+                disabled={photos.length < 2}
+                onClick={shuffle}
+              >
+                <ShuffleIcon aria-hidden="true" className={shared.icon} />
+              </IconButton>
+            </div>
+            <div className={styles.ratios}>{ratios}</div>
+            <div className={styles.actions}>
+              <select
+                aria-label="Export format"
+                className={styles.format}
+                value={outputFormat}
+                onChange={(e) =>
+                  setOutputFormat(e.target.value as ImageCollageOutputFormat)
+                }
+              >
+                <option value="png">PNG</option>
+                <option value="jpeg">JPG</option>
+                <option value="webp">WebP</option>
+              </select>
               <button
                 type="button"
-                onClick={clearPhotos}
-                className={shared.clearButton}
+                onClick={exportCollage}
+                disabled={isExporting || isLoadingFiles}
+                className={styles.primary}
               >
-                Clear all
+                <DownloadSimpleIcon
+                  aria-hidden="true"
+                  className={shared.icon}
+                />
+                {isExporting ? "Saving…" : "Download"}
               </button>
             </div>
-            <div className={styles.thumbnails}>
-              {photos.map((photo) => (
-                <div key={photo.id} className={styles.thumbnail}>
-                  <div className={styles.frame}>
-                    <img
-                      src={photo.url}
-                      alt=""
-                      className={styles.image}
-                      draggable={false}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => removePhoto(photo.id)}
-                      className={styles.remove}
-                      aria-label={`Remove ${photo.name}`}
-                    >
-                      <XIcon aria-hidden="true" className={shared.actionIcon} />
-                    </button>
-                  </div>
-                  <p className={styles.fileName} title={photo.name}>
-                    {photo.name}
-                  </p>
-                  <p className={shared.microcopy}>
-                    {photo.width} x {photo.height} | {formatSize(photo.size)}
-                  </p>
-                </div>
-              ))}
-            </div>
           </div>
-        )}
-
-        {layout && (
-          <div className={shared.card}>
-            <div className={styles.toolbar}>
-              <div>
-                <h2 className={shared.heading}>Collage Preview</h2>
-                <p className={shared.microcopy}>
-                  {formatDimensions(layout.width, layout.height)}
-                </p>
-              </div>
-              <div className={shared.inline}>
-                <IconButton
-                  label="Zoom out"
-                  disabled={viewerZoom <= MIN_IMAGE_COLLAGE_VIEWER_ZOOM}
-                  onClick={() => adjustViewerZoom(-ZOOM_STEP)}
-                >
-                  <MagnifyingGlassMinusIcon
-                    aria-hidden="true"
-                    className={shared.icon}
-                  />
-                </IconButton>
-                <button
-                  type="button"
-                  onClick={resetView}
-                  className={styles.option}
-                  title="Reset view"
-                >
-                  {viewerZoom}%
-                </button>
-                <IconButton
-                  label="Zoom in"
-                  disabled={viewerZoom >= MAX_IMAGE_COLLAGE_VIEWER_ZOOM}
-                  onClick={() => adjustViewerZoom(ZOOM_STEP)}
-                >
-                  <MagnifyingGlassPlusIcon
-                    aria-hidden="true"
-                    className={shared.icon}
-                  />
-                </IconButton>
-                <IconButton label="Undo" disabled={!canUndo} onClick={undo}>
-                  <ArrowCounterClockwiseIcon
-                    aria-hidden="true"
-                    className={shared.icon}
-                  />
-                </IconButton>
-                <IconButton label="Redo" disabled={!canRedo} onClick={redo}>
-                  <ArrowClockwiseIcon
-                    aria-hidden="true"
-                    className={shared.icon}
-                  />
-                </IconButton>
-                <button
-                  type="button"
-                  onClick={regenerateLayout}
-                  className={styles.action}
-                >
-                  Regenerate
-                </button>
-              </div>
-            </div>
-
+          <div className={styles.canvas}>
             <div
               ref={previewViewportRef}
-              className={`${styles.checker} ${styles.previewViewport} ${styles.viewport} ${
-                isPanning ? styles.dragging : styles.draggable
-              }`}
-              style={{ height: PREVIEW_VIEWPORT_HEIGHT }}
+              className={styles.viewport}
+              data-panning={isPanning}
+              data-zoomed={viewerZoom > 100}
+              aria-label="Collage preview"
+              role="region"
               onPointerDown={handlePreviewPanStart}
               onPointerMove={handlePreviewPanMove}
               onPointerUp={stopPreviewPan}
@@ -792,7 +797,11 @@ export default function ImageCollageMakerTool() {
                             top: `${(tile.y / layout.height) * 100}%`,
                             width: `${(tile.width / layout.width) * 100}%`,
                             height: `${(tile.height / layout.height) * 100}%`,
-                            borderRadius: cornerRadius,
+                            borderRadius:
+                              (cornerRadius *
+                                previewBaseSize.width *
+                                previewTransform.scale) /
+                              layout.width,
                             backgroundColor,
                           }}
                         >
@@ -813,33 +822,88 @@ export default function ImageCollageMakerTool() {
                 </div>
               )}
             </div>
-          </div>
-        )}
-      </div>
 
-      <div className={shared.stack}>
-        {hasPhotos && (
-          <div className={shared.panel}>
-            <div className={shared.sectionHeader}>
-              <h3 className={shared.heading}>Layout</h3>
+            <div className={styles.status}>
+              <span>{formatDimensions(layout.width, layout.height)}</span>
+              <div className={styles.actions}>
+                <IconButton
+                  label="Zoom out"
+                  disabled={viewerZoom <= MIN_IMAGE_COLLAGE_VIEWER_ZOOM}
+                  onClick={() => adjustViewerZoom(-ZOOM_STEP)}
+                >
+                  <MagnifyingGlassMinusIcon
+                    aria-hidden="true"
+                    className={shared.icon}
+                  />
+                </IconButton>
+                <button
+                  type="button"
+                  onClick={resetView}
+                  className={styles.option}
+                  title="Reset view"
+                >
+                  {viewerZoom}%
+                </button>
+                <IconButton
+                  label="Zoom in"
+                  disabled={viewerZoom >= MAX_IMAGE_COLLAGE_VIEWER_ZOOM}
+                  onClick={() => adjustViewerZoom(ZOOM_STEP)}
+                >
+                  <MagnifyingGlassPlusIcon
+                    aria-hidden="true"
+                    className={shared.icon}
+                  />
+                </IconButton>
+              </div>
+            </div>
+          </div>
+          <div className={styles.sidebar}>
+            <div className={styles.line}>
+              <h2>
+                Photos <span>{photos.length}</span>
+              </h2>
               <button
                 type="button"
-                onClick={resetOptions}
-                className={styles.reset}
+                disabled={isExporting}
+                onClick={clearPhotos}
               >
-                Reset options
+                Clear all
               </button>
             </div>
-            <div className={shared.stack}>
-              <SegmentedControl
-                label="Output ratio"
-                value={ratioPreset}
-                options={ratioOptions}
-                onChange={(value) =>
-                  setRatioPreset(value as CollageRatioPreset)
-                }
-              />
-
+            <div className={styles.tray}>
+              <label className={styles.add}>
+                {upload}
+                <PlusIcon aria-hidden="true" size={20} />
+                {isLoadingFiles ? "…" : "Add"}
+              </label>
+              {orderedPhotos.map((photo) => (
+                <div
+                  className={styles.thumb}
+                  key={photo.id}
+                  title={`${photo.name} · ${formatDimensions(photo.width, photo.height)} · ${formatSize(photo.size)}`}
+                >
+                  <img src={photo.url} alt={photo.name} draggable={false} />
+                  <button
+                    type="button"
+                    disabled={isExporting}
+                    className={styles.remove}
+                    aria-label={`Remove ${photo.name}`}
+                    onClick={() => removePhoto(photo.id)}
+                  >
+                    <XIcon aria-hidden="true" size={13} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            <div className={styles.line}>
+              <h2>Layout</h2>
+              <button type="button" onClick={resetOptions}>
+                Reset
+              </button>
+            </div>
+            {patterns}
+            <div className={styles.line}>
+              Image fit
               <SegmentedControl
                 label="Image fit"
                 value={fitMode}
@@ -849,85 +913,73 @@ export default function ImageCollageMakerTool() {
                 ]}
                 onChange={(value) => setFitMode(value as ImageCollageFitMode)}
               />
-
-              <SliderField
-                label="Gap"
-                value={gap}
-                min={0}
-                max={40}
-                step={1}
-                unit="px"
-                onChange={setGap}
-              />
-
-              <SliderField
-                label="Corners"
-                value={cornerRadius}
-                min={0}
-                max={32}
-                step={1}
-                unit="px"
-                onChange={setCornerRadius}
-              />
-
-              <label className={shared.block}>
-                <span className={shared.fieldLabel}>Background</span>
-                <input
-                  type="color"
-                  value={backgroundColor}
-                  onChange={(e) => setBackgroundColor(e.target.value)}
-                  className={styles.color}
-                />
-              </label>
             </div>
-          </div>
-        )}
+            <SliderField
+              label="Gap"
+              value={gap}
+              min={0}
+              max={40}
+              step={1}
+              unit="px"
+              onChange={setGap}
+            />
 
-        {hasPhotos && (
-          <div className={shared.panel}>
-            <h3 className={shared.sectionTitle}>Export</h3>
-            <div className={shared.stack}>
-              <SegmentedControl
-                label="Format"
-                value={outputFormat}
-                options={[
-                  { value: "png", label: "PNG" },
-                  { value: "jpeg", label: "JPG" },
-                  { value: "webp", label: "WebP" },
-                ]}
-                onChange={(value) =>
-                  setOutputFormat(value as ImageCollageOutputFormat)
-                }
-              />
+            <SliderField
+              label="Corners"
+              value={cornerRadius}
+              min={0}
+              max={32}
+              step={1}
+              unit="px"
+              onChange={setCornerRadius}
+            />
 
-              {outputFormat !== "png" && (
-                <SliderField
-                  label="Quality"
-                  value={quality}
-                  min={40}
-                  max={100}
-                  step={1}
-                  unit="%"
-                  onChange={setQuality}
-                />
-              )}
-
-              <button
-                type="button"
-                onClick={exportCollage}
-                disabled={!layout || isExporting}
-                className={styles.exportButton}
-              >
-                <DownloadSimpleIcon
-                  aria-hidden="true"
-                  className={shared.icon}
-                />
-                {isExporting ? "Exporting..." : "Download Collage"}
-              </button>
+            <div className={styles.line}>
+              Background
+              <div className={styles.actions}>
+                {backgroundOptions.map((color) => (
+                  <button
+                    type="button"
+                    key={color}
+                    aria-label={`Background ${color}`}
+                    aria-pressed={backgroundColor === color}
+                    style={{ backgroundColor: color }}
+                    className={styles.swatch}
+                    onClick={() => setBackgroundColor(color)}
+                  />
+                ))}
+                <label
+                  className={styles.custom}
+                  style={
+                    backgroundOptions.includes(backgroundColor)
+                      ? undefined
+                      : { backgroundColor }
+                  }
+                >
+                  <PlusIcon aria-hidden="true" size={14} />
+                  <input
+                    type="color"
+                    aria-label="Custom background"
+                    value={backgroundColor}
+                    onChange={(e) => setBackgroundColor(e.target.value)}
+                  />
+                </label>
+              </div>
             </div>
+            {outputFormat !== "png" && (
+              <SliderField
+                label="Quality"
+                value={quality}
+                min={40}
+                max={100}
+                step={1}
+                unit="%"
+                onChange={setQuality}
+              />
+            )}
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

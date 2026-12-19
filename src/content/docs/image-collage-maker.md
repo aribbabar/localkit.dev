@@ -15,10 +15,12 @@ Drop your photos into the tool and choose a shape for the collage. Adjust the sp
 ### Key Features
 
 - **Automatic layouts** - Generates a balanced collage from each image's aspect ratio
+- **Layout presets** - Choose Grid for equal rows, Feature for a prominent first photo, or Rows for horizontal strips
+- **Shuffle** - Change photo positions while keeping the same frame
 - **Auto dimensions** - Uses source image sizes and a safe browser canvas limit to choose export dimensions
 - **Ratio presets** - Auto, square, portrait, landscape, and photo ratios
 - **Manual divider edits** - Drag shared row and column dividers while keeping a clean rectangular layout
-- **Undo and redo** - Step back through divider changes and regenerated layouts
+- **Undo and redo** - Step back through divider changes and shuffles
 - **Viewer zoom** - Use the preview controls or mouse wheel to inspect details
 - **Drag panning** - Drag inside the preview to move around when zoomed in
 - **Fit modes** - Fill tiles with cropping or fit full images with background padding
@@ -27,7 +29,7 @@ Drop your photos into the tool and choose a shape for the collage. Adjust the sp
 
 ## Layout Algorithm
 
-The layout algorithm tries several canvas shapes and groups the photos into rows. It favors arrangements that crop less of each photo, balance row heights and avoid leaving a single photo on its own row.
+The automatic layout algorithm tries several canvas shapes and groups the photos into rows. It favors arrangements that crop less of each photo, balance row heights and avoid leaving a single photo on its own row.
 
 For Auto mode, the scorer tests common collage ratios plus ratios inferred from the input set. For fixed ratio modes, it keeps the requested output shape and chooses the best row grouping inside that shape.
 

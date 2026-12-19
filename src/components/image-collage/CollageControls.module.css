@@ -20,16 +20,11 @@
   pointer-events: none;
   opacity: 40%;
 }
-.label {
-  margin-bottom: var(--space-1-5);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-secondary);
-}
+
 .options {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   gap: var(--space-1);
   border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-card);
@@ -42,14 +37,96 @@
     var(--color-accent-purple) 20%,
     transparent
   );
-  color: var(--color-accent-purple);
+  color: color-mix(
+    in oklab,
+    var(--color-accent-purple) 55%,
+    var(--color-text-primary)
+  );
 }
 .option {
   border-radius: var(--radius-md);
-  padding-inline: var(--space-2);
+  padding-inline: var(--space-1);
+  min-width: 0;
   padding-block: var(--space-1-5);
   font-size: var(--text-xs);
   line-height: var(--text-xs-line-height);
   font-weight: var(--font-weight-medium);
   transition: var(--transition-colors);
+}
+.idle {
+  color: var(--color-text-secondary);
+}
+.idle:hover {
+  color: var(--color-text-primary);
+}
+.slider {
+  display: grid;
+}
+.range {
+  accent-color: var(--color-accent-purple);
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-accent-purple) var(--progress),
+    var(--color-border-card-hover) var(--progress)
+  );
+}
+.range::-webkit-slider-thumb {
+  margin-top: -6px;
+}
+.range {
+  height: 16px;
+}
+.patterns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--pattern-gap, var(--space-2));
+}
+.patterns button {
+  display: grid;
+  justify-items: center;
+  gap: var(--pattern-padding, var(--space-2));
+  padding: var(--pattern-padding, var(--space-2)) 0;
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--pattern-text, var(--text-xs));
+  transition: var(--transition-colors);
+}
+.patterns button:hover {
+  color: var(--color-text-primary);
+  border-color: var(--color-border-card-hover);
+}
+.patterns button[aria-pressed="true"] {
+  border-color: var(--color-accent-purple);
+  color: var(--color-accent-purple);
+  background: color-mix(
+    in oklab,
+    var(--color-accent-purple) 9%,
+    var(--color-bg-card)
+  );
+}
+.diagram,
+.diagram > span {
+  display: flex;
+  gap: var(--diagram-gap, 2px);
+}
+.diagram {
+  flex-direction: column;
+  width: var(--diagram-width, 58%);
+  aspect-ratio: 1.4;
+}
+.diagram > span > span {
+  border-radius: var(--diagram-gap, 2px);
+  background: currentColor;
+  opacity: 0.45;
+}
+.diagram > span:first-child > span:first-child {
+  opacity: 0.8;
 }
