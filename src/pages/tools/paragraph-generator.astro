@@ -3,11 +3,9 @@ import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ParagraphIcon } from "@phosphor-icons/react/dist/ssr/Paragraph";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import ParagraphGeneratorApp from "../../components/paragraph-generator/ParagraphGeneratorApp";
 
 const pageTitle =
@@ -57,7 +55,7 @@ const jsonLd = {
       <div class={shared.imageHalo}></div>
     </div>
 
-    <div class={styles.largeContent}>
+    <div class={shared.container}>
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
@@ -67,12 +65,7 @@ const jsonLd = {
           <div class={shared.cyanBadge}>
             <ParagraphIcon aria-hidden="true" className={shared.cyanIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Paragraph Generator</h1>
-            <p class={shared.helper}>
-              Generate placeholder or realistic fake text locally
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Paragraph Generator</h1>
         </div>
       </div>
 
@@ -84,25 +77,6 @@ const jsonLd = {
       </div>
 
       <ParagraphGeneratorApp client:load />
-
-      <ToolGuide
-        example="Generate copy for a layout test"
-        tip="Reuse the same paragraphs"
-        guide="Paragraph Generator"
-      >
-        <Fragment slot="example">
-          Choose Lorem ipsum to check spacing without drawing attention to the
-          wording. For a product page, try Real paragraphs with the Product
-          tone. Create a short introduction and a longer block, then copy and
-          paste each into the layout.
-        </Fragment>
-        <Fragment slot="tip">
-          Turn on Use repeatable seed and keep the seed, tone and length
-          settings the same. You can then compare fonts or column widths across
-          versions of a design without changing the text between tests.
-        </Fragment>
-        <a href="/tools/title-formatter/">Format a sample headline</a>
-      </ToolGuide>
     </div>
   </main>
 

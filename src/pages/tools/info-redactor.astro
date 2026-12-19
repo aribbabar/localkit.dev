@@ -6,7 +6,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import InfoRedactorApp from "../../components/info-redactor/InfoRedactorApp";
 
 const pageTitle =
@@ -57,7 +56,7 @@ const jsonLd = {
       <div class={shared.lowerGlow}></div>
     </div>
 
-    <div class={shared.compactContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -68,12 +67,7 @@ const jsonLd = {
           <div class={styles.indigoBadge}>
             <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Info Redactor</h1>
-            <p class={shared.helper}>
-              Detect and redact sensitive information from documents
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Info Redactor</h1>
         </div>
       </div>
 
@@ -88,34 +82,13 @@ const jsonLd = {
       <!-- Info notice -->
       <div class={styles.note}>
         <p class={styles.noteText}>
-          <span class={styles.emphasis}>Two detection engines available.</span>
-          Compromise.js is a fast, rule-based NLP library (~250KB).
-          Transformers.js uses a BERT ML model for higher accuracy (about 109 MB
-          for the model on first use). Both run entirely in your browser.
+          <span class={styles.emphasis}>Compromise.js</span> uses rules (~250
+          KB). <span class={styles.emphasis}>Transformers.js</span> downloads a
+          BERT model (~109 MB) on first use. Check images and scans manually.
         </p>
       </div>
 
       <InfoRedactorApp client:load />
-
-      <ToolGuide
-        example="Review a document before sharing"
-        tip="Check the exported copy"
-        guide="Info Redactor"
-      >
-        <Fragment slot="example">
-          For a support transcript, start with the customer’s name, email
-          address and phone number. Review each detected match in context. Look
-          for details the detector may miss, such as a nickname, a reference
-          number or an address split across several lines.
-        </Fragment>
-        <Fragment slot="tip">
-          Open the downloaded file and search for the original values. In a PDF,
-          inspect images and scanned pages separately because text detection can
-          miss details inside a picture. Keep the original separate from the
-          copy you intend to share.
-        </Fragment>
-        <a href="/tools/pdf-tools/">Extract only the PDF pages you need</a>
-      </ToolGuide>
     </div>
   </main>
 

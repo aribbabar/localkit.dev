@@ -7,7 +7,6 @@ import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import QrCodeGeneratorApp from "../../components/qr-code-generator/QrCodeGeneratorApp";
 
 const pageTitle =
@@ -62,12 +61,7 @@ const jsonLd = {
           <div class={shared.tealBadge}>
             <QrCodeIcon aria-hidden="true" className={shared.tealIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>QR Code Generator</h1>
-            <p class={shared.helper}>
-              Generate styled QR codes with saved local preferences
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>QR Code Generator</h1>
         </div>
       </div>
 
@@ -79,25 +73,6 @@ const jsonLd = {
       </div>
 
       <QrCodeGeneratorApp client:load />
-
-      <ToolGuide
-        example="Make a QR code for a printed menu"
-        tip="What if the QR code won’t scan?"
-        guide="QR Code Generator"
-      >
-        <Fragment slot="example">
-          Paste the full menu URL, including https://, and scan the preview with
-          a phone. Check that it opens the intended page. Choose SVG when the
-          printer needs to scale the code or PNG for a fixed-size digital sign.
-        </Fragment>
-        <Fragment slot="tip">
-          Try dark dots on a plain light background and increase the clear
-          margin. If you added a logo, shrink or remove it and scan again. Test
-          a printed sample at its final size and at the distance customers will
-          use.
-        </Fragment>
-        <a href="/tools/svg-viewer/">Preview exported SVG markup</a>
-      </ToolGuide>
     </div>
   </main>
 

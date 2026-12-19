@@ -280,8 +280,7 @@ export default function LlmCostCalculatorApp() {
                 <p className={styles.eyebrow}>Cost estimate</p>
                 <h2 className={styles.title}>Model usage</h2>
                 <p className={styles.summary}>
-                  Pricing is USD per 1 million tokens. Counts and custom pricing
-                  stay in this browser.
+                  USD per million tokens. Counts and rates stay in this browser.
                 </p>
               </div>
 
@@ -343,10 +342,6 @@ export default function LlmCostCalculatorApp() {
           <div>
             <p className={styles.comparisonLabel}>Pricing</p>
             <h3 className={styles.comparisonTitle}>Model pricing</h3>
-            <p className={styles.description}>
-              Add a custom model or edit pricing for the selected model in a
-              focused dialog.
-            </p>
           </div>
           <button type="button" onClick={openAddModel} className={styles.save}>
             <PlusIcon aria-hidden="true" className={shared.actionIcon} />

@@ -129,11 +129,6 @@
     padding-bottom: var(--space-24);
   }
 }
-.calculatorContent {
-  margin-inline: auto;
-  max-width: var(--container-7xl);
-  padding-inline: var(--space-6);
-}
 .calculatorHeader {
   margin-bottom: var(--space-6);
 }
@@ -149,19 +144,7 @@
     justify-content: space-between;
   }
 }
-.eyebrow {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.16em;
-  color: var(--color-teal-700);
-  text-transform: uppercase;
-}
-[data-theme="dark"] .eyebrow {
-  color: var(--color-teal-300);
-}
 .calculatorTitle {
-  margin-top: var(--space-2);
   font-family: var(--font-display);
   font-size: var(--text-2xl);
   line-height: var(--text-2xl-line-height);
@@ -169,7 +152,6 @@
   color: var(--color-text-primary);
 }
 .summary {
-  max-width: var(--container-lg);
   font-size: var(--text-sm);
   line-height: var(--leading-relaxed);
   color: var(--color-text-muted);
@@ -233,19 +215,6 @@
 }
 :where(.explanation > :not(:last-child)) {
   margin-block-end: var(--space-3);
-}
-.subtitle {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  line-height: var(--text-lg-line-height);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
-}
-.largeContent {
-  position: relative;
-  margin-inline: auto;
-  max-width: var(--container-6xl);
-  padding-inline: var(--space-6);
 }
 .payPage {
   position: relative;
@@ -384,40 +353,6 @@
     transparent
   );
   filter: blur(100px);
-}
-.guide {
-  margin-top: var(--space-12);
-  display: grid;
-  gap: var(--space-4);
-}
-@media (min-width: 48rem) {
-  .guide {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-.guideText {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-}
-.guideLink {
-  color: var(--color-text-primary);
-  text-decoration-line: underline;
-}
-.learnMore {
-  margin-top: var(--space-4);
-  display: inline-flex;
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent-cyan);
-  transition: var(--transition-colors);
-}
-@media (hover: hover) {
-  .learnMore:hover {
-    color: var(--color-text-primary);
-  }
 }
 .videoGlow {
   position: absolute;

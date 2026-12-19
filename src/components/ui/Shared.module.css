@@ -642,12 +642,6 @@
   );
   filter: blur(100px);
 }
-.compactContent {
-  position: relative;
-  margin-inline: auto;
-  max-width: var(--container-3xl);
-  padding-inline: var(--space-6);
-}
 .backLink {
   margin-bottom: var(--space-4);
   display: inline-flex;
@@ -706,16 +700,6 @@
   width: var(--space-3-5);
   color: var(--color-accent-green);
 }
-.wideContent {
-  position: relative;
-  margin-inline: auto;
-  max-width: var(--container-5xl);
-  padding-inline: var(--space-6);
-}
-.inlineCode {
-  overflow-wrap: break-word;
-  color: var(--color-text-primary);
-}
 .imageGlow {
   position: absolute;
   top: -10rem;
@@ -763,12 +747,6 @@
     transparent
   );
   filter: blur(100px);
-}
-.content {
-  position: relative;
-  margin-inline: auto;
-  max-width: var(--container-4xl);
-  padding-inline: var(--space-6);
 }
 .cyanGlow {
   position: absolute;

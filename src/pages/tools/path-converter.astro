@@ -7,7 +7,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import PathConverterApp from "../../components/path-converter/PathConverterApp";
 
 const pageTitle =
@@ -56,7 +55,7 @@ const jsonLd = {
       <div class={shared.lowerHalo}></div>
     </div>
 
-    <div class={shared.compactContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -70,12 +69,7 @@ const jsonLd = {
               className={shared.tealIcon}
             />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Path Converter</h1>
-            <p class={shared.helper}>
-              Convert between forward slashes and backslashes
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Path Converter</h1>
         </div>
       </div>
 
@@ -86,29 +80,6 @@ const jsonLd = {
       </div>
 
       <PathConverterApp client:load />
-
-      <ToolGuide
-        example="Convert a Windows path to forward slashes"
-        tip="Does this create a Linux or WSL path?"
-        guide="Path Converter"
-      >
-        <Fragment slot="example">
-          Paste <code class={shared.inlineCode}>C:\Projects\demo\logo.svg</code>{" "}
-          to get{" "}
-          <code class={shared.inlineCode}>C:/Projects/demo/logo.svg</code>.
-          Spaces and file extensions stay intact. For a batch of paths, paste
-          one per line and choose the direction you want for the entire list.
-        </Fragment>
-        <Fragment slot="tip">
-          The converter changes slash direction only. It keeps the drive letter
-          and folder names, so{" "}
-          <code class={shared.inlineCode}>C:/Projects</code> still points to a
-          Windows-style drive. If your Linux environment mounts that drive at{" "}
-          <code class={shared.inlineCode}>/mnt/c</code>, replace the C: prefix
-          separately.
-        </Fragment>
-        <a href="/tools/code-formatter/">Format a configuration file</a>
-      </ToolGuide>
     </div>
   </main>
 

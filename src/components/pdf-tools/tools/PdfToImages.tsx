@@ -115,11 +115,7 @@ export default function PdfToImages() {
           multiple={false}
           label="Drop a PDF file here"
           hint="or click to browse"
-        >
-          <p className={shared.fileHint}>
-            Convert PDF pages to PNG or JPEG images
-          </p>
-        </PdfDropZone>
+        />
       ) : (
         <>
           {/* File info */}

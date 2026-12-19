@@ -109,9 +109,7 @@ export default function SplitPdf() {
           multiple={false}
           label="Drop a PDF file here"
           hint="or click to browse"
-        >
-          <p className={shared.fileHint}>Split a PDF into multiple files</p>
-        </PdfDropZone>
+        />
       ) : (
         <>
           {/* File info */}

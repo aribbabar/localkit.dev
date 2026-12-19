@@ -330,9 +330,6 @@ export default function ImageToSvgTool() {
             Drop images here or <span className={shared.highlight}>browse</span>
           </p>
           <p className={shared.fileHint}>PNG, JPG, GIF, BMP, WebP, TIFF</p>
-          <p className={shared.hint}>
-            Multiple files supported for batch conversion
-          </p>
         </div>
 
         {/* SVG Preview */}

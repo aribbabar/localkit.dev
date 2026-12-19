@@ -7,11 +7,6 @@
     padding-block: var(--space-24);
   }
 }
-.container {
-  margin-inline: auto;
-  max-width: var(--container-7xl);
-  padding-inline: var(--space-6);
-}
 .filters {
   margin-bottom: var(--space-10);
   display: flex;

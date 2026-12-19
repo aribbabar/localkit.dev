@@ -60,24 +60,17 @@ const jsonLd = {
   <Navbar />
 
   <main class={styles.calculatorPage}>
-    <div class={styles.calculatorContent}>
+    <div class={shared.container}>
       <div class={styles.calculatorHeader}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
         <div class={styles.calculatorIntro}>
-          <div>
-            <p class={styles.eyebrow}>Browser-only pricing tool</p>
-            <h1 class={styles.calculatorTitle}>LLM Cost Calculator</h1>
-          </div>
-          <p class={styles.summary}>
-            Estimate API costs from input and output tokens or{" "}
-            <a href="#pricing" class={styles.link}>
-              compare model prices
-            </a>
-            .
-          </p>
+          <h1 class={styles.calculatorTitle}>LLM Cost Calculator</h1>
+          <a href="#pricing" class:list={[styles.summary, styles.link]}>
+            Compare model prices
+          </a>
         </div>
       </div>
 
@@ -124,19 +117,12 @@ const jsonLd = {
           </table>
         </div>
         <div class={styles.explanation}>
-          <h3 class={styles.subtitle}>How much does a request cost?</h3>
           <p>
-            Multiply each token count by its rate, add the two amounts and
-            divide by one million. For example, at $2 per million input tokens
-            and $10 per million output tokens, 100,000 input tokens cost $0.20
-            and 10,000 output tokens cost $0.10, for a total of $0.30.
-          </p>
-          <p>
-            Choose the tier for each request before adding up usage. GPT-6
-            defaults cover up to 272,000 input tokens per request. For longer
-            prompts, double the input rate and multiply the output rate by 1.5
-            in the pricing editor. DeepSeek peak hours are weekdays from 01:00
-            to 04:00 and 06:00 to 10:00 UTC, excluding Chinese public holidays.
+            GPT-6 defaults cover up to 272,000 input tokens per request. For
+            longer prompts, double the input rate and multiply the output rate
+            by 1.5 in the pricing editor. DeepSeek peak hours are weekdays from
+            01:00 to 04:00 and 06:00 to 10:00 UTC, excluding Chinese public
+            holidays.
           </p>
           <p>
             Include billed reasoning tokens in output. Cache charges, batch

@@ -297,20 +297,6 @@
     );
   }
 }
-.description {
-  margin-top: var(--space-2);
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-}
-.notes {
-  margin-top: var(--space-4);
-  font-size: 11px;
-  color: var(--color-text-secondary);
-}
-:where(.notes > :not(:last-child)) {
-  margin-block-end: var(--space-2);
-}
 .optimize {
   display: flex;
   width: 100%;

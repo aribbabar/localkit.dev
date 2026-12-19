@@ -164,12 +164,6 @@
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
-.description {
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
-}
 .save {
   display: inline-flex;
   flex-shrink: 0;

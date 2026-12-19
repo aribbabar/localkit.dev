@@ -6,7 +6,6 @@ import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import ImageConverterTool from "../../components/image-converter/ImageConverterTool";
 
 const pageTitle = "Batch Image Converter – PNG, JPG, TIFF & More | LocalKit";
@@ -81,7 +80,7 @@ const breadcrumbJsonLd = {
       <div class={shared.imageHalo}></div>
     </div>
 
-    <div class={shared.content}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -92,12 +91,7 @@ const breadcrumbJsonLd = {
           <div class={shared.imageBadge}>
             <ImageIcon aria-hidden="true" className={shared.imageIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Image Converter</h1>
-            <p class={shared.helper}>
-              Batch convert between PNG, JPG, GIF, BMP, TIFF and more
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Image Converter</h1>
         </div>
       </div>
 
@@ -108,26 +102,6 @@ const breadcrumbJsonLd = {
       </div>
 
       <ImageConverterTool client:load />
-
-      <ToolGuide
-        example="Convert PNG to JPG in bulk"
-        tip="When should I keep PNG?"
-        guide="Image Converter"
-      >
-        <Fragment slot="example">
-          Drop in your images and choose JPG. Test one photo at the quality
-          setting you want, then compare its size and appearance with the
-          original. Use the same settings for the batch and download a ZIP to
-          keep the results together.
-        </Fragment>
-        <Fragment slot="tip">
-          Keep PNG for transparent logos and screenshots with small text. JPG
-          works well for photos but drops transparency. LocalKit runs
-          ImageMagick in your browser, so the output list depends on the
-          encoders available in this build.
-        </Fragment>
-        <a href="/tools/image-to-svg/">Trace a logo as SVG</a>
-      </ToolGuide>
     </div>
   </main>
 

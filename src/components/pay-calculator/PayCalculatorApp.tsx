@@ -358,56 +358,47 @@ export default function PayCalculatorApp() {
 
   return (
     <div className={shared.sections}>
-      <div className={styles.panel}>
-        <div className={styles.header}>
-          <div className={styles.intro}>
-            <p className={styles.eyebrow}>Gross Pay Calculator</p>
-            <h2 className={styles.title}>
-              Convert hourly and annual pay, then compare the offer against your
-              current setup.
-            </h2>
-            <p className={styles.summary}>
-              Weekly pay uses your configured schedule. Biweekly and monthly
-              cards stay calendar-based so pay period comparisons stay
-              intuitive.
-            </p>
-          </div>
-
-          <div className={shared.options}>
+      <div className={styles.header}>
+        <div>
+          <h2 className={shared.heading}>Gross pay</h2>
+          <p className={shared.caption}>
+            Weekly pay follows your schedule. Biweekly and monthly pay use
+            calendar periods.
+          </p>
+        </div>
+        <div className={shared.options}>
+          <button
+            type="button"
+            onClick={handleToggleCompare}
+            className={`${styles.compare} ${
+              compareMode ? styles.selected : styles.idle
+            }`}
+          >
+            <ToggleGlyph enabled={compareMode} />
+            Compare another pay
+          </button>
+          {compareMode && (
             <button
               type="button"
-              onClick={handleToggleCompare}
-              className={`${styles.compare} ${
-                compareMode ? styles.selected : styles.idle
-              }`}
-            >
-              <ToggleGlyph enabled={compareMode} />
-              Compare another pay
-            </button>
-            {compareMode && (
-              <button
-                type="button"
-                onClick={copyScenarioAToB}
-                className={styles.reset}
-              >
-                Copy A to B
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={resetToDefaults}
+              onClick={copyScenarioAToB}
               className={styles.reset}
             >
-              Reset defaults
+              Copy A to B
             </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={resetToDefaults}
+            className={styles.reset}
+          >
+            Reset defaults
+          </button>
         </div>
       </div>
 
       <div className={`${styles.layout} ${compareMode ? styles.dual : ""}`}>
         <ScenarioPanel
           accentClass="teal"
-          description="Use this as your baseline compensation."
           derived={derivedA}
           onApplyPreset={(preset) => applyPreset("scenarioA", preset)}
           onFieldChange={(key, value) =>
@@ -424,7 +415,6 @@ export default function PayCalculatorApp() {
         {compareMode && (
           <ScenarioPanel
             accentClass="blue"
-            description="Use this for the competing offer or alternate schedule."
             derived={derivedB}
             onApplyPreset={(preset) => applyPreset("scenarioB", preset)}
             onFieldChange={(key, value) =>
@@ -510,7 +500,6 @@ export default function PayCalculatorApp() {
 
 function ScenarioPanel({
   accentClass,
-  description,
   derived,
   onApplyPreset,
   onFieldChange,
@@ -520,7 +509,6 @@ function ScenarioPanel({
   title,
 }: {
   accentClass: "teal" | "blue";
-  description: string;
   derived: ScenarioDerivedState;
   onApplyPreset: (preset: SchedulePreset) => void;
   onFieldChange: (
@@ -548,10 +536,7 @@ function ScenarioPanel({
   return (
     <section className={styles.scenario}>
       <div className={styles.scenarioHeader}>
-        <div>
-          <div className={`${styles.badge} ${accent.badge}`}>{title}</div>
-          <p className={styles.detail}>{description}</p>
-        </div>
+        <div className={`${styles.badge} ${accent.badge}`}>{title}</div>
 
         <div className={shared.options}>
           {presets.map((preset) => (

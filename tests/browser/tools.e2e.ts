@@ -41,6 +41,34 @@ test("catalog covers every route", () => {
     readdirSync("dist/tools").sort(),
   );
 });
+
+test("tool panels align with the navigation and footer", async ({ page }) => {
+  for (const { slug } of tools) {
+    await openTool(page, slug);
+    for (const width of [1440, 1024, 768, 375, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      const edges = await page.evaluate(() => {
+        function bounds(selector: string) {
+          const rect = document
+            .querySelector(selector)!
+            .getBoundingClientRect();
+          return [rect.left, rect.right];
+        }
+        return {
+          navigation: [
+            bounds("nav > div > :first-child")[0],
+            bounds("nav > div > :last-child")[1],
+          ],
+          panel: bounds("main astro-island > :first-child"),
+          footer: bounds("footer > div > :first-child"),
+        };
+      });
+      expect(edges.panel, slug + " at " + width).toEqual(edges.navigation);
+      expect(edges.panel, slug + " at " + width).toEqual(edges.footer);
+    }
+  }
+});
+
 for (const { slug } of tools)
   test("mobile hydration and JS budget " + slug, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });

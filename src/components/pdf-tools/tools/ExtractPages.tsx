@@ -73,11 +73,7 @@ export default function ExtractPages() {
           multiple={false}
           label="Drop a PDF file here"
           hint="or click to browse"
-        >
-          <p className={shared.fileHint}>
-            Extract specific pages into a new PDF
-          </p>
-        </PdfDropZone>
+        />
       ) : (
         <>
           {/* File info */}

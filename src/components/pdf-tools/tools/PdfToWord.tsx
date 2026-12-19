@@ -85,11 +85,7 @@ export default function PdfToWord() {
           multiple={false}
           label="Drop a PDF file here"
           hint="or click to browse"
-        >
-          <p className={shared.fileHint}>
-            Convert PDF to Word document (.docx)
-          </p>
-        </PdfDropZone>
+        />
       ) : (
         <>
           {/* File info */}

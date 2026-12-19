@@ -187,9 +187,6 @@ export default function SvgOptimizerTool() {
           <p className={shared.heading}>
             Drop SVG files here or <span className={styles.accent}>browse</span>
           </p>
-          <p className={shared.fileHint}>
-            Optimize one file or batch-process a whole set locally
-          </p>
         </div>
 
         {hasFiles && previewFile && (
@@ -367,21 +364,6 @@ export default function SvgOptimizerTool() {
       </div>
 
       <div className={shared.stack}>
-        <div className={shared.panel}>
-          <h2 className={shared.heading}>
-            Clean SVG markup without changing the artwork
-          </h2>
-          <p className={styles.description}>
-            This tool runs <code>svgtidy</code> locally in your browser to strip
-            comments, metadata, hidden elements, and other redundant markup.
-          </p>
-          <ul className={styles.notes}>
-            <li>Batch optimize multiple SVG files in one pass.</li>
-            <li>Inspect the cleaned SVG code before downloading.</li>
-            <li>Download one file or package the whole batch as a ZIP.</li>
-          </ul>
-        </div>
-
         <div className={shared.panel}>
           <div className={shared.fieldGroup}>
             <p className={shared.label}>Selected files</p>

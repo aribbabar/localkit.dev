@@ -3,17 +3,6 @@
   grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
   gap: var(--space-3);
 }
-.panel {
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--color-border-card);
-  background-image: linear-gradient(
-    135deg,
-    rgba(20, 184, 166, 0.12),
-    rgba(15, 23, 42, 0.92)
-  );
-  padding: var(--space-5);
-  box-shadow: 0 20px 80px rgba(13, 148, 136, 0.12);
-}
 .header {
   display: flex;
   flex-direction: column;
@@ -26,17 +15,6 @@
     justify-content: space-between;
   }
 }
-.intro {
-  max-width: var(--container-2xl);
-}
-.eyebrow {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.2em;
-  color: color-mix(in oklab, var(--color-accent-teal) 80%, transparent);
-  text-transform: uppercase;
-}
 .title {
   margin-top: var(--space-2);
   font-family: var(--font-display);
@@ -44,12 +22,6 @@
   line-height: var(--text-xl-line-height);
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
-}
-.summary {
-  margin-top: var(--space-2);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
 }
 .selected {
   border-color: color-mix(in oklab, var(--color-accent-teal) 40%, transparent);
@@ -246,12 +218,6 @@
   font-size: var(--text-xs);
   line-height: var(--text-xs-line-height);
   font-weight: var(--font-weight-medium);
-}
-.detail {
-  margin-top: var(--space-3);
-  font-size: var(--text-sm);
-  line-height: var(--leading-relaxed);
-  color: var(--color-text-muted);
 }
 .action {
   border-radius: 9999px;

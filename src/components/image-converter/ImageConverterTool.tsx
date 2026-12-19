@@ -248,7 +248,6 @@ export default function ImageConverterTool() {
             Drop images here or <span className={shared.highlight}>browse</span>
           </p>
           <p className={shared.fileHint}>PNG, JPG, GIF, HEIC, TIFF and more</p>
-          <p className={shared.hint}>Convert multiple files at once</p>
         </div>
       </div>
 

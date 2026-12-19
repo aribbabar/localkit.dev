@@ -8,7 +8,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import ImageMetadataTool from "../../components/image-metadata/ImageMetadataTool";
 
 const pageTitle =
@@ -58,7 +57,7 @@ const jsonLd = {
       <div class={shared.imageHalo}></div>
     </div>
 
-    <div class={shared.wideContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -72,13 +71,7 @@ const jsonLd = {
               className={shared.imageIcon}
             />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Image Metadata Viewer & Remover</h1>
-            <p class={shared.helper}>
-              Inspect EXIF, GPS, IPTC and XMP fields or save a copy without
-              metadata
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Image Metadata Viewer & Remover</h1>
         </div>
       </div>
 
@@ -94,36 +87,12 @@ const jsonLd = {
       <div class={styles.imageNotice}>
         <WarningIcon aria-hidden="true" className={styles.imageNoticeIcon} />
         <p class={styles.noticeText}>
-          <strong class={shared.primary}>Privacy tip:</strong> Photos from
-          phones and cameras often contain hidden GPS coordinates, camera serial
-          numbers, and timestamps. Strip metadata before sharing images online
-          to protect your privacy.
+          Photos can contain GPS coordinates, camera serial numbers, and
+          timestamps.
         </p>
       </div>
 
       <ImageMetadataTool client:load />
-
-      <ToolGuide
-        example="Check a photo for location data"
-        tip="Remove EXIF data before sharing"
-        guide="Image Metadata Viewer"
-      >
-        <Fragment slot="example">
-          Select a photo and look for the GPS / Location group. Coordinates
-          describe the location recorded in the file. If the group is missing,
-          try the original camera image. Messaging apps and photo exports can
-          remove metadata from a copy.
-        </Fragment>
-        <Fragment slot="tip">
-          Use the strip option on one photo or process the batch together.
-          Download the cleaned copy and open it here again to check which fields
-          remain. Details visible in the picture itself, such as a street sign
-          or address, stay in the image.
-        </Fragment>
-        <a href="/tools/image-converter/">
-          Resize or convert the cleaned photos
-        </a>
-      </ToolGuide>
     </div>
   </main>
 

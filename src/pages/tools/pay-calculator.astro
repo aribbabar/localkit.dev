@@ -7,7 +7,6 @@ import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import PayCalculatorApp from "../../components/pay-calculator/PayCalculatorApp";
 
 const pageTitle = "Hourly to Salary Calculator – Compare Gross Pay | LocalKit";
@@ -55,7 +54,7 @@ const jsonLd = {
       <div class={styles.payHalo}></div>
     </div>
 
-    <div class={styles.largeContent}>
+    <div class={shared.container}>
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
@@ -65,13 +64,7 @@ const jsonLd = {
           <div class={shared.tealBadge}>
             <CalculatorIcon aria-hidden="true" className={shared.tealIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Pay Calculator</h1>
-            <p class={shared.helper}>
-              Convert hourly and annual pay, compare offers, and keep your
-              assumptions saved locally
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Pay Calculator</h1>
         </div>
       </div>
 
@@ -83,23 +76,6 @@ const jsonLd = {
       </div>
 
       <PayCalculatorApp client:load />
-
-      <ToolGuide
-        example="How much is $25 an hour per year?"
-        tip="Compare two work schedules"
-      >
-        <Fragment slot="example">
-          At $25 per hour for 40 hours a week, gross pay is $1,000 a week. With
-          52 paid weeks and no overtime, that comes to $52,000 a year. Changing
-          the schedule to 50 paid weeks reduces the annual total to $50,000.
-        </Fragment>
-        <Fragment slot="tip">
-          Enter an annual salary in one scenario and an hourly rate in the
-          other. Set hours and paid weeks for each job before comparing the
-          totals. Add overtime separately if it applies. The figures show gross
-          pay before taxes and deductions.
-        </Fragment>
-      </ToolGuide>
     </div>
   </main>
 

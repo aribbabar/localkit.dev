@@ -1,15 +1,6 @@
 .page.page {
   padding-top: var(--space-24);
 }
-.content {
-  position: relative;
-  margin: auto;
-  max-width: var(--container-6xl);
-  padding-inline: var(--space-6);
-}
-.content:has(.start) {
-  max-width: var(--container-4xl);
-}
 .header {
   margin-bottom: var(--space-5);
 }
@@ -303,9 +294,6 @@
   }
 }
 @media (max-width: 42rem) {
-  .content {
-    padding-inline: var(--space-4);
-  }
   .titleRow h1 {
     font-size: var(--text-xl);
   }

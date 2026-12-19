@@ -8,7 +8,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import VideoConverterTool from "../../components/video-converter/VideoConverterTool";
 
 const pageTitle = "Video Converter – MP4, WebM, MOV & MP3 Audio | LocalKit";
@@ -50,7 +49,7 @@ const jsonLd = {
       <div class={shared.imageHalo}></div>
     </div>
 
-    <div class={shared.content}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -61,12 +60,7 @@ const jsonLd = {
           <div class={styles.videoBadge}>
             <VideoCameraIcon aria-hidden="true" className={styles.videoIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Video Converter</h1>
-            <p class={shared.helper}>
-              Batch convert between MP4, WebM, AVI, MKV, MOV, and more
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Video Converter</h1>
         </div>
       </div>
 
@@ -83,31 +77,11 @@ const jsonLd = {
         <InfoIcon aria-hidden="true" className={styles.videoNoticeIcon} />
         <p class={shared.description}>
           Powered by <strong class={shared.primary}>FFmpeg WASM</strong>. The
-          first conversion may take a moment while the engine loads (~32 MB).
-          For faster results, use short clips. Longer videos can take more time
-          in a browser than in a desktop app.
+          first conversion downloads about 32 MB.
         </p>
       </div>
 
       <VideoConverterTool client:load />
-
-      <ToolGuide
-        example="Convert MOV to MP4 in your browser"
-        tip="Extract audio from a video"
-        guide="Video Converter"
-      >
-        <Fragment slot="example">
-          Add a short MOV clip, choose MP4 and run a test conversion. Play the
-          result on the device you plan to use before processing the whole
-          batch. Fast mode still re-encodes the video, so the output size and
-          quality can change.
-        </Fragment>
-        <Fragment slot="tip">
-          Choose MP3 (audio) to save the soundtrack of a recording, or WAV for
-          an editing workflow that needs uncompressed audio. FFmpeg runs on your
-          device. If a large batch runs out of memory, try one clip at a time.
-        </Fragment>
-      </ToolGuide>
     </div>
   </main>
 

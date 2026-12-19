@@ -7,7 +7,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import HtmlToMarkdownApp from "../../components/html-to-markdown/HtmlToMarkdownApp";
 
 const pageTitle =
@@ -63,7 +62,7 @@ const jsonLd = {
       <div class={styles.markupHalo}></div>
     </div>
 
-    <div class={shared.wideContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -74,12 +73,7 @@ const jsonLd = {
           <div class={styles.orangeBadge}>
             <FileCodeIcon aria-hidden="true" className={styles.orangeIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>HTML to Markdown</h1>
-            <p class={shared.helper}>
-              Convert HTML to clean Markdown with configurable options
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>HTML to Markdown</h1>
         </div>
       </div>
 
@@ -92,34 +86,6 @@ const jsonLd = {
       </div>
 
       <HtmlToMarkdownApp client:load />
-
-      <ToolGuide
-        example="Convert HTML headings and links"
-        tip="Keep tables in a GitHub README"
-        guide="HTML to Markdown"
-      >
-        <Fragment slot="example">
-          With ATX headings selected,{" "}
-          <code class={shared.inlineCode}>
-            &lt;h2&gt;Installation&lt;/h2&gt;
-          </code>{" "}
-          becomes <code class={shared.inlineCode}>## Installation</code>. A link
-          such as{" "}
-          <code class={shared.inlineCode}>
-            &lt;a href="/guide"&gt;Read more&lt;/a&gt;
-          </code>{" "}
-          becomes <code class={shared.inlineCode}>[Read more](/guide)</code>.
-          Check relative links if you plan to publish the Markdown in a
-          different folder.
-        </Fragment>
-        <Fragment slot="tip">
-          Enable GFM Support for tables and task lists. If you only need the
-          article text, strip images, styles and scripts before copying the
-          result. Preview the Markdown to check column headings, list
-          indentation and code blocks.
-        </Fragment>
-        <a href="/tools/markdown-preview/">Preview the converted Markdown</a>
-      </ToolGuide>
     </div>
   </main>
 

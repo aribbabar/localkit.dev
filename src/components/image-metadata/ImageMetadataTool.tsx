@@ -270,9 +270,6 @@ export default function ImageMetadataTool() {
         <p className={shared.fileHint}>
           JPEG, PNG, TIFF, HEIC, WebP, AVIF and more
         </p>
-        <p className={shared.hint}>
-          Multiple files supported for batch processing
-        </p>
       </div>
 
       {hasFiles && (

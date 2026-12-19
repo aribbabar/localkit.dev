@@ -80,7 +80,7 @@ const breadcrumbJsonLd = {
       <div class={styles.svgHalo}></div>
     </div>
 
-    <div class={shared.content}>
+    <div class={shared.container}>
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
@@ -93,52 +93,18 @@ const breadcrumbJsonLd = {
               className={shared.cyanIcon}
             />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>SVG Optimizer</h1>
-            <p class={shared.helper}>
-              Clean and minimize SVG markup with svgtidy
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>SVG Optimizer</h1>
         </div>
       </div>
 
       <div class={shared.privacyBadge}>
         <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
         <span class={shared.description}>
-          Your SVG files stay on your device
+          Your SVG files stay on your device · Powered by svgtidy WebAssembly
         </span>
       </div>
 
       <SvgOptimizerTool client:load />
-
-      <section aria-labelledby="svg-optimizer-details" class={styles.guide}>
-        <div class={shared.panel}>
-          <h2 id="svg-optimizer-details" class={shared.heading}>
-            Local SVG cleanup with svgtidy
-          </h2>
-          <p class={styles.guideText}>
-            SVG Optimizer uses the svgtidy WebAssembly package to remove
-            comments, metadata, hidden elements, redundant grouping, and other
-            export noise while preserving the visible artwork. Paste the result
-            into the{" "}
-            <a class={styles.guideLink} href="/tools/svg-viewer/">
-              SVG Viewer
-            </a>{" "}
-            to check fine lines and transparency against different backgrounds.
-          </p>
-        </div>
-        <div class={shared.panel}>
-          <h2 class={shared.heading}>Batch optimization workflow</h2>
-          <p class={styles.guideText}>
-            Process one SVG or a full batch, compare original and optimized
-            markup, review file-size savings, then download individual files or
-            a ZIP archive generated entirely in the browser.
-          </p>
-          <a href="/docs/svg-optimizer/" class={styles.learnMore}>
-            Read the SVG Optimizer documentation
-          </a>
-        </div>
-      </section>
     </div>
   </main>
 

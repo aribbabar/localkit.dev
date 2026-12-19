@@ -7,7 +7,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import CodeFormatterApp from "../../components/code-formatter/CodeFormatterApp";
 
 const pageTitle =
@@ -61,7 +60,7 @@ const jsonLd = {
       <div class={shared.lowerHalo}></div>
     </div>
 
-    <div class={shared.compactContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -72,12 +71,7 @@ const jsonLd = {
           <div class={shared.tealBadge}>
             <CodeIcon aria-hidden="true" className={shared.tealIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Code Formatter</h1>
-            <p class={shared.helper}>
-              Format, highlight & export code images in 20+ languages
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>Code Formatter</h1>
         </div>
       </div>
 
@@ -88,26 +82,6 @@ const jsonLd = {
       </div>
 
       <CodeFormatterApp client:load />
-
-      <ToolGuide
-        example="Make a JSON response easier to read"
-        tip="Choose the right language and output"
-        guide="Code Formatter"
-      >
-        <Fragment slot="example">
-          Paste a compact API response and choose JSON. Set the tab width to two
-          spaces and format the code to see which fields belong to each nested
-          object. If formatting fails, check for trailing commas, missing quotes
-          or a missing closing bracket.
-        </Fragment>
-        <Fragment slot="tip">
-          Select JavaScript for an object literal with unquoted keys or
-          comments. Choose TypeScript if the snippet includes type annotations.
-          Copy the formatted text back into your editor, or use Image to share a
-          highlighted example in a presentation.
-        </Fragment>
-        <a href="/tools/html-to-markdown/">Convert HTML to Markdown</a>
-      </ToolGuide>
     </div>
   </main>
 

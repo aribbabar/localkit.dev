@@ -7,7 +7,6 @@ import styles from "../../layouts/ToolPage.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import MarkdownPreviewApp from "../../components/markdown-preview/MarkdownPreviewApp";
 
 import { SAMPLE_MARKDOWN } from "../../lib/markdown";
@@ -63,7 +62,7 @@ const jsonLd = {
       <div class={styles.markupHalo}></div>
     </div>
 
-    <div class={shared.wideContent}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -74,10 +73,7 @@ const jsonLd = {
           <div class={shared.cyanBadge}>
             <BookOpenIcon aria-hidden="true" className={shared.cyanIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>Markdown Preview</h1>
-            <p class={shared.helper}>Real-time render with full GFM support</p>
-          </div>
+          <h1 class={shared.pageTitle}>Markdown Preview</h1>
         </div>
       </div>
 
@@ -85,7 +81,7 @@ const jsonLd = {
       <div class={shared.privacyBadge}>
         <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
         <span class={shared.description}>
-          Local preview · Remote images are blocked by default
+          Local GFM preview · Remote images are blocked by default
         </span>
       </div>
 
@@ -93,27 +89,6 @@ const jsonLd = {
         initialHtml={renderMarkdown(SAMPLE_MARKDOWN).html}
         client:load
       />
-
-      <ToolGuide
-        example="Check a README before publishing"
-        tip="Why is my table showing as text?"
-        guide="Markdown Preview"
-      >
-        <Fragment slot="example">
-          Paste your Markdown into the editor and compare it with the rendered
-          page. Try <code class={shared.inlineCode}>- [ ] Review changes</code>{" "}
-          on a new line, then replace the space inside the brackets with x to
-          see a checked task. Leave a blank line before a new list.
-        </Fragment>
-        <Fragment slot="tip">
-          Add a separator row such as{" "}
-          <code class={shared.inlineCode}>| --- | --- |</code> directly below a
-          two-column header. Check that both rows have the same number of
-          columns. Once the table renders correctly, copy the HTML or download
-          the page.
-        </Fragment>
-        <a href="/tools/html-to-markdown/">Convert existing HTML to Markdown</a>
-      </ToolGuide>
     </div>
   </main>
 

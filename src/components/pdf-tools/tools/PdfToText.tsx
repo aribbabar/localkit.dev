@@ -100,9 +100,7 @@ export default function PdfToText() {
           multiple={false}
           label="Drop a PDF file here"
           hint="or click to browse"
-        >
-          <p className={shared.fileHint}>Extract text or HTML from PDF pages</p>
-        </PdfDropZone>
+        />
       ) : (
         <>
           {/* File info */}

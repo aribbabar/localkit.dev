@@ -339,9 +339,6 @@ export default function VideoConverterTool() {
           <p className={shared.fileHint}>
             MP4, WebM, AVI, MKV, MOV, FLV, OGV, TS, and more
           </p>
-          <p className={shared.hint}>
-            Multiple files supported for batch conversion
-          </p>
         </div>
 
         {/* FFmpeg log viewer */}

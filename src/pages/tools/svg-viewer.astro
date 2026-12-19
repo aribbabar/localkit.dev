@@ -6,7 +6,6 @@ import shared from "../../components/ui/Shared.module.css";
 import Layout from "../../layouts/Layout.astro";
 import Navbar from "../../components/Navbar.astro";
 import Footer from "../../components/Footer.astro";
-import ToolGuide from "../../components/ToolGuide.astro";
 import SvgViewerTool from "../../components/svg-viewer/SvgViewerTool";
 
 const pageTitle = "SVG Viewer – Live SVG Code Preview & Zoom | LocalKit";
@@ -55,7 +54,7 @@ const jsonLd = {
       <div class={shared.lowerGlow}></div>
     </div>
 
-    <div class={shared.content}>
+    <div class={shared.container}>
       <!-- Header -->
       <div class={shared.pageHeader}>
         <a href="/" class={shared.backLink}>
@@ -66,12 +65,7 @@ const jsonLd = {
           <div class={shared.cyanBadge}>
             <EyeIcon aria-hidden="true" className={shared.cyanIcon} />
           </div>
-          <div>
-            <h1 class={shared.pageTitle}>SVG Viewer</h1>
-            <p class={shared.helper}>
-              Paste SVG code to preview shapes, colors and animations
-            </p>
-          </div>
+          <h1 class={shared.pageTitle}>SVG Viewer</h1>
         </div>
       </div>
 
@@ -84,29 +78,6 @@ const jsonLd = {
       </div>
 
       <SvgViewerTool client:load />
-
-      <ToolGuide
-        example="How to preview an SVG icon"
-        tip="Why does my SVG look blank?"
-        guide="SVG Viewer"
-      >
-        <Fragment slot="example">
-          Open the .svg file in a text editor and copy the entire{" "}
-          <code class={shared.inlineCode}>&lt;svg&gt;</code> element, including
-          its closing tag. Paste it into SVG Code. Try changing a fill color or
-          stroke width and watch the preview update. Zoom in to inspect a thin
-          outline before downloading the edited SVG.
-        </Fragment>
-        <Fragment slot="tip">
-          A white icon can disappear on a light background. Switch to dark or
-          checkerboard first. If part of the drawing is missing, compare the
-          shape coordinates with the{" "}
-          <code class={shared.inlineCode}>viewBox</code>. A circle centered at
-          (24, 24) in a 24 × 24 <code class={shared.inlineCode}>viewBox</code>{" "}
-          sits on the bottom-right corner.
-        </Fragment>
-        <a href="/tools/svg-optimizer/">Optimize the SVG after previewing it</a>
-      </ToolGuide>
     </div>
   </main>
 
