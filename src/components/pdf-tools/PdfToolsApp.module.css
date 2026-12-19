@@ -28,82 +28,84 @@
   border: 2px solid var(--color-bg-primary);
   box-shadow: 0 0 8px rgba(239, 68, 68, 0.3);
 }
+
 .layout {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
 }
-:where(.navigation > :not(:last-child)) {
-  margin-block-end: calc(var(--space-1) * 1);
-}
-.active {
-  border: 1px solid
-    color-mix(in oklab, var(--color-accent-red) 20%, transparent);
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-red) 10%,
-    transparent
-  );
-  color: var(--color-text-primary);
-}
-.idle {
-  border: 1px solid transparent;
-  color: var(--color-text-muted);
-}
-@media (hover: hover) {
-  .idle:hover {
-    border-color: var(--color-border-card);
-    background-color: color-mix(
-      in oklab,
-      var(--color-bg-card) 60%,
-      transparent
-    );
-    color: var(--color-text-secondary);
-  }
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-card);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-secondary);
 }
 .tab {
   display: flex;
-  width: 100%;
-  align-items: center;
-  gap: var(--space-3);
-  border-radius: var(--radius-lg);
-  padding-inline: var(--space-3);
-  padding-block: var(--space-2-5);
-  text-align: left;
-  transition: all 200ms var(--default-transition-timing-function);
-}
-.selectedBadge {
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-red) 20%,
-    transparent
-  );
-  color: var(--color-accent-red);
-}
-.idleBadge {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-text-muted);
-}
-.badge {
-  display: flex;
-  height: var(--space-8);
-  width: var(--space-8);
-  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-lg);
-}
-.details {
-  min-width: 0;
-}
-.title {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-semibold);
-}
-.description {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: var(--space-2);
+  flex: 1 1 0;
+  min-height: var(--space-12);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
-  font-size: 10px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  transition: var(--transition-colors);
+}
+.tab:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card-hover);
+}
+.tab[aria-pressed="true"] {
+  color: var(--color-text-primary);
+  border-color: color-mix(in oklab, var(--color-accent-red) 32%, transparent);
+  background: color-mix(in oklab, var(--color-accent-red) 11%, transparent);
+}
+.tab[aria-pressed="true"] svg,
+.pdfIcon {
+  color: var(--color-accent-red);
+}
+.document {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-card);
+  background: var(--color-bg-card);
+  border-radius: var(--radius-xl);
+}
+.select {
+  max-width: 100%;
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+}
+.document button {
+  color: var(--color-text-secondary);
+}
+@media (max-width: 55rem) {
+  .tab {
+    flex-direction: column;
+    font-size: var(--text-xs);
+    padding-block: var(--space-2);
+    gap: var(--space-1);
+  }
+}
+@media (max-width: 36rem) {
+  .tab {
+    flex-basis: 22%;
+  }
+}
+@media (max-width: 22rem) {
+  .tab {
+    font-size: 11px;
+  }
 }

@@ -5,159 +5,210 @@ import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import styles from "./shared.module.css";
 import shared from "../ui/Shared.module.css";
-import {
-  useState,
-  type ChangeEvent,
-  type DragEvent,
-  type ReactNode,
-} from "react";
-
-// ── Utility ──
-
+import { useState } from "react";
+import { ArrowUpIcon } from "@phosphor-icons/react/dist/ssr/ArrowUp";
+import { ArrowDownIcon } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
+import { useFileDrop } from "../../hooks/useFileDrop";
 import { formatSize, downloadBlob } from "../../lib/files";
 export { formatSize, downloadBlob };
-// ── Drop Zone ──
+
+export interface PdfDocumentProps {
+  file: File;
+  pageCount: number;
+}
+
+function pdfFiles(files: File[]) {
+  return files.filter(
+    (file) =>
+      file.name.toLowerCase().endsWith(".pdf") ||
+      file.type === "application/pdf",
+  );
+}
 
 export function PdfDropZone({
   onFiles,
   multiple = true,
-  accept = ".pdf",
-  label = "Drop PDF files here",
-  hint = "or click to browse",
-  children,
 }: {
   onFiles: (files: File[]) => void;
   multiple?: boolean;
-  accept?: string;
-  label?: string;
-  hint?: string;
-  children?: ReactNode;
 }) {
-  const [isDragging, setIsDragging] = useState(false);
-
-  function handleDragOver(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(true);
-  }
-
-  function handleDragLeave() {
-    setIsDragging(false);
-  }
-
-  function handleDrop(e: DragEvent<HTMLDivElement>) {
-    e.preventDefault();
-    setIsDragging(false);
-    if (e.dataTransfer.files) {
-      const files = Array.from(e.dataTransfer.files).filter(
-        (f) =>
-          f.name.toLowerCase().endsWith(".pdf") || f.type === "application/pdf",
-      );
-      if (files.length) onFiles(files);
-    }
-  }
-
-  function handleChange(e: ChangeEvent<HTMLInputElement>) {
-    if (e.target.files) {
-      onFiles(Array.from(e.target.files));
-      e.target.value = "";
-    }
-  }
-
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDrop,
+    handleDragLeave,
+    handleDragOver,
+  } = useFileDrop((files) => {
+    const accepted = pdfFiles(files);
+    if (accepted.length) onFiles(multiple ? accepted : accepted.slice(0, 1));
+  });
   return (
-    <div
-      className={`${shared.dropZone} ${
-        isDragging ? styles.dragging : shared.dragIdle
-      }`}
+    <label
+      className={`${shared.dropZone} ${styles.drop} ${isDragging ? styles.dragging : shared.dragIdle}`}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
     >
       <input
         type="file"
+        aria-label={multiple ? "Choose PDFs" : "Choose a PDF"}
         multiple={multiple}
-        accept={accept}
+        accept=".pdf"
         className={shared.fileInput}
-        onChange={handleChange}
+        onChange={handleFileInputChange}
       />
-
-      <div className={styles.uploadBadge}>
+      <span className={styles.uploadBadge}>
         <UploadSimpleIcon aria-hidden="true" className={styles.uploadIcon} />
-      </div>
-
-      <p className={shared.heading}>
-        {label} <span className={styles.accent}>{hint}</span>
-      </p>
-      {children}
-    </div>
+      </span>
+      <span className={shared.heading}>
+        {multiple ? "Drop PDFs here" : "Drop a PDF here"} or{" "}
+        <span className={styles.accent}>browse</span>
+      </span>
+      {multiple && (
+        <span className={shared.fileHint}>
+          Choose at least two PDFs to merge
+        </span>
+      )}
+    </label>
   );
 }
-
-// ── File list ──
 
 export function FileList({
   files,
   onRemove,
   onClear,
+  onAdd,
+  disabled,
   onReorder,
 }: {
   files: File[];
   onRemove: (index: number) => void;
   onClear: () => void;
-  onReorder?: (from: number, to: number) => void;
+  onAdd: (files: File[]) => void;
+  disabled: boolean;
+  onReorder: (from: number, to: number) => void;
 }) {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
-
+  const [target, setTarget] = useState<number | null>(null);
+  const {
+    isDragging,
+    handleFileInputChange,
+    handleDrop,
+    handleDragLeave,
+    handleDragOver,
+  } = useFileDrop((files) => {
+    const accepted = pdfFiles(files);
+    if (accepted.length) onAdd(accepted);
+  }, disabled);
+  function endDrag() {
+    setDragIdx(null);
+    setTarget(null);
+  }
   return (
-    <div className={shared.panel}>
-      <div className={shared.sectionHeader}>
-        <h3 className={shared.heading}>
-          Selected Files <span className={shared.muted}>({files.length})</span>
-        </h3>
-        <button type="button" onClick={onClear} className={shared.clearButton}>
+    <section
+      className={shared.panel}
+      data-dropping={isDragging}
+      aria-label="Merge order"
+      onDragOver={(e) => {
+        if (dragIdx === null) handleDragOver(e);
+      }}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
+      <div className={styles.header}>
+        <h2 className={shared.heading}>
+          Files <span className={shared.muted}>({files.length})</span>
+        </h2>
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={onClear}
+          className={shared.clearButton}
+        >
           Clear all
         </button>
+        <label className={styles.add}>
+          <input
+            type="file"
+            multiple
+            disabled={disabled}
+            aria-label="Add PDFs"
+            accept=".pdf"
+            onChange={handleFileInputChange}
+            className={shared.fileInput}
+          />
+          <PlusIcon aria-hidden="true" size={16} />
+          Add PDFs
+        </label>
       </div>
-
-      <div className={shared.fileList}>
+      <ol className={styles.files}>
         {files.map((file, index) => (
-          <div
-            key={`${file.name}-${file.size}-${index}`}
-            className={`${shared.fileRow} ${
-              onReorder ? styles.draggable : ""
-            } ${dragIdx === index ? styles.faded : ""}`}
-            draggable={!!onReorder}
-            onDragStart={() => setDragIdx(index)}
+          <li
+            key={`${file.name}-${file.lastModified}-${index}`}
+            className={`${shared.fileRow} ${styles.file}`}
+            draggable={!disabled}
+            data-target={target === index}
+            onDragStart={(e) => {
+              e.dataTransfer.setData("text/plain", String(index));
+              setDragIdx(index);
+            }}
             onDragOver={(e) => {
-              e.preventDefault();
-              if (onReorder && dragIdx !== null && dragIdx !== index) {
-                onReorder(dragIdx, index);
-                setDragIdx(index);
+              if (dragIdx !== null) {
+                e.preventDefault();
+                setTarget(index);
               }
             }}
-            onDragEnd={() => setDragIdx(null)}
+            onDrop={(e) => {
+              if (dragIdx === null) return;
+              e.preventDefault();
+              e.stopPropagation();
+              if (!disabled && dragIdx !== index) onReorder(dragIdx, index);
+              endDrag();
+            }}
+            onDragEnd={endDrag}
           >
-            <div className={styles.fileBadge}>
-              <FileIcon aria-hidden="true" className={shared.errorIcon} />
-            </div>
+            <span className={styles.position}>{index + 1}</span>
+            <FileIcon aria-hidden="true" className={styles.fileIcon} />
             <div className={shared.fileDetails}>
-              <p className={shared.fileName}>{file.name}</p>
+              <p className={shared.fileName} title={file.name}>
+                {file.name}
+              </p>
               <p className={shared.microcopy}>{formatSize(file.size)}</p>
             </div>
             <button
               type="button"
-              onClick={() => onRemove(index)}
-              className={shared.removeButton}
-              aria-label={`Remove ${file.name}`}
+              disabled={disabled || index === 0}
+              aria-label={`Move ${file.name} up`}
+              onClick={() => onReorder(index, index - 1)}
             >
-              <XIcon aria-hidden="true" className={shared.icon} />
+              <ArrowUpIcon size={16} />
             </button>
-          </div>
+            <button
+              type="button"
+              disabled={disabled || index === files.length - 1}
+              aria-label={`Move ${file.name} down`}
+              onClick={() => onReorder(index, index + 1)}
+            >
+              <ArrowDownIcon size={16} />
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              aria-label={`Remove ${file.name}`}
+              onClick={() => onRemove(index)}
+            >
+              <XIcon size={16} />
+            </button>
+          </li>
         ))}
-      </div>
-    </div>
+      </ol>
+      {files.length === 1 && (
+        <p className={shared.fileHint}>Add another PDF to merge</p>
+      )}
+    </section>
   );
 }
-
 // ── Progress bar ──
 
 export function ProgressBar({
@@ -199,29 +250,27 @@ export function ResultsList({
 }: {
   files: { name: string; blob: Blob }[];
   onDownload: (index: number) => void;
-  onDownloadAll: () => void;
+  onDownloadAll?: () => void;
   isZipping?: boolean;
 }) {
   return (
     <div className={shared.panel}>
       <div className={shared.sectionHeader}>
         <h3 className={shared.successTitle}>Complete</h3>
-        <button
-          type="button"
-          onClick={onDownloadAll}
-          disabled={isZipping}
-          className={shared.secondaryButton}
-        >
-          <DownloadSimpleIcon
-            aria-hidden="true"
-            className={shared.actionIcon}
-          />
-          {isZipping
-            ? "Zipping..."
-            : files.length === 1
-              ? "Download"
-              : "Download ZIP"}
-        </button>
+        {files.length > 1 && onDownloadAll && (
+          <button
+            type="button"
+            onClick={onDownloadAll}
+            disabled={isZipping}
+            className={shared.secondaryButton}
+          >
+            <DownloadSimpleIcon
+              aria-hidden="true"
+              className={shared.actionIcon}
+            />
+            {isZipping ? "Zipping..." : "Download ZIP"}
+          </button>
+        )}
       </div>
 
       <div className={shared.fileList}>

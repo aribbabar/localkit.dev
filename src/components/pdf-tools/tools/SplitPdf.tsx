@@ -1,29 +1,27 @@
+import PagePicker from "../PagePicker";
+import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./SplitPdf.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
-import { usePdfFile } from "../usePdfFile";
 import { downloadZip } from "../../../lib/files";
 import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
 
 import {
-  PdfDropZone,
   ProgressBar,
   ResultsList,
   ActionButton,
   downloadBlob,
-  formatSize,
 } from "../shared";
 
 import * as lib from "../../../workers/pdf";
 
 type SplitMode = "range" | "every" | "each";
 
-export default function SplitPdf() {
+export default function SplitPdf({ file, pageCount }: PdfDocumentProps) {
   const { reportError, errorNotice } = useToolError();
 
-  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [splitMode, setSplitMode] = useState<SplitMode>("each");
   const [rangeInput, setRangeInput] = useState("");
   const [everyN, setEveryN] = useState(1);
@@ -32,21 +30,8 @@ export default function SplitPdf() {
   const [isZipping, setIsZipping] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
-  async function handleFile(files: File[]) {
-    if (!files.length) return;
-    const f = files[0];
-
-    setResults([]);
-
-    await loadFile(f);
-  }
-  function clearAll() {
-    clearFile();
-    setResults([]);
-  }
-
   async function split() {
-    if (!file || !pageCount || isProcessing) return;
+    if (isProcessing) return;
 
     reportError("");
     setIsProcessing(true);
@@ -83,10 +68,6 @@ export default function SplitPdf() {
   }
 
   async function downloadAll() {
-    if (results.length === 1) {
-      downloadBlob(results[0].blob, results[0].name);
-      return;
-    }
     setIsZipping(true);
     try {
       await downloadZip(results, "localkit-split-pdfs.zip");
@@ -103,114 +84,74 @@ export default function SplitPdf() {
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
-      {!file ? (
-        <PdfDropZone
-          onFiles={handleFile}
-          multiple={false}
-          label="Drop a PDF file here"
-          hint="or click to browse"
-        />
-      ) : (
-        <>
-          {/* File info */}
-          <div className={shared.panel}>
-            <div className={shared.splitRow}>
-              <div>
-                <p className={shared.title}>{file.name}</p>
-                <p className={shared.caption}>
-                  {formatSize(file.size)} &middot; {pageCount} page
-                  {pageCount !== 1 ? "s" : ""}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={clearAll}
-                className={shared.clearButton}
-              >
-                Change file
-              </button>
-            </div>
-          </div>
-
-          {/* Split mode selector */}
-          <div className={shared.panel}>
-            <h3 className={shared.sectionTitle}>Split Mode</h3>
-
-            <div className={styles.options}>
-              <label className={styles.option}>
-                <input
-                  type="radio"
-                  name="splitMode"
-                  value="each"
-                  checked={splitMode === "each"}
-                  onChange={() => setSplitMode("each")}
-                  className={styles.radio}
-                />
-                <span className={shared.description}>
-                  Split into individual pages
-                </span>
-              </label>
-
-              <label className={styles.option}>
-                <input
-                  type="radio"
-                  name="splitMode"
-                  value="every"
-                  checked={splitMode === "every"}
-                  onChange={() => setSplitMode("every")}
-                  className={styles.radio}
-                />
-                <span className={shared.description}>Split every</span>
-                {splitMode === "every" && (
-                  <input
-                    type="number"
-                    min="1"
-                    max={pageCount}
-                    value={everyN}
-                    onChange={(e) =>
-                      setEveryN(Math.max(1, parseInt(e.target.value, 10) || 1))
-                    }
-                    className={styles.count}
-                  />
-                )}
-                {splitMode === "every" && (
-                  <span className={shared.description}>page(s)</span>
-                )}
-              </label>
-
-              <label className={styles.option}>
-                <input
-                  type="radio"
-                  name="splitMode"
-                  value="range"
-                  checked={splitMode === "range"}
-                  onChange={() => setSplitMode("range")}
-                  className={styles.radio}
-                />
-                <span className={shared.description}>Extract page range</span>
-              </label>
-
-              {splitMode === "range" && (
-                <input
-                  type="text"
-                  placeholder="e.g. 1-3, 5, 7-10"
-                  value={rangeInput}
-                  onChange={(e) => setRangeInput(e.target.value)}
-                  className={shared.input}
-                />
-              )}
-            </div>
-
-            <ActionButton
-              onClick={split}
-              loading={isProcessing || !pageCount}
-              label="Split PDF"
-              loadingLabel={pageCount ? "Splitting..." : "Reading PDF…"}
+      {/* Split mode selector */}
+      <fieldset
+        className={shared.panel}
+        disabled={isProcessing}
+        onChange={() => setResults([])}
+      >
+        <div className={styles.options}>
+          {(["each", "every", "range"] as const).map((mode) => (
+            <label key={mode} className={styles.option}>
+              <input
+                type="radio"
+                name="splitMode"
+                value={mode}
+                checked={splitMode === mode}
+                onChange={() => {
+                  setSplitMode(mode);
+                  setRangeInput("");
+                  reportError("");
+                }}
+                className={styles.radio}
+              />
+              {mode === "each"
+                ? "One PDF per page"
+                : mode === "every"
+                  ? "Split every N pages"
+                  : "Selection as one PDF"}
+            </label>
+          ))}
+        </div>
+        {splitMode === "every" && (
+          <label className={styles.interval}>
+            Pages per PDF
+            <input
+              type="number"
+              min="1"
+              max={pageCount}
+              value={everyN}
+              onChange={(e) =>
+                setEveryN(
+                  Math.max(
+                    1,
+                    Math.min(pageCount, Math.floor(Number(e.target.value))),
+                  ),
+                )
+              }
+              className={styles.count}
             />
-          </div>
-        </>
-      )}
+          </label>
+        )}
+        <PagePicker
+          file={file}
+          pageCount={pageCount}
+          value={rangeInput}
+          onChange={(value) => {
+            setSplitMode("range");
+            setRangeInput(value);
+            setResults([]);
+            reportError("");
+          }}
+        />
+        <ActionButton
+          disabled={splitMode === "range" && !rangeInput.trim()}
+          onClick={split}
+          loading={isProcessing}
+          label="Split PDF"
+          loadingLabel="Splitting..."
+        />
+      </fieldset>
 
       {isProcessing && (
         <ProgressBar

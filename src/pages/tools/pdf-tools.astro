@@ -60,31 +60,34 @@ const jsonLd = {
 
     <div class={shared.container}>
       <!-- Header -->
-      <div class={shared.pageHeader}>
+      <div class={styles.pdfHeader}>
         <a href="/" class={shared.backLink}>
           <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
           Back to tools
         </a>
-        <div class={shared.row}>
-          <div class={styles.redBadge}>
-            <FilePdfIcon aria-hidden="true" className={styles.redIcon} />
+        <div class={styles.pdfTitle}>
+          <div class={shared.row}>
+            <div class={styles.redBadge}>
+              <FilePdfIcon aria-hidden="true" className={styles.redIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>PDF Tools</h1>
           </div>
-          <h1 class={shared.pageTitle}>PDF Tools</h1>
+          <!-- Privacy badge -->
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your PDFs never leave your device
+            </span>
+          </div>
         </div>
       </div>
-
-      <!-- Privacy badge -->
-      <div class={shared.privacyBadge}>
-        <ShieldCheckIcon aria-hidden="true" className={shared.privacyIcon} />
-        <span class={shared.description}>
-          Your PDFs never leave your device
-        </span>
-      </div>
-
       <!-- Info notice about MuPDF WASM -->
       <div class={styles.note}>
         <p class={styles.noteText}>
-          <span class={styles.emphasis}>Powered by MuPDF WebAssembly.</span>
+          <span class={styles.emphasis}>Powered by MuPDF WebAssembly.</span>{" "}
           Your browser downloads the library on first use.
         </p>
       </div>

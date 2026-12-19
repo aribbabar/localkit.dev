@@ -15,37 +15,33 @@ import {
 
 import * as lib from "../../../workers/pdf";
 
-export default function MergePdf() {
+export default function MergePdf({
+  files,
+  onChange,
+}: {
+  files: File[];
+  onChange: (files: File[]) => void;
+}) {
   const { reportError, errorNotice } = useToolError();
 
-  const [files, setFiles] = useState<File[]>([]);
   const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [progress, setProgress] = useState({ done: 0, total: 0 });
 
+  function updateFiles(next: File[]) {
+    setResult(null);
+    reportError("");
+    onChange(next);
+  }
   function addFiles(newFiles: File[]) {
-    setFiles((prev) => [...prev, ...newFiles]);
-    setResult(null);
+    updateFiles([...files, ...newFiles]);
   }
-
-  function removeFile(index: number) {
-    setFiles((prev) => prev.filter((_, i) => i !== index));
-  }
-
   function reorderFiles(from: number, to: number) {
-    setFiles((prev) => {
-      const next = [...prev];
-      const [moved] = next.splice(from, 1);
-      next.splice(to, 0, moved);
-      return next;
-    });
+    const next = [...files];
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    updateFiles(next);
   }
-
-  function clearAll() {
-    setFiles([]);
-    setResult(null);
-  }
-
   async function merge() {
     if (files.length < 2 || isProcessing) return;
     reportError("");
@@ -72,22 +68,15 @@ export default function MergePdf() {
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
-      <PdfDropZone
-        onFiles={addFiles}
-        label="Drop PDF files here"
-        hint="or click to browse"
-      >
-        <p className={shared.fileHint}>
-          Upload 2 or more PDFs to merge them into one
-        </p>
-        <p className={shared.hint}>Drag files in the list below to reorder</p>
-      </PdfDropZone>
-
-      {files.length > 0 && (
+      {!files.length ? (
+        <PdfDropZone onFiles={addFiles} />
+      ) : (
         <FileList
           files={files}
-          onRemove={removeFile}
-          onClear={clearAll}
+          onAdd={addFiles}
+          onRemove={(index) => updateFiles(files.filter((_, i) => i !== index))}
+          onClear={() => updateFiles([])}
+          disabled={isProcessing}
           onReorder={reorderFiles}
         />
       )}
@@ -114,7 +103,6 @@ export default function MergePdf() {
         <ResultsList
           files={[result]}
           onDownload={() => downloadBlob(result.blob, result.name)}
-          onDownloadAll={() => downloadBlob(result.blob, result.name)}
         />
       )}
     </div>

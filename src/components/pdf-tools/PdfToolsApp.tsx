@@ -7,8 +7,10 @@ import { ScissorsIcon } from "@phosphor-icons/react/dist/ssr/Scissors";
 import { UniteIcon } from "@phosphor-icons/react/dist/ssr/Unite";
 import shared from "../ui/Shared.module.css";
 import styles from "./PdfToolsApp.module.css";
-import { cancel } from "../../workers/pdf";
-import { useState } from "react";
+import { cancel, getPageCount } from "../../workers/pdf";
+import { useEffect, useState } from "react";
+import { PdfDropZone, formatSize } from "./shared";
+import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr/FilePdf";
 import MergePdf from "./tools/MergePdf";
 import SplitPdf from "./tools/SplitPdf";
 import PdfToImages from "./tools/PdfToImages";
@@ -64,58 +66,151 @@ const TOOLS = [
 
 type ToolId = (typeof TOOLS)[number]["id"];
 
-const TOOL_COMPONENTS: Record<ToolId, () => React.JSX.Element> = {
-  merge: () => <MergePdf />,
-  split: () => <SplitPdf />,
-  extract: () => <ExtractPages />,
-  "to-images": () => <PdfToImages />,
-  "to-text": () => <PdfToText />,
-  "to-word": () => <PdfToWord />,
-  compress: () => <CompressPdf />,
+const SINGLE_TOOLS = {
+  split: SplitPdf,
+  extract: ExtractPages,
+  "to-images": PdfToImages,
+  "to-text": PdfToText,
+  "to-word": PdfToWord,
+  compress: CompressPdf,
 };
+type SingleTool = keyof typeof SINGLE_TOOLS;
 
 export default function PdfToolsApp() {
   const [activeTool, setActiveTool] = useState<ToolId>("merge");
+  const [files, setFiles] = useState<File[]>([]);
+  const [selected, setSelected] = useState(0);
 
-  const ActiveComponent = TOOL_COMPONENTS[activeTool];
-
+  function updateFiles(next: File[]) {
+    setSelected(Math.max(0, next.indexOf(files[selected])));
+    setFiles(next);
+  }
   return (
     <div className={styles.layout}>
-      {/* Sidebar navigation */}
-      <nav className={styles.navigation}>
+      <nav className={styles.navigation} aria-label="PDF tools">
         {TOOLS.map((tool) => (
           <button
             key={tool.id}
             type="button"
+            className={styles.tab}
+            aria-pressed={activeTool === tool.id}
+            title={tool.description}
             onClick={() => {
-              if (tool.id !== activeTool) {
-                cancel();
-                setActiveTool(tool.id);
-              }
+              if (activeTool === tool.id) return;
+              cancel();
+              setActiveTool(tool.id);
             }}
-            className={`${styles.tab} ${
-              activeTool === tool.id ? styles.active : styles.idle
-            }`}
           >
-            <div
-              className={`${styles.badge} ${
-                activeTool === tool.id ? styles.selectedBadge : styles.idleBadge
-              }`}
-            >
-              {tool.icon}
-            </div>
-            <div className={styles.details}>
-              <p className={styles.title}>{tool.label}</p>
-              <p className={styles.description}>{tool.description}</p>
-            </div>
+            {tool.icon}
+            {tool.label}
           </button>
         ))}
       </nav>
+      {activeTool === "merge" ? (
+        <MergePdf files={files} onChange={updateFiles} />
+      ) : !files.length ? (
+        <PdfDropZone multiple={false} onFiles={updateFiles} />
+      ) : (
+        <SingleDocument
+          key={activeTool + "-" + selected}
+          tool={activeTool}
+          files={files}
+          selected={selected}
+          onSelect={(index) => {
+            cancel();
+            setSelected(index);
+          }}
+          onClear={() => {
+            cancel();
+            updateFiles([]);
+          }}
+        />
+      )}
+    </div>
+  );
+}
 
-      {/* Active tool content */}
-      <div className={styles.details}>
-        <ActiveComponent />
+function SingleDocument({
+  tool,
+  files,
+  selected,
+  onSelect,
+  onClear,
+}: {
+  tool: SingleTool;
+  files: File[];
+  selected: number;
+  onSelect: (index: number) => void;
+  onClear: () => void;
+}) {
+  const file = files[selected];
+  const [pageCount, setPageCount] = useState(0);
+  const [error, setError] = useState("");
+  const Tool = SINGLE_TOOLS[tool];
+  useEffect(() => {
+    let active = true;
+    getPageCount(file)
+      .then((count) => {
+        if (!active) return;
+        if (count) setPageCount(count);
+        else setError("This PDF has no pages.");
+      })
+      .catch((reason) => {
+        if (active)
+          setError(
+            "Could not read this PDF. " + String(reason.message ?? reason),
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [file]);
+  return (
+    <div className={shared.sections}>
+      <div className={styles.document}>
+        <FilePdfIcon aria-hidden="true" size={24} className={styles.pdfIcon} />
+        <div className={shared.fileDetails}>
+          {files.length > 1 ? (
+            <select
+              aria-label="Active PDF"
+              className={styles.select}
+              value={selected}
+              onChange={(e) => onSelect(Number(e.target.value))}
+            >
+              {files.map((item, i) => (
+                <option key={i} value={i}>
+                  {item.name}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <p className={shared.fileName} title={file.name}>
+              {file.name}
+            </p>
+          )}
+          <p className={shared.microcopy}>
+            {formatSize(file.size)}
+            {pageCount > 0 &&
+              ` · ${pageCount} ${pageCount === 1 ? "page" : "pages"}`}
+          </p>
+        </div>
+        {files.length === 1 && (
+          <button
+            type="button"
+            className={shared.clearButton}
+            onClick={onClear}
+          >
+            Change file
+          </button>
+        )}
       </div>
+      {error ? (
+        <p role="alert">{error}</p>
+      ) : pageCount ? (
+        <Tool file={file} pageCount={pageCount} />
+      ) : (
+        <p role="status">Reading PDF…</p>
+      )}
     </div>
   );
 }

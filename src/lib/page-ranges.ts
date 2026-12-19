@@ -30,6 +30,20 @@ export function parsePageRange(input: string, totalPages: number): number[] {
   return Array.from(indices).sort((a, b) => a - b);
 }
 
+// Convert zero-based selection indices to the one-based range shown in the UI.
+export function formatPageRange(selection: Set<number>): string {
+  const pages = [...selection].sort((a, b) => a - b);
+  const ranges: string[] = [];
+  for (let i = 0; i < pages.length; i++) {
+    const first = pages[i];
+    while (pages[i + 1] === pages[i] + 1) i++;
+    ranges.push(
+      first === pages[i] ? String(first + 1) : `${first + 1}-${pages[i] + 1}`,
+    );
+  }
+  return ranges.join(", ");
+}
+
 // ── Split mode helpers ──
 
 export function splitEveryNPages(totalPages: number, n: number): number[][] {

@@ -30,28 +30,101 @@
 .accent {
   color: var(--color-accent-red);
 }
-.draggable {
+.drop:focus-within,
+.add:focus-within,
+[data-dropping="true"]:has(.files) {
+  outline: 2px solid var(--color-accent-red);
+  outline-offset: 3px;
+}
+.add,
+.header,
+.file button {
+  display: flex;
+  align-items: center;
+}
+.header {
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+  flex-wrap: wrap;
+}
+.header h2 {
+  margin-inline-end: auto;
+}
+.header button {
+  color: var(--color-text-secondary);
+}
+.add {
+  position: relative;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg);
+  color: var(--color-accent-red);
+  background: color-mix(in oklab, currentColor 10%, transparent);
+  border: 1px solid color-mix(in oklab, currentColor 30%, transparent);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+.drop input,
+.add input {
+  height: 100%;
+  width: 100%;
+}
+.files {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+}
+.files .file {
+  gap: var(--space-2);
+  min-width: 0;
+}
+.file[draggable="true"] {
   cursor: grab;
 }
-.draggable:active {
-  cursor: grabbing;
+.files .file[data-target="true"] {
+  border-color: var(--color-accent-red);
 }
-.faded {
-  opacity: 50%;
+.position {
+  min-width: var(--space-5);
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
-.fileBadge {
-  display: flex;
-  height: var(--space-8);
-  width: var(--space-8);
-  flex-shrink: 0;
-  align-items: center;
+.fileIcon {
+  color: var(--color-accent-red);
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.file button {
+  width: var(--space-9);
+  height: var(--space-9);
   justify-content: center;
-  border-radius: 0.25rem;
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-red) 10%,
-    transparent
-  );
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+}
+.file button:disabled {
+  opacity: 0.3;
+}
+.file button:enabled:hover {
+  color: var(--color-text-primary);
+  background: var(--color-bg-card-hover);
+}
+@media (max-width: 32rem) {
+  .fileIcon {
+    display: none;
+  }
+  .files .file {
+    gap: var(--space-1);
+    padding-inline: var(--space-1);
+  }
+  .header {
+    gap: var(--space-2);
+  }
+  .add {
+    padding-inline: var(--space-2);
+  }
 }
 .progress {
   height: 100%;

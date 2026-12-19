@@ -1,43 +1,24 @@
+import PagePicker from "../PagePicker";
+import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
-import { usePdfFile } from "../usePdfFile";
 import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
 
-import {
-  PdfDropZone,
-  ResultsList,
-  ActionButton,
-  downloadBlob,
-  formatSize,
-} from "../shared";
+import { ResultsList, ActionButton, downloadBlob } from "../shared";
 
 import * as lib from "../../../workers/pdf";
 
-export default function ExtractPages() {
+export default function ExtractPages({ file, pageCount }: PdfDocumentProps) {
   const { reportError, errorNotice } = useToolError();
 
-  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [rangeInput, setRangeInput] = useState("");
   const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  async function handleFile(files: File[]) {
-    if (!files.length) return;
-    const f = files[0];
-
-    setResult(null);
-
-    await loadFile(f);
-  }
-  function clearAll() {
-    clearFile();
-    setResult(null);
-  }
-
   async function extract() {
-    if (!file || !pageCount || isProcessing || !rangeInput.trim()) return;
+    if (isProcessing || !rangeInput.trim()) return;
 
     reportError("");
     setIsProcessing(true);
@@ -67,70 +48,31 @@ export default function ExtractPages() {
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
-      {!file ? (
-        <PdfDropZone
-          onFiles={handleFile}
-          multiple={false}
-          label="Drop a PDF file here"
-          hint="or click to browse"
+      {/* Page range input */}
+      <fieldset className={shared.panel} disabled={isProcessing}>
+        <PagePicker
+          file={file}
+          pageCount={pageCount}
+          value={rangeInput}
+          onChange={(value) => {
+            setRangeInput(value);
+            setResult(null);
+            reportError("");
+          }}
         />
-      ) : (
-        <>
-          {/* File info */}
-          <div className={shared.panel}>
-            <div className={shared.splitRow}>
-              <div>
-                <p className={shared.title}>{file.name}</p>
-                <p className={shared.caption}>
-                  {formatSize(file.size)} &middot; {pageCount} page
-                  {pageCount !== 1 ? "s" : ""}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={clearAll}
-                className={shared.clearButton}
-              >
-                Change file
-              </button>
-            </div>
-          </div>
-
-          {/* Page range input */}
-          <div className={shared.panel}>
-            <h3 className={shared.sectionTitle}>Pages to Extract</h3>
-
-            <div>
-              <label htmlFor="extract-range" className={shared.fieldLabel}>
-                Page Range
-              </label>
-              <input
-                type="text"
-                id="extract-range"
-                placeholder={`e.g. 1-3, 5, 7-10  (total: ${pageCount} pages)`}
-                value={rangeInput}
-                onChange={(e) => setRangeInput(e.target.value)}
-                className={shared.input}
-              />
-            </div>
-
-            <ActionButton
-              onClick={extract}
-              loading={isProcessing || !pageCount}
-              label="Extract Pages"
-              loadingLabel={pageCount ? "Extracting..." : "Reading PDF…"}
-              disabled={!rangeInput.trim()}
-            />
-          </div>
-        </>
-      )}
+        <ActionButton
+          onClick={extract}
+          loading={isProcessing}
+          label="Extract Pages"
+          loadingLabel="Extracting..."
+          disabled={!rangeInput.trim()}
+        />
+      </fieldset>
 
       {result && (
         <ResultsList
           files={[result]}
           onDownload={() => downloadBlob(result.blob, result.name)}
-          onDownloadAll={() => downloadBlob(result.blob, result.name)}
         />
       )}
     </div>

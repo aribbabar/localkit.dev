@@ -5,6 +5,7 @@ const engine = createEngine<typeof import("../lib/mupdf")>(
 );
 export const cancel = engine.cancel;
 export const getPageCount = engine.method("getPageCount");
+export const pageThumbnails = engine.method("pageThumbnails");
 export const pdfToImages = engine.method("pdfToImages");
 export const pdfToText = engine.method("pdfToText");
 export const pdfToHtml = engine.method("pdfToHtml");

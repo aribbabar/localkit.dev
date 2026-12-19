@@ -447,6 +447,76 @@ test("output assets stay below the static host file limit", () => {
     );
   }
 });
+test("PDF tools retain files and synchronize thumbnails with ranges", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTool(page, "pdf-tools");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page.getByLabel("Choose PDFs").setInputFiles("tests/pdf/sample1.pdf");
+  await page.getByLabel("Add PDFs").setInputFiles("tests/pdf/sample2.pdf");
+  await button("Move sample2.pdf up").click();
+  await expect(button("Move sample2.pdf up")).toBeDisabled();
+  await button("Extract").click();
+  const active = page.getByLabel("Active PDF");
+  await expect(active).toHaveValue("1");
+  await active.selectOption({ label: "sample2.pdf" });
+  await expect
+    .poll(() =>
+      button("Page 1")
+        .locator("img")
+        .evaluate((el: HTMLImageElement) => el.naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  const range = page.getByLabel("Page range", { exact: true });
+  await range.fill("1-2");
+  await expect(button("Page 2")).toHaveAttribute("aria-pressed", "true");
+  await button("Page 3").click();
+  await expect(range).toHaveValue("1-3");
+  await button("Extract Pages").click();
+  await expect(button("Save")).toBeVisible();
+  await button("Page 2").click();
+  await expect(range).toHaveValue("1, 3");
+  await expect(button("Save")).toHaveCount(0);
+  await button("Split").click();
+  await expect(active).toHaveValue("0");
+  await button("Page 1").click();
+  await expect(page.getByLabel("Selection as one PDF")).toBeChecked();
+  await expect(range).toHaveValue("1");
+  await button("Merge").click();
+  await expect(button("Merge 2 PDFs")).toBeEnabled();
+  await expect(button("Move sample2.pdf up")).toBeDisabled();
+});
+
+test("PDF downloads follow the current files and settings", async ({
+  page,
+}) => {
+  await openTool(page, "pdf-tools");
+  const button = (name: string) =>
+    page.getByRole("button", { name, exact: true });
+  await page
+    .getByLabel("Choose PDFs")
+    .setInputFiles(["tests/pdf/sample1.pdf", "tests/pdf/sample2.pdf"]);
+  await button("Merge 2 PDFs").click();
+  await expect(button("Save")).toBeVisible();
+  await expect(button("Download")).toHaveCount(0);
+  await button("Remove sample2.pdf").click();
+  await expect(button("Save")).toHaveCount(0);
+
+  await page.getByText("To Text", { exact: true }).click();
+  await expect(page.getByText("sample1.pdf", { exact: true })).toBeVisible();
+  await button("Extract Text").click();
+  await expect(button("Download .txt")).toBeVisible();
+  await page.locator("#output-mode").selectOption("html");
+  await expect(button("Download .html")).toHaveCount(0);
+  await button("Extract Text").click();
+  await expect(button("Download .html")).toBeVisible();
+  await page.locator("#text-page-range").fill("1");
+  await expect(button("Download .html")).toHaveCount(0);
+  await expect(button("Extract Text")).toBeEnabled();
+});
+
 test("PDF split results download as one ZIP", async ({ page }) => {
   await openTool(page, "pdf-tools");
   await page.getByText("Split", { exact: true }).first().click();

@@ -15,14 +15,16 @@ Choose the operation you need. All seven run in your browser.
 | Tool      | Result                                         |
 | --------- | ---------------------------------------------- |
 | Merge     | One PDF with the files in the order you choose |
-| Split     | A separate PDF for each page                   |
+| Split     | One PDF per page, per group or for a selection |
 | Extract   | A PDF containing selected pages                |
 | To Images | PNG or JPEG files                              |
 | To Text   | Plain text or HTML                             |
 | To Word   | An editable Word document (`.docx`)            |
 | Compress  | A PDF optimized for file size                  |
 
-When merging, drag files into the order you want before you start. To keep just part of a document, use Extract and enter the page range.
+Switch tools to keep working with the same PDF. If you added several files in Merge, use the filename menu to choose the active PDF.
+
+In Merge, drag files or use the arrows to reorder them. In Split and Extract, select page previews or type a range such as `1-3, 5`.
 
 ## How it works
 

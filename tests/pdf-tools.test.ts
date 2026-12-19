@@ -1,8 +1,10 @@
 import { describe, it, expect, beforeAll } from "vitest";
+import { formatPageRange } from "../src/lib/page-ranges";
 import fs from "fs";
 import path from "path";
 import {
   getPdfInfo,
+  pageThumbnails,
   pdfToImages,
   pdfToText,
   pdfToHtml,
@@ -32,6 +34,22 @@ describe("PDF Tools", () => {
     sample2File = new File([buffer2], "sample2.pdf", {
       type: "application/pdf",
     });
+  });
+
+  it("formats selected pages as a compact one-based range", () => {
+    const result = formatPageRange(new Set([4, 0, 2, 1]));
+    expect(result).toBe("1-3, 5");
+    expect(parsePageRange(result, 5)).toEqual([0, 1, 2, 4]);
+    expect(formatPageRange(new Set())).toBe("");
+  });
+
+  it("renders only the remaining thumbnails in the last batch", async () => {
+    const pages = await pageThumbnails(sample1File, 2, 6);
+    expect(pages).toHaveLength(2);
+    for (const page of pages) {
+      expect(page?.type).toBe("image/jpeg");
+      expect(page?.size).toBeGreaterThan(0);
+    }
   });
 
   describe("Utility functions", () => {

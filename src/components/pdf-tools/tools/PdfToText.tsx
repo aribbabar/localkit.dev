@@ -1,40 +1,26 @@
+import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./PdfToText.module.css";
 import CancelProcessing from "../../CancelProcessing";
-import { usePdfFile } from "../usePdfFile";
 import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
-import { PdfDropZone, ActionButton, downloadBlob, formatSize } from "../shared";
+import { ActionButton, downloadBlob } from "../shared";
 
 import * as lib from "../../../workers/pdf";
 
 type OutputMode = "text" | "html";
 
-export default function PdfToText() {
+export default function PdfToText({ file, pageCount }: PdfDocumentProps) {
   const { reportError, errorNotice } = useToolError();
 
-  const { file, pageCount, loadFile, clearFile } = usePdfFile(reportError);
   const [outputMode, setOutputMode] = useState<OutputMode>("text");
   const [pageRange, setPageRange] = useState("");
   const [extractedText, setExtractedText] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  async function handleFile(files: File[]) {
-    if (!files.length) return;
-    const f = files[0];
-
-    setExtractedText(null);
-
-    await loadFile(f);
-  }
-  function clearAll() {
-    clearFile();
-    setExtractedText(null);
-  }
-
   async function extract() {
-    if (!file || !pageCount || isProcessing) return;
+    if (isProcessing) return;
 
     reportError("");
     setIsProcessing(true);
@@ -78,7 +64,7 @@ export default function PdfToText() {
   }
 
   function downloadText() {
-    if (!extractedText || !file) return;
+    if (!extractedText) return;
     const ext = outputMode === "html" ? "html" : "txt";
     const mime =
       outputMode === "html"
@@ -94,82 +80,57 @@ export default function PdfToText() {
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
-      {!file ? (
-        <PdfDropZone
-          onFiles={handleFile}
-          multiple={false}
-          label="Drop a PDF file here"
-          hint="or click to browse"
-        />
-      ) : (
-        <>
-          {/* File info */}
-          <div className={shared.panel}>
-            <div className={shared.splitRow}>
-              <div>
-                <p className={shared.title}>{file.name}</p>
-                <p className={shared.caption}>
-                  {formatSize(file.size)} &middot; {pageCount} page
-                  {pageCount !== 1 ? "s" : ""}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={clearAll}
-                className={shared.clearButton}
-              >
-                Change file
-              </button>
-            </div>
+      {/* Settings */}
+      <fieldset
+        className={shared.panel}
+        disabled={isProcessing}
+        onChange={() => {
+          setExtractedText(null);
+          setCopied(false);
+        }}
+      >
+        <h3 className={shared.sectionTitle}>Extraction Settings</h3>
+
+        <div className={shared.stack}>
+          <div>
+            <label htmlFor="output-mode" className={shared.fieldLabel}>
+              Output Format
+            </label>
+            <select
+              id="output-mode"
+              value={outputMode}
+              onChange={(e) => setOutputMode(e.target.value as OutputMode)}
+              className={shared.select}
+            >
+              <option value="text">Plain Text</option>
+              <option value="html">HTML</option>
+            </select>
           </div>
 
-          {/* Settings */}
-          <div className={shared.panel}>
-            <h3 className={shared.sectionTitle}>Extraction Settings</h3>
-
-            <div className={shared.stack}>
-              <div>
-                <label htmlFor="output-mode" className={shared.fieldLabel}>
-                  Output Format
-                </label>
-                <select
-                  id="output-mode"
-                  value={outputMode}
-                  onChange={(e) => setOutputMode(e.target.value as OutputMode)}
-                  className={shared.select}
-                >
-                  <option value="text">Plain Text</option>
-                  <option value="html">HTML</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="text-page-range" className={shared.fieldLabel}>
-                  Page Range <span className={shared.muted}>(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  id="text-page-range"
-                  placeholder={`e.g. 1-3, 5  (all ${pageCount} pages if empty)`}
-                  value={pageRange}
-                  onChange={(e) => setPageRange(e.target.value)}
-                  className={shared.input}
-                />
-              </div>
-            </div>
-
-            {!extractedText && (
-              <ActionButton
-                onClick={extract}
-                loading={isProcessing || !pageCount}
-                label="Extract Text"
-                loadingLabel={pageCount ? "Extracting..." : "Reading PDF…"}
-              />
-            )}
+          <div>
+            <label htmlFor="text-page-range" className={shared.fieldLabel}>
+              Page Range <span className={shared.muted}>(optional)</span>
+            </label>
+            <input
+              type="text"
+              id="text-page-range"
+              placeholder={`e.g. 1-3, 5  (all ${pageCount} pages if empty)`}
+              value={pageRange}
+              onChange={(e) => setPageRange(e.target.value)}
+              className={shared.input}
+            />
           </div>
-        </>
-      )}
+        </div>
+
+        {!extractedText && (
+          <ActionButton
+            onClick={extract}
+            loading={isProcessing}
+            label="Extract Text"
+            loadingLabel="Extracting..."
+          />
+        )}
+      </fieldset>
 
       {extractedText !== null && (
         <div className={shared.panel}>

@@ -103,6 +103,19 @@
     transparent
   );
 }
+.pdfHeader {
+  margin-bottom: var(--space-4);
+}
+.pdfTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.pdfTitle > div {
+  margin-bottom: 0;
+}
 .note {
   margin-bottom: var(--space-8);
   border-radius: var(--radius-lg);

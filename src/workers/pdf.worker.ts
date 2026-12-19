@@ -1,6 +1,7 @@
 import { serve } from "./serve";
 import {
   getPageCount,
+  pageThumbnails,
   pdfToImages,
   pdfToText,
   pdfToHtml,
@@ -12,6 +13,7 @@ import {
 } from "../lib/mupdf";
 serve({
   getPageCount,
+  pageThumbnails,
   pdfToImages,
   pdfToText,
   pdfToHtml,

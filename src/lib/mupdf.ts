@@ -125,10 +125,15 @@ function renderPage(
   format: ImageFormat,
   dpi: number,
   quality: number,
+  maxEdge?: number,
 ) {
   const page = doc.loadPage(pageIndex);
   try {
-    const scale = dpi / 72;
+    let scale = dpi / 72;
+    if (maxEdge) {
+      const [x0, y0, x1, y1] = page.getBounds();
+      scale = maxEdge / Math.max(x1 - x0, y1 - y0, 1);
+    }
     const matrix = [scale, 0, 0, scale, 0, 0] as MuPDFModule.Matrix;
 
     const useAlpha = format === "png";
@@ -154,6 +159,26 @@ function renderPage(
     }
   } finally {
     page.destroy();
+  }
+}
+
+export async function pageThumbnails(file: File, start: number, count: number) {
+  const mupdf = await getMuPDF();
+  const doc = openPdfDocument(mupdf, await file.arrayBuffer());
+  try {
+    const end = Math.min(doc.countPages(), start + count);
+    const previews: (Blob | null)[] = [];
+    for (let i = start; i < end; i++) {
+      try {
+        previews.push(renderPage(mupdf, doc, i, "jpeg", 72, 82, 360).blob);
+      } catch {
+        // An unreadable preview should not prevent selection by page number.
+        previews.push(null);
+      }
+    }
+    return previews;
+  } finally {
+    doc.destroy();
   }
 }
 

@@ -1,3 +1,4 @@
+import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./CompressPdf.module.css";
 import CancelProcessing from "../../CancelProcessing";
@@ -5,36 +6,18 @@ import { type DownloadFile, toDownloadFile } from "../../../lib/files";
 import { useToolError } from "../../../hooks/useToolError";
 import { useState } from "react";
 
-import {
-  PdfDropZone,
-  ResultsList,
-  ActionButton,
-  downloadBlob,
-  formatSize,
-} from "../shared";
+import { ResultsList, ActionButton, downloadBlob, formatSize } from "../shared";
 
 import * as lib from "../../../workers/pdf";
 
-export default function CompressPdf() {
+export default function CompressPdf({ file }: PdfDocumentProps) {
   const { reportError, errorNotice } = useToolError();
 
-  const [file, setFile] = useState<File | null>(null);
   const [result, setResult] = useState<DownloadFile | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  async function handleFile(files: File[]) {
-    if (!files.length) return;
-    setFile(files[0]);
-    setResult(null);
-  }
-
-  function clearAll() {
-    setFile(null);
-    setResult(null);
-  }
-
   async function compress() {
-    if (!file || isProcessing) return;
+    if (isProcessing) return;
 
     reportError("");
     setIsProcessing(true);
@@ -52,64 +35,32 @@ export default function CompressPdf() {
     }
   }
 
-  const savings =
-    file && result
-      ? ((1 - result.blob.size / file.size) * 100).toFixed(1)
-      : null;
+  const savings = result
+    ? ((1 - result.blob.size / file.size) * 100).toFixed(1)
+    : null;
 
   return (
     <div className={shared.sections}>
       {errorNotice}
       {isProcessing && <CancelProcessing cancel={lib.cancel} />}
 
-      {!file ? (
-        <PdfDropZone
-          onFiles={handleFile}
-          multiple={false}
-          label="Drop a PDF file here"
-          hint="or click to browse"
-        />
-      ) : (
-        <>
-          {/* File info */}
-          <div className={shared.panel}>
-            <div className={shared.splitRow}>
-              <div>
-                <p className={shared.title}>{file.name}</p>
-                <p className={shared.caption}>
-                  Original size: {formatSize(file.size)}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={isProcessing}
-                onClick={clearAll}
-                className={shared.clearButton}
-              >
-                Change file
-              </button>
-            </div>
-          </div>
+      {/* Compress info */}
+      <div className={shared.panel}>
+        <h3 className={shared.panelTitle}>Compression</h3>
+        <p className={shared.caption}>
+          Removes unused objects, compresses streams, and linearizes the PDF for
+          faster web loading. Compression is lossless.
+        </p>
 
-          {/* Compress info */}
-          <div className={shared.panel}>
-            <h3 className={shared.panelTitle}>Compression</h3>
-            <p className={shared.caption}>
-              Removes unused objects, compresses streams, and linearizes the PDF
-              for faster web loading. Compression is lossless.
-            </p>
-
-            {!result && (
-              <ActionButton
-                onClick={compress}
-                loading={isProcessing}
-                label="Compress PDF"
-                loadingLabel="Compressing..."
-              />
-            )}
-          </div>
-        </>
-      )}
+        {!result && (
+          <ActionButton
+            onClick={compress}
+            loading={isProcessing}
+            label="Compress PDF"
+            loadingLabel="Compressing..."
+          />
+        )}
+      </div>
 
       {result && (
         <>
@@ -118,7 +69,7 @@ export default function CompressPdf() {
             <div className={styles.metrics}>
               <div>
                 <p className={shared.caption}>Original</p>
-                <p className={styles.before}>{formatSize(file!.size)}</p>
+                <p className={styles.before}>{formatSize(file.size)}</p>
               </div>
               <div>
                 <p className={shared.caption}>Compressed</p>
@@ -140,7 +91,6 @@ export default function CompressPdf() {
           <ResultsList
             files={[result]}
             onDownload={() => downloadBlob(result.blob, result.name)}
-            onDownloadAll={() => downloadBlob(result.blob, result.name)}
           />
         </>
       )}
