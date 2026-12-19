@@ -10,45 +10,18 @@ order: 8
 
 ## Getting started
 
-Set the length and choose which characters to allow. Copy the password or select **Regenerate** to get another one.
+Select **Copy** to copy the current password, or **Regenerate** to create another one. The eye button hides or reveals the password without changing it. You can still copy it while hidden.
 
-You can include uppercase letters, lowercase letters, digits and symbols. The strength indicator updates when you change the length or the character set.
+Choose a length from 4 to 128 with the slider or number field. Each password includes at least one character of every selected type. At least one type must stay selected. **Exclude similar characters** removes `I`, `l`, `1`, `O`, `0`, `o` and `|`.
+
+Changing the length or character options generates a new password immediately.
 
 ## How it works
 
-The generator combines the character sets you select. It calls `crypto.getRandomValues()` and uses the resulting numbers to pick characters from that pool. The strength indicator estimates entropy from the pool size and password length.
+The generator uses [Web Crypto](https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues) in your browser. It discards random bytes that would favor some characters and retries any password missing a selected character type.
 
-### Source files
-
-```
-src/pages/tools/password-generator.astro   → Page with SEO
-src/components/password-generator/
-  PasswordGeneratorApp.tsx                → Main React component (self-contained)
-```
-
-The component contains both the generator and the strength estimate.
+The strength indicator estimates the number of possible passwords under your settings. “Very strong” starts at 80 bits of estimated entropy.
 
 ## Privacy
 
-LocalKit generates the password in this tab without saving or logging it. If you copy it, the password also goes to your clipboard.
-
-## Technical details
-
-- **RNG**: `crypto.getRandomValues()` (CSPRNG)
-- **Character sets**: Uppercase (A-Z), lowercase (a-z), digits (0-9), symbols (!@#$%^&\*...)
-- **Entropy calculation**: `log2(poolSize ^ length)` bits
-- **Browser support**: All modern browsers (Web Crypto API is universally supported)
-
-## FAQs
-
-### Is `crypto.getRandomValues()` truly random?
-
-The browser supplies cryptographically secure pseudorandom values through the Web Crypto API.
-
-### What makes a password "strong"?
-
-The indicator estimates how many bits of entropy the selected character pool and length provide. It shows “Very strong” at 80 bits or more.
-
-### Should I use symbols in my passwords?
-
-Symbols increase the character pool size, boosting entropy per character. However, some systems restrict which symbols are allowed. If a site rejects your password, try generating one without symbols or with a longer length to compensate.
+The browser remembers length, character options and whether to hide the result. LocalKit never saves generated passwords. Reloading the page creates a new one. When you copy a password, your device’s clipboard settings apply.

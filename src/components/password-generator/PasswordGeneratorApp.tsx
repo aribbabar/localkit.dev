@@ -1,238 +1,209 @@
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
+import { EyeSlashIcon } from "@phosphor-icons/react/dist/ssr/EyeSlash";
+import { useState, useEffect, useRef } from "react";
+import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import {
+  defaults,
+  evaluateStrength,
+  generatePassword,
+  MIN_LENGTH,
+  MAX_LENGTH,
+  types,
+  type Options,
+} from "./password";
+import { loadPreferences, savePreferences } from "./preferences";
 import styles from "./PasswordGeneratorApp.module.css";
-import shared from "../ui/Shared.module.css";
-import { useEffect, useState, useCallback, useMemo } from "react";
 
-interface Options {
-  length: number;
-  uppercase: boolean;
-  lowercase: boolean;
-  numbers: boolean;
-  symbols: boolean;
-}
-
-const CHARSETS = {
-  uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  lowercase: "abcdefghijklmnopqrstuvwxyz",
-  numbers: "0123456789",
-  symbols: "!@#$%^&*()_+-=[]{}|;:,.<>?",
+const labels = {
+  uppercase: "Uppercase",
+  lowercase: "Lowercase",
+  numbers: "Numbers",
+  symbols: "Symbols",
 };
-
-function generatePassword(opts: Options): string {
-  let pool = "";
-  if (opts.uppercase) pool += CHARSETS.uppercase;
-  if (opts.lowercase) pool += CHARSETS.lowercase;
-  if (opts.numbers) pool += CHARSETS.numbers;
-  if (opts.symbols) pool += CHARSETS.symbols;
-  if (!pool) return "";
-
-  const arr = new Uint32Array(opts.length);
-  crypto.getRandomValues(arr);
-  return Array.from(arr, (v) => pool[v % pool.length]).join("");
-}
-
-type Strength = "weak" | "medium" | "strong" | "very-strong";
-
-function evaluateStrength(opts: Options): {
-  strength: Strength;
-  label: string;
-} {
-  const pools = [
-    opts.uppercase,
-    opts.lowercase,
-    opts.numbers,
-    opts.symbols,
-  ].filter(Boolean).length;
-  if (pools === 0) return { strength: "weak", label: "No characters selected" };
-
-  // Rough entropy: log2(poolSize) * length
-  let poolSize = 0;
-  if (opts.uppercase) poolSize += 26;
-  if (opts.lowercase) poolSize += 26;
-  if (opts.numbers) poolSize += 10;
-  if (opts.symbols) poolSize += 26;
-
-  const entropy = Math.log2(poolSize) * opts.length;
-
-  if (entropy < 36) return { strength: "weak", label: "Weak" };
-  if (entropy < 60) return { strength: "medium", label: "Medium" };
-  if (entropy < 80) return { strength: "strong", label: "Strong" };
-  return { strength: "very-strong", label: "Very Strong" };
-}
-
-const strengthColors: Record<Strength, { bar: string; text: string }> = {
-  weak: { bar: styles.weakBar, text: styles.weakLabel },
-  medium: { bar: styles.mediumBar, text: styles.mediumLabel },
-  strong: { bar: styles.strongBar, text: styles.strongLabel },
-  "very-strong": { bar: styles.excellentBar, text: styles.excellentLabel },
-};
-
-const strengthWidth: Record<Strength, string> = {
-  weak: styles.weakWidth,
-  medium: styles.mediumWidth,
-  strong: styles.strongWidth,
-  "very-strong": shared.control,
-};
-
 export default function PasswordGeneratorApp() {
-  const [options, setOptions] = useState<Options>({
-    length: 16,
-    uppercase: true,
-    lowercase: true,
-    numbers: true,
-    symbols: false,
-  });
+  const [options, setOptions] = useState(defaults);
   const [password, setPassword] = useState("");
-  useEffect(() => {
-    setPassword(generatePassword(options));
-    setCopied(false);
-  }, [options]);
+  const [draft, setDraft] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [error, setError] = useState("");
+  const revision = useRef(0);
 
-  const { strength, label } = useMemo(
-    () => evaluateStrength(options),
-    [options],
-  );
-  const colors = strengthColors[strength];
-
-  const generate = useCallback(() => {
-    const pw = generatePassword(options);
-    setPassword(pw);
+  function generate(next: Options) {
+    revision.current++;
     setCopied(false);
-  }, [options]);
+    setError("");
+    setOptions(next);
+    try {
+      setPassword(generatePassword(next));
+    } catch {
+      setPassword("");
+      setError("Could not generate a password with Web Crypto.");
+    }
+  }
+  const ready = useRestorePreferences(loadPreferences, generate);
+  useEffect(() => {
+    if (ready) savePreferences(options);
+  }, [ready, options]);
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1500);
+    return () => clearTimeout(timer);
+  }, [copied]);
 
-  const updateOption = useCallback(
-    <K extends keyof Options>(key: K, value: Options[K]) => {
-      setOptions((prev) => {
-        const next = { ...prev, [key]: value };
-        // Ensure at least one charset is selected
-        if (key !== "length") {
-          const anySelected =
-            next.uppercase || next.lowercase || next.numbers || next.symbols;
-          if (!anySelected) return prev;
-        }
+  async function copy() {
+    const current = revision.current;
+    try {
+      await navigator.clipboard.writeText(password);
+      if (current === revision.current) {
+        setCopied(true);
+        setError("");
+      }
+    } catch {
+      if (current === revision.current)
+        setError(
+          "Clipboard access blocked. Select and copy the visible password manually.",
+        );
+    }
+  }
 
-        return next;
-      });
-    },
-    [],
-  );
-
-  const handleCopy = useCallback(() => {
-    if (!password) return;
-    navigator.clipboard.writeText(password).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    });
-  }, [password]);
-
+  function setLength(length: number) {
+    if (length !== options.length) generate({ ...options, length });
+  }
+  function commitLength() {
+    if (draft !== null && draft !== "")
+      setLength(
+        Math.max(MIN_LENGTH, Math.min(MAX_LENGTH, Math.round(Number(draft)))),
+      );
+    setDraft(null);
+  }
+  const selected = types.filter((key) => options[key]);
+  const visibility = options.hidden ? "Show password" : "Hide password";
+  const strength = evaluateStrength(options);
   return (
-    <div className={shared.sections}>
-      {/* Generated password display */}
-      <div className={styles.panel}>
-        <div className={shared.progressHeader}>
-          <label className={shared.label}>Generated Password</label>
-          <div className={shared.actions}>
-            <button
-              onClick={generate}
-              className={styles.generate}
-              title="Regenerate"
-            >
-              <ArrowsClockwiseIcon
-                aria-hidden="true"
-                className={shared.actionIcon}
-              />
-              Regenerate
-            </button>
-            <button
-              onClick={handleCopy}
-              disabled={!password}
-              className={styles.copy}
-            >
-              {copied ? (
-                <>
-                  <CheckIcon aria-hidden="true" className={shared.actionIcon} />
-                  Copied
-                </>
+    <div className={styles.tool}>
+      <div className={styles.result}>
+        <div className={styles.row}>
+          <div data-password-output className={styles.password}>
+            {password ? (
+              options.hidden ? (
+                <span aria-label="Password hidden">
+                  {"•".repeat(options.length)}
+                </span>
               ) : (
-                <>
-                  <CopyIcon aria-hidden="true" className={shared.actionIcon} />
-                  Copy
-                </>
-              )}
+                password
+              )
+            ) : ready ? (
+              "Unavailable"
+            ) : (
+              "Generating password…"
+            )}
+          </div>
+          <div className={styles.actions}>
+            <button
+              aria-label={visibility}
+              title={visibility}
+              onClick={() =>
+                setOptions({ ...options, hidden: !options.hidden })
+              }
+            >
+              {options.hidden ? <EyeIcon /> : <EyeSlashIcon />}
+            </button>
+            <button
+              title="Regenerate"
+              aria-label="Regenerate"
+              disabled={!ready}
+              onClick={() => generate(options)}
+            >
+              <ArrowsClockwiseIcon />
+            </button>
+            <button className={styles.copy} disabled={!password} onClick={copy}>
+              {copied ? <CheckIcon /> : <CopyIcon />}
+              <span aria-live="polite">{copied ? "Copied" : "Copy"}</span>
             </button>
           </div>
         </div>
-        <div data-password-output className={styles.password}>
-          {password || (
-            <span className={shared.faint}>Generating password…</span>
-          )}
-        </div>
-
-        {/* Strength indicator */}
-        <div className={styles.strength}>
-          <div className={styles.track}>
-            <div
-              className={`${styles.fill} ${colors.bar} ${strengthWidth[strength]}`}
-            />
+        {password && (
+          <div className={styles.strength} data-strength={strength}>
+            <div className={styles.track}>
+              <div />
+            </div>
+            <span>{strength}</span>
           </div>
-          <span className={`${styles.label} ${colors.text} ${styles.score}`}>
-            {label}
-          </span>
-        </div>
+        )}
+        {error && (
+          <p className={styles.error} role="alert">
+            {error}
+          </p>
+        )}
       </div>
-
-      {/* Options */}
       <div className={styles.settings}>
-        {/* Length slider */}
-        <div>
-          <div className={shared.progressHeader}>
-            <label className={styles.lengthLabel}>Password Length</label>
-            <span className={styles.length}>{options.length}</span>
-          </div>
+        <div className={styles.length}>
+          <label htmlFor="password-length">Length</label>
           <input
             type="range"
-            min={4}
-            max={128}
+            aria-label="Password length"
+            min={MIN_LENGTH}
+            max={MAX_LENGTH}
             value={options.length}
-            onChange={(e) => updateOption("length", Number(e.target.value))}
-            className={styles.range}
+            onChange={(e) => setLength(e.currentTarget.valueAsNumber)}
           />
-          <div className={styles.limits}>
-            <span>4</span>
-            <span>32</span>
-            <span>64</span>
-            <span>96</span>
-            <span>128</span>
-          </div>
+          <input
+            type="number"
+            inputMode="numeric"
+            id="password-length"
+            min={MIN_LENGTH}
+            max={MAX_LENGTH}
+            value={draft ?? options.length}
+            onFocus={(e) => e.currentTarget.select()}
+            onChange={(e) => {
+              const { value, valueAsNumber: n } = e.currentTarget;
+              setDraft(value);
+              if (Number.isInteger(n) && n >= MIN_LENGTH && n <= MAX_LENGTH)
+                setLength(n);
+            }}
+            onBlur={commitLength}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+          />
         </div>
-
-        {/* Character type toggles */}
-        <div className={shared.stackSmall}>
-          <label className={styles.lengthLabel}>Character Types</label>
-          <div className={styles.options}>
-            {[
-              { key: "uppercase" as const, label: "Uppercase", hint: "A–Z" },
-              { key: "lowercase" as const, label: "Lowercase", hint: "a–z" },
-              { key: "numbers" as const, label: "Numbers", hint: "0–9" },
-              { key: "symbols" as const, label: "Symbols", hint: "!@#$%..." },
-            ].map(({ key, label, hint }) => (
-              <button
-                key={key}
-                onClick={() => updateOption(key, !options[key])}
-                className={`${styles.option} ${
-                  options[key] ? styles.enabled : styles.disabled
-                }`}
-              >
-                <span>{label}</span>
-                <code className={styles.example}>{hint}</code>
-              </button>
-            ))}
-          </div>
+        <div
+          className={styles.options}
+          role="group"
+          aria-label="Character options"
+        >
+          {types.map((key) => (
+            <label key={key}>
+              <input
+                type="checkbox"
+                checked={options[key]}
+                disabled={selected.length === 1 && options[key]}
+                onChange={(e) =>
+                  generate({ ...options, [key]: e.currentTarget.checked })
+                }
+              />
+              {labels[key]}
+            </label>
+          ))}
+          <label title="Exclude I, l, 1, O, 0, o and |">
+            <input
+              type="checkbox"
+              checked={options.excludeSimilar}
+              onChange={(e) =>
+                generate({
+                  ...options,
+                  excludeSimilar: e.currentTarget.checked,
+                })
+              }
+            />
+            Exclude similar characters
+          </label>
         </div>
       </div>
+      <div className={styles.credit}>Powered by Web Crypto</div>
     </div>
   );
 }
