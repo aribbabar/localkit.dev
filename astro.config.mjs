@@ -1,11 +1,31 @@
 // @ts-check
 import { fileURLToPath } from "node:url";
+import { copyFileSync, mkdirSync } from "node:fs";
 import { defineConfig } from "astro/config";
 
 import wasm from "vite-plugin-wasm";
 
 import react from "@astrojs/react";
 import sitemap from "@astrojs/sitemap";
+
+// Tesseract selects a sibling core file at runtime based on CPU support.
+const ocrDir = new URL("./public/ocr/", import.meta.url);
+mkdirSync(ocrDir, { recursive: true });
+for (const path of [
+  "tesseract.js/dist/worker.min.js",
+  ...["", "simd-", "relaxedsimd-"].map(
+    (variant) => `tesseract.js-core/tesseract-core-${variant}lstm.wasm.js`,
+  ),
+  ...["eng", "spa", "fra", "deu"].map(
+    (lang) =>
+      `@tesseract.js-data/${lang}/4.0.0_best_int/${lang}.traineddata.gz`,
+  ),
+]) {
+  copyFileSync(
+    new URL(import.meta.resolve(path)),
+    new URL(path.split("/").pop() ?? "", ocrDir),
+  );
+}
 
 const mupdfBrowserShimPrefix = "\0localkit:mupdf-browser-node-shim:";
 

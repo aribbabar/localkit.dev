@@ -12,6 +12,15 @@ interface Tool {
 }
 const catalog: Tool[] = [
   {
+    title: "Image to Text",
+    description:
+      "Extract editable text from screenshots, photos and scanned PDFs with local OCR.",
+    icon: "Scan",
+    accentColor: "purple",
+    category: "image",
+    slug: "image-to-text",
+  },
+  {
     title: "Image Collage Maker",
     description:
       "Auto-arrange multiple images into one balanced collage with divider edits and local export.",

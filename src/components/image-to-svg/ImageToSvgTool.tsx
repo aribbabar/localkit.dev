@@ -1,6 +1,6 @@
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
-import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import ImageDropZone from "../ui/ImageDropZone";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { useState, useEffect, useRef } from "react";
 import { useFileDrop } from "../../hooks/useFileDrop";
@@ -109,24 +109,11 @@ export default function ImageToSvgTool() {
       />
       {errorNotice}
       {!file ? (
-        <button
-          className={
-            shared.dropZone +
-            " " +
-            (drop.isDragging ? shared.dragActive : shared.dragIdle)
-          }
-          onClick={() => picker.current?.click()}
-        >
-          <span className={shared.uploadBadge}>
-            <UploadSimpleIcon className={shared.uploadIcon} />
-          </span>
-          <span className={shared.heading}>
-            Drop images here or <span className={shared.highlight}>browse</span>
-          </span>
-          <span className={shared.fileHint}>
-            PNG, JPG, GIF, BMP, WebP, TIFF, AVIF
-          </span>
-        </button>
+        <ImageDropZone
+          dragging={drop.isDragging}
+          onBrowse={() => picker.current?.click()}
+          formats="PNG, JPG, GIF, BMP, WebP, TIFF, AVIF"
+        />
       ) : (
         <>
           <div className={styles.bar} data-batch={batch}>

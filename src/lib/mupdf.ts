@@ -115,11 +115,12 @@ export async function pdfPageToImage(
   format: ImageFormat = "png",
   dpi: number = 150,
   quality: number = 85,
+  maxEdge?: number,
 ): Promise<ConvertedFile> {
   const mupdf = await getMuPDF();
   const doc = openPdfDocument(mupdf, data);
   try {
-    return renderPage(mupdf, doc, pageIndex, format, dpi, quality);
+    return renderPage(mupdf, doc, pageIndex, format, dpi, quality, maxEdge);
   } finally {
     doc.destroy();
   }
