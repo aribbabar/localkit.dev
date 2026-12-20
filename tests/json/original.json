@@ -1,0 +1,15 @@
+{
+  "project": "Atlas",
+  "version": "1.2.0",
+  "active": true,
+  "owner": {
+    "name": "Maya Chen",
+    "team": "Design"
+  },
+  "regions": ["London", "Tokyo"],
+  "limits": {
+    "requests": 500,
+    "storage": "10 GB"
+  },
+  "trial": null
+}

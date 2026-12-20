@@ -48,6 +48,7 @@
     "hast-util-sanitize": "^5.0.2",
     "hast-util-to-html": "^9.0.7",
     "html-to-image": "^1.11.13",
+    "jsonc-parser": "^3.3.1",
     "jszip": "^3.10.2",
     "libphonenumber-js": "^1.13.19",
     "linkifyjs": "^4.4.0",

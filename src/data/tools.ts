@@ -163,6 +163,15 @@ const catalog: Tool[] = [
     slug: "code-formatter",
   },
   {
+    title: "JSON Diff & Viewer",
+    description:
+      "Compare JSON files, explore nested data and export a JSON Patch.",
+    icon: "BracketsCurly",
+    accentColor: "teal",
+    category: "tool",
+    slug: "json-diff-viewer",
+  },
+  {
     title: "Image Metadata",
     description:
       "Check photos for GPS coordinates and remove metadata before sharing.",
