@@ -24,6 +24,10 @@ import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
 import { BroomIcon } from "@phosphor-icons/react/dist/ssr/Broom";
 
+import { ArrowsMergeIcon } from "@phosphor-icons/react/dist/ssr/ArrowsMerge";
+import { ArrowsSplitIcon } from "@phosphor-icons/react/dist/ssr/ArrowsSplit";
+import { FileXlsIcon } from "@phosphor-icons/react/dist/ssr/FileXls";
+import { ListChecksIcon } from "@phosphor-icons/react/dist/ssr/ListChecks";
 interface Props {
   name: string;
   size?: number;
@@ -33,6 +37,10 @@ interface Props {
 const { name, size, class: className } = Astro.props;
 
 const iconMap = {
+  ArrowsMerge: ArrowsMergeIcon,
+  ArrowsSplit: ArrowsSplitIcon,
+  FileXls: FileXlsIcon,
+  ListChecks: ListChecksIcon,
   Table: TableIcon,
   Broom: BroomIcon,
   ArrowsInSimple: ArrowsInSimpleIcon,

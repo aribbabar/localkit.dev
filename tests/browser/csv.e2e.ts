@@ -1,3 +1,5 @@
+import JSZip from "jszip";
+import { utils, write } from "@e965/xlsx";
 import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
@@ -12,11 +14,11 @@ async function download(page: Page) {
   await page.getByRole("button", { name: /Download/ }).click();
   return readFile(await (await pending).path(), "utf8");
 }
-test("data filter lists the four spreadsheets", async ({ page }) => {
+test("data filter lists the eight spreadsheet tools", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Data & Spreadsheets" }).click();
   await expect(page.locator("#tools-grid [data-category]:visible")).toHaveCount(
-    4,
+    8,
   );
 });
 test("cleaner previews and exports uploaded TSV", async ({ page }) => {
@@ -123,4 +125,95 @@ test("cleaner keeps corresponding records aligned across scrolling and pages", a
   await expect(right.locator("tbody tr").first().locator("th")).toHaveText(
     "50",
   );
+});
+async function archive(page: Page) {
+  const pending = page.waitForEvent("download");
+  await page.getByText("Download all as ZIP").click();
+  return JSZip.loadAsync(await readFile(await (await pending).path()));
+}
+test("merger stacks uploads, reorders and joins by key", async ({ page }) => {
+  await open(page, "merger");
+  await page.locator("input[type=file]").setInputFiles(
+    ["id,name\n01,Ava\n02,Leo", "city,id\nParis,02\nRome,03"].map(
+      (text, i) => ({
+        name: i + ".csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from(text),
+      }),
+    ),
+  );
+  await expect(page.locator("tbody tr")).toHaveCount(4);
+  await page.getByLabel("Move 1.csv up").click();
+  await expect(page.locator("tbody tr").first()).toContainText("Paris");
+  await page.getByText("Join by key").click();
+  await page.getByText("Matches only").click();
+  expect(await download(page)).toBe("id,city,name\r\n02,Paris,Leo");
+});
+test("split by team produces a ZIP with complete groups and headers", async ({
+  page,
+}) => {
+  await open(page, "splitter");
+  await page.getByText("Try sample data").click();
+  await page.getByRole("button", { name: "Column", exact: true }).click();
+  await page.getByLabel("Group by").selectOption({ label: "Team" });
+  const zip = await archive(page);
+  expect(Object.keys(zip.files)).toHaveLength(5);
+  const text = await zip.file("part-001-Design.csv")!.async("text");
+  expect(text).toContain("001,Ava Chen");
+  expect(text).toContain("005,Sofia Ruiz");
+  expect(text.split("\r\n")).toHaveLength(3);
+});
+test("Excel opens a real workbook and exports the selected worksheet plus visible ZIP", async ({
+  page,
+}) => {
+  const book = utils.book_new();
+  for (const name of ["Team", "Sales", "Hidden"])
+    utils.book_append_sheet(
+      book,
+      utils.aoa_to_sheet([
+        ["id", "team"],
+        ["001", name],
+      ]),
+      name,
+    );
+  utils.book_set_sheet_visibility(book, 2, 1);
+  await page.goto("/tools/excel-to-csv/");
+  await page.waitForFunction(
+    () => !document.querySelector("astro-island[ssr]"),
+  );
+  await page.getByLabel("Workbook file").setInputFiles({
+    name: "teams.xlsx",
+    mimeType:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    buffer: write(book, { type: "buffer", bookType: "xlsx" }),
+  });
+  await page.getByRole("button", { name: /Sales/ }).click();
+  const pending = page.waitForEvent("download");
+  await page.getByText("Download CSV", { exact: true }).click();
+  expect(await readFile(await (await pending).path(), "utf8")).toBe(
+    "id,team\r\n001,Sales",
+  );
+  expect(Object.keys((await archive(page)).files)).toEqual([
+    "01-Team.csv",
+    "02-Sales.csv",
+  ]);
+  await page.getByLabel("Include hidden sheets").check();
+  expect(Object.keys((await archive(page)).files)).toHaveLength(3);
+});
+test("validator preserves malformed fields, filters results and exports full report", async ({
+  page,
+}) => {
+  await open(page, "validator");
+  await page.getByText("Paste data").click();
+  await page
+    .getByRole("main")
+    .getByRole("textbox")
+    .fill("id,city\n1,Seoul\n1,Seoul\n3");
+  await page.getByText("Validate CSV").click();
+  await page.getByLabel("Unique key").selectOption({ label: "id" });
+  await page.getByRole("button", { name: "Errors", exact: true }).click();
+  await expect(page.locator("tbody tr")).toHaveCount(2);
+  const text = await download(page);
+  expect(text).toContain("Expected 2 fields, found 1");
+  expect(text).toContain("Duplicate of record 2");
 });

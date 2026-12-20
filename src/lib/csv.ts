@@ -2,21 +2,41 @@ import Papa from "papaparse";
 
 export type Sheet = { headers: string[]; rows: string[][] };
 export const delimiters = [",", ";", "\t", "|"];
-export function parseSheet(text: string, delimiter = "", header = true): Sheet {
+function detectDelimiter(text: string) {
+  const sample = Papa.parse(text, {
+    preview: 10,
+    skipEmptyLines: true,
+    delimitersToGuess: delimiters,
+  });
+  // An uneven file may fail the multi-record heuristic. Check the header alone.
+  if (sample.errors.some((e) => e.type === "Delimiter")) {
+    const first = text.split(/\r?\n|\r/, 1)[0];
+    return Papa.parse(first, { delimitersToGuess: delimiters }).meta.delimiter;
+  }
+  return sample.meta.delimiter;
+}
+export function parseRecords(text: string, delimiter = "") {
   if (!text.trim()) throw Error("Enter some data first.");
   // Exclude blank records only while detecting the separator.
-  const separator =
-    delimiter ||
-    Papa.parse(text, {
-      preview: 10,
-      skipEmptyLines: true,
-      delimitersToGuess: delimiters,
-    }).meta.delimiter;
+  const separator = delimiter || detectDelimiter(text);
   const parsed = Papa.parse<string[]>(text, { delimiter: separator });
-  const error = parsed.errors.find((e) => e.type !== "Delimiter");
-  if (error) throw Error(error.message);
+
   const rows = parsed.data;
-  if (/[\r\n]$/.test(text)) rows.pop();
+  if (
+    /[\r\n]$/.test(text) &&
+    rows.at(-1)?.length === 1 &&
+    rows.at(-1)?.[0] === ""
+  )
+    rows.pop();
+  return {
+    rows,
+    errors: parsed.errors.filter((e) => e.type !== "Delimiter"),
+    separator,
+  };
+}
+export function parseSheet(text: string, delimiter = "", header = true): Sheet {
+  const { rows, errors } = parseRecords(text, delimiter);
+  if (errors.length) throw Error(errors[0].message);
   const width = rows.reduce((n, row) => Math.max(n, row.length), 0);
   const names = header ? rows.shift() : undefined;
   return {
@@ -33,7 +53,7 @@ export function csv(sheet: Sheet, delimiter = ",", header = true) {
     delimiter,
   });
 }
-function validate(headers: string[]) {
+export function validate(headers: string[]) {
   if (
     headers.some((h) => !h.trim()) ||
     new Set(headers).size !== headers.length

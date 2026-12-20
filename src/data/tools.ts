@@ -290,6 +290,42 @@ const catalog: Tool[] = [
     category: "data",
     accentColor: "teal",
   },
+  {
+    title: "CSV Merger",
+    slug: "csv-merger",
+    icon: "ArrowsMerge",
+    description:
+      "Stack CSV files by header or join spreadsheets on a shared key.",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV Splitter",
+    slug: "csv-splitter",
+    icon: "ArrowsSplit",
+    description:
+      "Split spreadsheets by row count, file size or column value and export a ZIP.",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "Excel to CSV",
+    slug: "excel-to-csv",
+    icon: "FileXls",
+    description:
+      "Preview and export individual Excel worksheets or a whole workbook as CSV.",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV Validator",
+    slug: "csv-validator",
+    icon: "ListChecks",
+    description:
+      "Find malformed records, duplicate keys, missing values and inconsistent data types.",
+    category: "data",
+    accentColor: "teal",
+  },
 ];
 
 export const tools = catalog.map((tool) => ({

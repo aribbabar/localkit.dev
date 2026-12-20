@@ -18,6 +18,7 @@
   "dependencies": {
     "@astrojs/react": "^7.1.10",
     "@astrojs/sitemap": "^3.7.8",
+    "@e965/xlsx": "0.20.3",
     "@faker-js/faker": "^10.6.0",
     "@ffmpeg/core": "^0.12.10",
     "@ffmpeg/core-mt": "^0.12.10",

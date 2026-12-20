@@ -2,7 +2,7 @@ import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { useMemo, useRef, useState } from "react";
 import { formatSize } from "../../lib/files";
-import type { Source } from "./CsvApp";
+import type { Source } from "./Import";
 import { parseSheet, fromJson, csv, toJson } from "../../lib/csv";
 import {
   Check,
