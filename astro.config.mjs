@@ -27,6 +27,21 @@ for (const path of [
   );
 }
 
+const visionDir = new URL("./public/vision/", import.meta.url);
+mkdirSync(visionDir, { recursive: true });
+const vision = new URL(import.meta.resolve("@mediapipe/tasks-vision"));
+for (const file of [
+  "LICENSE",
+  "NOTICE",
+  "wasm/vision_wasm_module_internal.js",
+  "wasm/vision_wasm_module_internal.wasm",
+]) {
+  copyFileSync(
+    new URL(file, vision),
+    new URL(file.replace("wasm/", ""), visionDir),
+  );
+}
+
 const mupdfBrowserShimPrefix = "\0localkit:mupdf-browser-node-shim:";
 
 /** @param {string | undefined} importer */

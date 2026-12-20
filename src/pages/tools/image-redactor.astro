@@ -1,0 +1,95 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import ImageRedactorApp from "../../components/image-redactor/ImageRedactorApp";
+
+const pageTitle = "Redact Faces and Text in Images | LocalKit";
+const pageDescription =
+  "Draw masks or scan for faces and sensitive text in screenshots and photos. Download a flattened copy in your browser.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Image Redactor",
+  url: "https://localkit.dev/tools/image-redactor/",
+  description: pageDescription,
+  applicationCategory: "SecurityApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  browserRequirements: "Requires WebAssembly support",
+  featureList: [
+    "Manual redaction",
+    "Face detection",
+    "Text recognition",
+    "PNG, JPEG and WebP export",
+  ],
+  isPartOf: {
+    "@type": "WebSite",
+    name: "LocalKit",
+    url: "https://localkit.dev",
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="https://localkit.dev/og/image-redactor.png"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Navbar />
+
+  <main class={shared.page}>
+    <!-- Background effects -->
+    <div class={shared.effects}>
+      <div class={shared.upperGlow}></div>
+      <div class={shared.lowerGlow}></div>
+    </div>
+
+    <div class={shared.container}>
+      <!-- Header -->
+      <div class={styles.toolHeading}>
+        <a href="/" class={shared.backLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={styles.indigoBadge}>
+              <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>Image Redactor</h1>
+          </div>
+          <!-- Privacy badge -->
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your files never leave your device
+            </span>
+          </div>
+        </div>
+      </div>
+      <!-- Info notice -->
+      <div class={styles.note}>
+        <p class={styles.noteText}>
+          Draw masks or scan for faces and private text. For PDFs, use{" "}
+          <a href="/tools/info-redactor/">Info Redactor</a>.
+        </p>
+      </div>
+
+      <ImageRedactorApp client:load />
+    </div>
+  </main>
+
+  <Footer />
+</Layout>

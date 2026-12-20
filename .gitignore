@@ -32,3 +32,4 @@ pnpm-debug.log*
 /playwright-report/
 /review/
 /public/ocr/
+/public/vision/

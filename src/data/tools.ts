@@ -86,11 +86,20 @@ const catalog: Tool[] = [
   {
     title: "Info Redactor",
     description:
-      "Securely redact sensitive data from documents or images before sharing.",
+      "Find and redact sensitive details in PDFs, text and Markdown files.",
     icon: "ShieldCheck",
     accentColor: "indigo",
     category: "security",
     slug: "info-redactor",
+  },
+  {
+    title: "Image Redactor",
+    description:
+      "Hide faces, personal details and custom text in photos and screenshots.",
+    icon: "Eye",
+    accentColor: "indigo",
+    category: "image",
+    slug: "image-redactor",
   },
   {
     title: "Path Converter",

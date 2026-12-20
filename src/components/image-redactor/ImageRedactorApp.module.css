@@ -1,0 +1,250 @@
+.drop,
+.drop button {
+  width: 100%;
+  min-height: 15rem;
+}
+.editor {
+  margin-block: 1rem 3rem;
+}
+.editor {
+  --edge: var(--color-border-card-hover);
+  --surface: var(--color-bg-secondary);
+  --accent: var(--color-accent-indigo);
+  border: 1px solid var(--edge);
+  border-radius: 1rem;
+  background: var(--surface);
+  font-size: 0.9rem;
+  color: var(--color-text-primary);
+}
+.editor :is(button, select, input[type="text"]) {
+  border-radius: 0.55rem;
+  border: 1px solid var(--edge);
+  background: var(--color-bg-card);
+  color: inherit;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.7rem;
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.editor input {
+  accent-color: var(--accent);
+  max-width: 100%;
+  cursor: pointer;
+}
+.editor input[type="text"] {
+  width: 100%;
+  cursor: text;
+}
+.editor input[type="color"] {
+  border: none;
+  background: none;
+}
+.editor input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+}
+.editor button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.editor button:enabled:hover,
+.editor button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
+}
+.editor :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.editor button.save,
+.editor button.save:enabled:hover {
+  color: var(--color-white);
+  background: var(--color-accent-indigo);
+  font-weight: 700;
+  min-height: 2.8rem;
+}
+.editor small {
+  color: var(--color-text-secondary);
+  font-size: 0.81rem;
+  line-height: 1.5;
+}
+.editor small:empty {
+  display: none;
+}
+.editor h2 {
+  font: 600 1rem var(--font-display);
+  margin: 0 auto 0 0;
+}
+.row,
+.header,
+.editor label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.header {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+.header strong {
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.header small {
+  margin-right: auto;
+}
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+}
+.work {
+  min-width: 0;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  position: sticky;
+  align-self: start;
+  top: 4.5rem;
+}
+.viewport {
+  height: clamp(18rem, 55vh, 42rem);
+  overflow: auto;
+  touch-action: none;
+  user-select: none;
+  background: radial-gradient(var(--edge) 1px, transparent 1px) 0 0/14px 14px
+    var(--color-bg-primary);
+  border-radius: 0.6rem;
+  border: 1px solid var(--edge);
+}
+.viewport[data-tool="Draw"] {
+  cursor: crosshair;
+}
+.viewport[data-tool="Pan"] {
+  cursor: grab;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  padding: 16px;
+}
+.frame {
+  position: relative;
+}
+.frame canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.selection {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 0 3px var(--color-white);
+}
+.selection span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--color-white);
+  pointer-events: auto;
+}
+.selection span:before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+.original {
+  margin-left: auto;
+  touch-action: none;
+  user-select: none;
+}
+.editor aside {
+  border-left: 1px solid var(--edge);
+}
+.editor section {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--edge);
+}
+.editor section:last-child {
+  border: 0;
+}
+.editor section label {
+  justify-content: space-between;
+}
+.editor section .row button {
+  flex: auto;
+}
+.list {
+  overflow: auto;
+  max-height: 12rem;
+  padding: 4px;
+}
+.list button {
+  text-align: left;
+  text-transform: capitalize;
+}
+.list .row {
+  margin-block: 0.35rem;
+}
+.mobile {
+  display: none;
+}
+@media (max-width: 850px) {
+  .grid {
+    display: block;
+  }
+  .work {
+    padding: 0.65rem;
+    position: static;
+  }
+  .viewport {
+    height: 42dvh;
+  }
+  .editor :is(button, select) {
+    padding: 0.35rem 0.5rem;
+  }
+  .mobile {
+    display: block;
+  }
+  .editor aside {
+    display: none;
+  }
+  .editor aside[data-open="true"] {
+    display: block;
+    position: fixed;
+    inset: auto 0 0;
+    max-height: 62dvh;
+    z-index: 100;
+    overflow: auto;
+    background: var(--surface);
+    border-top: 1px solid var(--edge);
+    box-shadow: 0 -12px 48px #0003;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .editor aside .mobile {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    z-index: 1;
+  }
+  .editor aside section {
+    max-width: 32rem;
+    margin: auto;
+  }
+  .header strong {
+    max-width: 100%;
+  }
+}

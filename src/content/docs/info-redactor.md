@@ -35,3 +35,5 @@ There is no OCR. Check photos, signatures and scanned pages manually, including 
 ## Where to find the code
 
 The interface lives in `src/components/info-redactor/`. The worker uses `src/lib/redactor.ts` for detection, `src/lib/redaction-ranges.ts` for selections and `src/lib/redaction-pdf.ts` for PDF processing.
+
+For screenshots and photos, use [Image Redactor](/tools/image-redactor/).
