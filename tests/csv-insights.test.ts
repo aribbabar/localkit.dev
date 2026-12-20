@@ -1,11 +1,6 @@
 import { test, expect } from "vitest";
 import { parseSheet } from "../src/lib/csv";
-import {
-  profile,
-  distribution,
-  anonymize,
-  suggestedAction,
-} from "../src/lib/csv-insights";
+import { profile, anonymize, suggestedAction } from "../src/lib/csv-insights";
 import { toSql } from "../src/lib/csv-sql";
 
 test("suggests rules for common identifiers and removes secrets", () => {
@@ -83,6 +78,18 @@ test("profile excludes blanks, counts exact duplicates and computes numeric stat
     "Empty",
   ]);
   expect(result.columns[0].stats).toEqual([1, 5, 3, 3]);
-  expect(distribution(sheet.rows, 0)[0]).toEqual(["3", 2]);
+  expect(result.columns[0].top[0]).toEqual(["3", 2]);
   expect(result.report.rows[3].slice(2, 5)).toEqual(["0", "4", "0"]);
+});
+test("profile ranks frequent values with stable ties and limits the list", () => {
+  const values = ["a", "b", "c", "d", "e", "f", "g", "g", "f", "g", " "];
+  expect(
+    profile({ headers: ["item"], rows: values.map((v) => [v]) }).columns[0].top,
+  ).toEqual([
+    ["g", 3],
+    ["f", 2],
+    ["a", 1],
+    ["b", 1],
+    ["c", 1],
+  ]);
 });

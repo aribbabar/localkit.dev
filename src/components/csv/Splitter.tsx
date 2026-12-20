@@ -73,6 +73,7 @@ export default function Splitter({ sheet, header }: SheetProps) {
       {error && <p role="alert">{error}</p>}
       {data && (
         <BatchPreview
+          header={repeat}
           files={data}
           key={mode + column + limit}
           archive="split-files.zip"

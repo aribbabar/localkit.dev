@@ -114,6 +114,7 @@ export default function Converter({
               {copied || "Copy"}
             </button>
             <Save
+              transfer={json ? { delimiter: ",", header: true } : undefined}
               name={json ? "records.csv" : "records.json"}
               get={() => text}
             />

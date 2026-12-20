@@ -1,3 +1,5 @@
+import { useTransfer } from "./OpenIn";
+import type { profile } from "../../lib/csv-insights";
 import Anonymizer from "./Anonymizer";
 import Sql from "./Sql";
 import Profiler from "./Profiler";
@@ -5,7 +7,7 @@ import Merger from "./Merger";
 import Splitter from "./Splitter";
 import Validator from "./Validator";
 import Excel from "./Excel";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
@@ -58,8 +60,51 @@ function SingleTool({ mode }: { mode: string }) {
   const edited = useRef<Sheet | null>(null);
   const [data, setData] = useState<Sheet[] | null>(null);
   const [error, setError] = useState("");
+  const [summary, setSummary] = useState<ReturnType<typeof profile>>();
+  const worker = useRef<Worker | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => () => worker.current?.terminate(), []);
+  useTransfer((source) => {
+    setA(source);
+    if (!diff) open(source, initial);
+  });
+  function cancel() {
+    worker.current?.terminate();
+    worker.current = null;
+    setBusy(false);
+  }
   function open(first: Source, second: Source) {
     try {
+      setError("");
+      const sources = diff ? [first, second] : [first];
+      if (
+        profiler ||
+        (!validator && !convert && sources.some((s) => s.text.length >= 500000))
+      ) {
+        const task = new Worker(
+          new URL("../../lib/csv-import.worker.ts", import.meta.url),
+          { type: "module" },
+        );
+        worker.current = task;
+        setBusy(true);
+        task.onmessage = ({ data }) => {
+          if (worker.current !== task) return;
+          cancel();
+          if (data.error) {
+            setError(data.error);
+            return;
+          }
+          setSummary(data.summary);
+          setData(data.sheets);
+        };
+        task.onerror = () => {
+          if (worker.current !== task) return;
+          cancel();
+          setError("Could not process this file. Try a smaller CSV.");
+        };
+        task.postMessage({ sources, profiler });
+        return;
+      }
       const parse = (x: Source) => parseSheet(x.text, x.delimiter, x.header);
       setData(
         diff
@@ -70,6 +115,7 @@ function SingleTool({ mode }: { mode: string }) {
       );
       setError("");
     } catch (e) {
+      cancel();
       setError((e as Error).message);
     }
   }
@@ -102,7 +148,16 @@ function SingleTool({ mode }: { mode: string }) {
   }
   return (
     <div className={s.app}>
-      {!data ? (
+      {busy ? (
+        <div className={ui.panel + " " + s.bar}>
+          <span role="status">
+            {profiler ? "Profiling data…" : "Reading spreadsheet…"}
+          </span>
+          <button className={s.link} onClick={cancel}>
+            Cancel
+          </button>
+        </div>
+      ) : !data ? (
         <div className={ui.panel}>
           {convert && (
             <div className={ui.fieldGroup}>
@@ -196,6 +251,7 @@ function SingleTool({ mode }: { mode: string }) {
                   });
                   edited.current = null;
                 }
+                setSummary(undefined);
                 setData(null);
               }}
             >
@@ -207,7 +263,7 @@ function SingleTool({ mode }: { mode: string }) {
           ) : sql ? (
             <Sql sheet={data[0]} header={a.header} />
           ) : profiler ? (
-            <Profiler sheet={data[0]} />
+            summary && <Profiler result={summary} source={a} />
           ) : validator ? (
             <Validator source={a} update={setA} />
           ) : splitter ? (

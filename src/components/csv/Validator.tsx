@@ -1,3 +1,4 @@
+import OpenIn from "./OpenIn";
 import { useState, useMemo } from "react";
 import SegmentedControl from "../ui/SegmentedControl";
 import { parseRecords, csv } from "../../lib/csv";
@@ -115,6 +116,7 @@ export default function Validator({
               placeholder="Search issues…"
               onChange={(e) => search(e.target.value)}
             />
+            <OpenIn get={() => source} />
             <Save
               name="validation-report.csv"
               get={() => csv(issueReport(issues))}

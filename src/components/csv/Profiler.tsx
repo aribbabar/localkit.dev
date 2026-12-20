@@ -1,6 +1,8 @@
-import { useMemo, useState } from "react";
-import { profile, distribution } from "../../lib/csv-insights";
-import { csv, type Sheet } from "../../lib/csv";
+import { useState } from "react";
+import type { profile } from "../../lib/csv-insights";
+import OpenIn from "./OpenIn";
+import type { Source } from "./Import";
+import { csv } from "../../lib/csv";
 import { Grid, Save } from "./Workspace";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
@@ -13,23 +15,22 @@ function Meter({ value, total }: { value: number; total: number }) {
     </div>
   );
 }
-export default function Profiler({ sheet }: { sheet: Sheet }) {
-  const { columns, duplicates, report } = useMemo(
-    () => profile(sheet),
-    [sheet],
-  );
+export default function Profiler({
+  result,
+  source,
+}: {
+  result: ReturnType<typeof profile>;
+  source: Source;
+}) {
+  const { columns, duplicates, report, total } = result;
   const [selected, setSelected] = useState(() =>
     Math.max(
       0,
       columns.findIndex((c) => c.type === "Number"),
     ),
   );
-  const top = useMemo(
-    () => distribution(sheet.rows, selected),
-    [sheet, selected],
-  );
   const current = columns[selected];
-  const total = sheet.rows.length;
+  const top = current.top;
   const missing = columns.reduce((sum, c) => sum + c.missing, 0);
   return (
     <>
@@ -48,7 +49,10 @@ export default function Profiler({ sheet }: { sheet: Sheet }) {
       </div>
       <div className={s.bar}>
         <h2 className={ui.heading}>Column profile</h2>
-        <Save name="profile.csv" get={() => csv(report)} />
+        <div className={s.file}>
+          <OpenIn get={() => source} />
+          <Save name="profile.csv" get={() => csv(report)} />
+        </div>
       </div>
       <div className={styles.profile}>
         <Grid

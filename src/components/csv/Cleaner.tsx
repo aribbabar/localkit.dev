@@ -152,6 +152,7 @@ export default function Cleaner({ sheet, header }: SheetProps) {
           <Check label="UTF-8 with BOM" value={bom} set={setBom} />
           {data && (
             <Save
+              transfer={{ delimiter, header }}
               name={delimiter === "\t" ? "cleaned.tsv" : "cleaned.csv"}
               get={() =>
                 (bom ? "\uFEFF" : "") + csv(data.result, delimiter, header)

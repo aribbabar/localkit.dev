@@ -9,6 +9,7 @@ import Footer from "../../components/Footer.astro";
 import ToolIcon from "../../components/ui/ToolIcon.astro";
 import csvStyles from "../../components/csv/CsvApp.module.css";
 import CsvApp from "../../components/csv/CsvApp";
+import { csvLabels } from "../../lib/csv-tools";
 import { tools } from "../../data/tools";
 export function getStaticPaths() {
   return tools
@@ -55,10 +56,12 @@ const { tool } = Astro.props;
           .map((t) => (
             <a
               href={t.href}
+              title={t.title}
+              aria-label={t.title}
               aria-current={t.slug === tool.slug ? "page" : undefined}
             >
               <ToolIcon name={t.icon} size={16} />
-              {t.title}
+              {csvLabels[t.slug]}
             </a>
           ))}
       </nav>

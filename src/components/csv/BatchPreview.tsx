@@ -1,3 +1,5 @@
+import OpenIn from "./OpenIn";
+import { csv } from "../../lib/csv";
 import { useState } from "react";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { downloadZip, downloadBlob, formatSize } from "../../lib/files";
@@ -11,10 +13,12 @@ export type Output = Sheet & { name: string; blob: Blob; label?: string };
 export default function BatchPreview({
   files,
   archive,
+  header = true,
   title,
 }: {
   files: Output[];
   archive: string;
+  header?: boolean;
   title: string;
 }) {
   const [index, select] = useState(0);
@@ -76,6 +80,14 @@ export default function BatchPreview({
         <div className={s.stack}>
           <div className={s.bar}>
             <h2 className={ui.heading}>{file.name}</h2>
+            <OpenIn
+              get={() => ({
+                name: file.name,
+                text: csv(file, ",", header),
+                header,
+                delimiter: ",",
+              })}
+            />
             <button
               className={ui.secondaryButton}
               onClick={() => downloadBlob(file.blob, file.name)}

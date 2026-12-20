@@ -52,21 +52,37 @@ export function numeric(value: string) {
   );
 }
 
-export function distribution(rows: string[][], i: number) {
-  const counts = new Map<string, number>();
-  for (const row of rows)
-    if (row[i].trim()) counts.set(row[i], (counts.get(row[i]) ?? 0) + 1);
-  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, 5);
+function mostFrequent(counts: Map<string, number>) {
+  const top: [string, number][] = [];
+  for (const entry of counts) {
+    if (top.length === 5 && entry[1] <= top[4][1]) continue;
+    top.push(entry);
+    top.sort((a, b) => b[1] - a[1]);
+    if (top.length > 5) top.pop();
+  }
+  return top;
 }
 
 export function profile(sheet: Sheet) {
-  const duplicates =
-    sheet.rows.length -
-    new Set(sheet.rows.map((row) => JSON.stringify(row))).size;
+  const seen = new Set<string>();
+  let duplicates = 0;
+  for (const row of sheet.rows) {
+    const key = JSON.stringify(row);
+    if (seen.has(key)) duplicates++;
+    else seen.add(key);
+  }
+  seen.clear();
   const columns = sheet.headers.map((name, i) => {
-    const values = sheet.rows.map((row) => row[i]).filter((v) => v.trim());
+    const counts = new Map<string, number>();
+    const values: string[] = [];
+    for (const row of sheet.rows) {
+      const value = row[i];
+      if (!value.trim()) continue;
+      values.push(value);
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
     const missing = sheet.rows.length - values.length;
-    const distinct = new Set(values).size;
+    const distinct = counts.size;
     const type = !values.length
       ? "Empty"
       : values.every(numeric)
@@ -92,7 +108,7 @@ export function profile(sheet: Sheet) {
           (numbers[half] + numbers[numbers.length - 1 - half]) / 2,
         ]
       : [];
-    return { name, type, missing, distinct, stats };
+    return { name, type, missing, distinct, stats, top: mostFrequent(counts) };
   });
   const report = {
     headers: [
@@ -117,5 +133,5 @@ export function profile(sheet: Sheet) {
       ].map(String),
     ),
   };
-  return { columns, duplicates, report };
+  return { columns, duplicates, report, total: sheet.rows.length };
 }

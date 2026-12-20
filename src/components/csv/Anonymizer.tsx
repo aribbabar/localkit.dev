@@ -69,7 +69,11 @@ export default function Anonymizer({ sheet, header }: SheetProps) {
           {changed} of {rules.length} columns changed
         </span>
         {output && changed > 0 && (
-          <Save name="masked.csv" get={() => csv(output, ",", header)} />
+          <Save
+            transfer={{ delimiter: ",", header }}
+            name="masked.csv"
+            get={() => csv(output, ",", header)}
+          />
         )}
       </div>
       {view === "Original" ? (

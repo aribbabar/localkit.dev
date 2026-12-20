@@ -258,3 +258,44 @@ test("profiler shows frequencies and exports column summaries", async ({
   ).toBeVisible();
   expect(await download(page)).toContain("City,Text,8,1,7");
 });
+test("open in editor receives only masked output, without persisting it", async ({
+  page,
+}) => {
+  await open(page, "anonymizer");
+  await page.getByText("Try sample data").click();
+  await page.getByRole("button", { name: "Original" }).click();
+  await page.getByLabel("Destination tool").selectOption("csv-viewer");
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Open in new tab" }).click();
+  const tab = await opened;
+  await expect(tab.getByLabel("Row 1, Name", { exact: true })).toHaveValue(
+    "C2-001",
+  );
+  await expect(tab).toHaveURL(/\/tools\/csv-viewer\/$/);
+  await expect(page.getByText("Ava Chen")).toBeVisible();
+  await tab.reload();
+  await expect(tab.getByText("Try sample data")).toBeVisible();
+});
+test("large profile transfers the original file to the editor", async ({
+  page,
+}) => {
+  await open(page, "profiler");
+  const rows = Array.from({ length: 50000 }, (_, i) => i + ",Sample " + i);
+  await page
+    .locator("input[type=file]")
+    .setInputFiles({
+      name: "large.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from("id,name\n" + rows.join("\n")),
+    });
+  await page.getByText("Profile data", { exact: true }).click();
+  await expect(page.getByText("50,000", { exact: true }).first()).toBeVisible();
+  await page.getByLabel("Destination tool").selectOption("csv-viewer");
+  const opened = page.waitForEvent("popup");
+  await page.getByRole("button", { name: "Open in new tab" }).click();
+  const tab = await opened;
+  await expect(tab.getByLabel("Row 1, name", { exact: true })).toHaveValue(
+    "Sample 0",
+  );
+  await expect(tab.getByText("50,000 total rows")).toBeVisible();
+});

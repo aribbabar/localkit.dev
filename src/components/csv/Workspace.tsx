@@ -1,3 +1,4 @@
+import OpenIn from "./OpenIn";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { useState, type ReactNode } from "react";
@@ -97,26 +98,37 @@ export function Delimiter({
     </label>
   );
 }
-export function Save({ name, get }: { name: string; get: () => string }) {
+export function Save({
+  name,
+  get,
+  transfer,
+}: {
+  name: string;
+  get: () => string;
+  transfer?: { delimiter: string; header: boolean };
+}) {
   return (
-    <button
-      className={s.main}
-      onClick={() =>
-        downloadBlob(
-          new Blob([get()], {
-            type: name.endsWith("json")
-              ? "application/json"
-              : name.endsWith(".sql")
-                ? "text/plain;charset=utf-8"
-                : "text/csv;charset=utf-8",
-          }),
-          name,
-        )
-      }
-    >
-      <DownloadSimpleIcon size={16} />
-      Download {name.split(".").pop()?.toUpperCase()}
-    </button>
+    <>
+      {transfer && <OpenIn get={() => ({ name, text: get(), ...transfer })} />}
+      <button
+        className={s.main}
+        onClick={() =>
+          downloadBlob(
+            new Blob([get()], {
+              type: name.endsWith("json")
+                ? "application/json"
+                : name.endsWith(".sql")
+                  ? "text/plain;charset=utf-8"
+                  : "text/csv;charset=utf-8",
+            }),
+            name,
+          )
+        }
+      >
+        <DownloadSimpleIcon size={16} />
+        Download {name.split(".").pop()?.toUpperCase()}
+      </button>
+    </>
   );
 }
 export function attempt<T>(fn: () => T) {

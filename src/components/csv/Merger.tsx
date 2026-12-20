@@ -281,6 +281,7 @@ export default function Merger() {
                   <h2 className={ui.heading}>Merged preview</h2>
                   <Delimiter value={delimiter} set={setDelimiter} />
                   <Save
+                    transfer={{ delimiter, header }}
                     name={delimiter === "\t" ? "merged.tsv" : "merged.csv"}
                     get={() => csv(result.data!, delimiter, header)}
                   />

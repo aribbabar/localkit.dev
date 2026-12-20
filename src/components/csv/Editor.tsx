@@ -1,7 +1,7 @@
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { useMemo, useRef, useState } from "react";
-import { formatSize } from "../../lib/files";
+
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { csv, type Sheet } from "../../lib/csv";
 import { Grid, Save, PAGE_SIZE, type SheetProps } from "./Workspace";
@@ -24,6 +24,7 @@ export default function Editor({
   }
   const [order, sort] = useState({ index: -1, dir: 1 });
   const rows = useMemo(() => {
+    const needle = query.toLowerCase();
     const filtered = doc.rows
       .map((row, i) => ({ row, i }))
       .filter(
@@ -32,23 +33,20 @@ export default function Editor({
           row.some(
             (v, i) =>
               (column === -1 || column === i) &&
-              v.toLowerCase().includes(query.toLowerCase()),
+              v.toLowerCase().includes(needle),
           ),
       );
-    if (order.index >= 0)
+    if (order.index >= 0) {
+      const collator = new Intl.Collator(undefined, { numeric: true });
       filtered.sort(
         (a, b) =>
-          order.dir *
-          a.row[order.index].localeCompare(b.row[order.index], undefined, {
-            numeric: true,
-          }),
+          order.dir * collator.compare(a.row[order.index], b.row[order.index]),
       );
+    }
     return filtered;
   }, [doc, query, column, order]);
-  const exported = useMemo(
-    () => csv({ ...doc, rows: rows.map((r) => r.row) }, ",", header),
-    [doc, rows, header],
-  );
+  const exported = () =>
+    csv({ ...doc, rows: rows.map((r) => r.row) }, ",", header);
   function cell(value: string, i: number, j: number, visible = -1) {
     return (
       <textarea
@@ -205,7 +203,11 @@ export default function Editor({
         >
           + Column
         </button>
-        <Save name="edited.csv" get={() => exported} />
+        <Save
+          name="edited.csv"
+          transfer={{ delimiter: ",", header }}
+          get={exported}
+        />
       </div>
       <div ref={grid} className={s.editor}>
         <Grid
@@ -213,7 +215,7 @@ export default function Editor({
           footer={
             <>
               <span>{active || "Select a cell to edit"}</span>
-              <span>{formatSize(new Blob([exported]).size)}</span>
+              <span>{doc.rows.length.toLocaleString()} total rows</span>
             </>
           }
           headers={doc.headers}
