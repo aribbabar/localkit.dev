@@ -1,6 +1,7 @@
 import { mkdir, rename, access } from "node:fs/promises";
 import { pipeline } from "node:stream/promises";
 import { createWriteStream } from "node:fs";
+import { downloadWithRetry } from "./download-with-retry.mjs";
 
 const revisions = {
   tiny: "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
@@ -46,16 +47,9 @@ async function download(root, model, revision, files) {
       revision +
       "/" +
       file;
-    for (let attempt = 1; ; attempt++) {
-      try {
-        const response = await fetch(url);
-        if (!response.ok) throw Error(url + " returned " + response.status);
-        await pipeline(response.body, createWriteStream(target + ".tmp"));
-        await rename(target + ".tmp", target);
-        break;
-      } catch (error) {
-        if (attempt === 3) throw error;
-      }
-    }
+    await downloadWithRetry(url, (body) =>
+      pipeline(body, createWriteStream(target + ".tmp")),
+    );
+    await rename(target + ".tmp", target);
   }
 }
