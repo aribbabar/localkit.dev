@@ -13,6 +13,22 @@ interface Tool {
 }
 const catalog: Tool[] = [
   {
+    slug: "compress-pdf",
+    title: "Compress PDF",
+    description: "Reduce PDF file size and compare the results before saving.",
+    category: "document",
+    icon: "ArrowsInSimple",
+    accentColor: "red",
+  },
+  {
+    slug: "pdf-to-word",
+    title: "PDF to Word",
+    description: "Turn a PDF or selected pages into an editable Word document.",
+    category: "document",
+    icon: "FileCode",
+    accentColor: "blue",
+  },
+  {
     title: "Image to Text",
     description:
       "Extract editable text from screenshots, photos and scanned PDFs with local OCR.",

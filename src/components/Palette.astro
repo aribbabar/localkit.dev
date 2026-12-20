@@ -1,0 +1,132 @@
+---
+import { tools } from "../data/tools";
+const slug = tools.find(
+  (t) => t.href === Astro.url.pathname.replace(/\/?$/, "/"),
+)?.slug;
+import styles from "./Palette.module.css";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+---
+
+<dialog
+  data-current={slug}
+  id="tool-palette"
+  class={styles.palette}
+  aria-label="Find a tool"
+>
+  <div>
+    <MagnifyingGlassIcon size={22} aria-hidden="true" />
+    <input
+      type="search"
+      aria-label="Find a tool"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="tool-options"
+      autocomplete="off"
+    />
+    <button aria-label="Close search">Esc</button>
+  </div>
+  <ul role="listbox" aria-label="Tools" id="tool-options"></ul>
+  <p>↑ ↓ Navigate &nbsp; · &nbsp; Enter to open</p>
+</dialog>
+
+<script>
+  import { saved, save } from "../lib/tool-history";
+  const dialog = document.querySelector<HTMLDialogElement>("#tool-palette")!;
+  const current = dialog.dataset.current;
+  if (current) {
+    save(
+      "recent",
+      [current, ...saved("recent").filter((s) => s !== current)].slice(0, 5),
+    );
+    if (location.hash === "#local-file")
+      import("../lib/receive-file").then(({ receiveFile }) =>
+        receiveFile(current),
+      );
+  }
+  let catalog: typeof import("../lib/catalog") | undefined;
+  const input = dialog.querySelector("input")!;
+  const list = dialog.querySelector("ul")!;
+  let scoped = false;
+  let selected = 0;
+  function select(index: number) {
+    const items = Array.from(list.querySelectorAll("li"));
+    if (!items.length) return;
+    selected = (index + items.length) % items.length;
+    items.forEach((item, i) =>
+      item.setAttribute("aria-selected", String(i === selected)),
+    );
+    input.setAttribute("aria-activedescendant", items[selected].id);
+    items[selected].scrollIntoView({ block: "nearest" });
+  }
+  function results() {
+    list.replaceChildren();
+    input.removeAttribute("aria-activedescendant");
+    if (!catalog) return;
+    const { familyOf, searchTools } = catalog;
+    const family = scoped && current ? familyOf(current) : undefined;
+    input.placeholder = family?.label ?? "Search all tools";
+    const matches = searchTools(input.value).filter(
+      (t) => !family || family.slugs.includes(t.slug),
+    );
+    matches.forEach((t, i) => {
+      const option = document.createElement("li");
+      option.setAttribute("role", "option");
+      option.id = "tool-option-" + i;
+      option.textContent = t.title;
+      const label = document.createElement("small");
+      label.textContent =
+        t.slug === current ? "Current" : (familyOf(t.slug)?.label ?? "");
+      option.append(label);
+      option.onclick = () => {
+        if (t.slug === current) dialog.close();
+        else location.assign(t.href);
+      };
+      list.append(option);
+    });
+    if (!matches.length) list.textContent = "No matching tools";
+    select(0);
+  }
+
+  async function open(related = false) {
+    scoped = related;
+    input.value = "";
+    dialog.showModal();
+    input.focus();
+    if (!catalog) {
+      list.textContent = "Loading tools…";
+      try {
+        catalog = await import("../lib/catalog");
+      } catch {
+        list.textContent = "Could not load tools. Try again.";
+        return;
+      }
+    }
+    if (dialog.open) results();
+  }
+  document
+    .querySelectorAll<HTMLButtonElement>("[data-palette]")
+    .forEach((b) => (b.onclick = () => open(b.dataset.palette === "family")));
+  dialog.querySelector("button")!.onclick = () => dialog.close();
+  dialog.onclick = (e) => {
+    if (e.target === dialog) dialog.close();
+  };
+  input.oninput = results;
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      open();
+      return;
+    }
+    if (!dialog.open || e.target !== input) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      select(selected + (e.key === "ArrowDown" ? 1 : -1));
+    }
+    if (e.key === "Enter" && !e.isComposing)
+      list.querySelector<HTMLElement>('[aria-selected="true"]')?.click();
+    if (e.key === "Escape") {
+      e.preventDefault();
+      dialog.close();
+    }
+  });
+</script>

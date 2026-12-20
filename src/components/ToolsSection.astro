@@ -1,157 +1,283 @@
 ---
-import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
-import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
-import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
-import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
-import { ShieldIcon } from "@phosphor-icons/react/dist/ssr/Shield";
-import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
-import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
-import { WrenchIcon } from "@phosphor-icons/react/dist/ssr/Wrench";
 import styles from "./ToolsSection.module.css";
 import shared from "./ui/Shared.module.css";
 import { tools } from "../data/tools";
+import { families, tasks } from "../lib/catalog";
 import ToolCard from "./ToolCard.astro";
-
-const categories = [
-  { id: "all", label: "All Tools", icon: SquaresFourIcon },
-  { id: "image", label: "Image", icon: ImageIcon },
-  { id: "video", label: "Video & Audio", icon: VideoCameraIcon },
-  { id: "document", label: "Document", icon: FileTextIcon },
-  { id: "data", label: "Data & Spreadsheets", icon: TableIcon },
-  { id: "security", label: "Security", icon: ShieldIcon },
-  { id: "tool", label: "Tool", icon: WrenchIcon },
-];
+import ToolIcon from "./ui/ToolIcon.astro";
 ---
 
-<section id="tools" class={styles.catalog}>
-  <div class={shared.container}>
-    <h2 class={shared.visuallyHidden}>Tools</h2>
-
-    <!-- Search and category filters -->
-    <div class={styles.filters}>
-      <div class={styles.search}>
-        <div class={styles.iconContainer}>
-          <MagnifyingGlassIcon
-            aria-hidden="true"
-            size={16}
-            className={styles.searchIcon}
-          />
-        </div>
-        <input
-          id="search-input"
-          type="text"
-          aria-label="Search tools"
-          placeholder="Search tools and features..."
-          class={styles.input}
-        />
-        <div class={styles.shortcut}>
-          <kbd class={styles.key}>Ctrl K</kbd>
-        </div>
-      </div>
-
-      <!-- Category Filter Tabs -->
-      <div class={styles.categories} id="filter-tabs">
-        {categories.map((cat, i) => {
-          const CatIcon = cat.icon;
-          return (
-            <button
-              data-category={cat.id}
-              aria-pressed={i === 0}
-              class={styles.filterButton}
-            >
-              <CatIcon aria-hidden="true" size={14} />
-              {cat.label}
-            </button>
-          );
-        })}
-      </div>
+<section class:list={[shared.container, styles.catalog]} id="tools">
+  <aside class={styles.sidebar}>
+    <div class={styles.switch} role="group" aria-label="Browse by">
+      <button data-mode="category" aria-pressed="true">
+        Category
+      </button>
+      <button data-mode="task" aria-pressed="false">
+        Task
+      </button>
     </div>
-
-    <!-- Tools Grid -->
-    <div class={styles.grid} id="tools-grid">
-      {tools.map((tool) => (
-        <div
-          data-category={tool.category}
-          data-title={tool.title.toLowerCase()}
-          data-description={tool.description.toLowerCase()}
+    <select
+      class={styles.mobileFilter}
+      id="mobile-filter"
+      aria-label="Filter tools"
+    ></select>
+    <div class={styles.filters} id="filter-tabs">
+      {[
+        { id: "all", label: "All Tools", icon: "SquaresFour", slugs: tools },
+        ...families,
+        ...tasks,
+      ].map((g) => (
+        <button
+          data-filter={g.id}
+          aria-label={g.id === "image" ? "Image" : g.label}
+          hidden={tasks.some((t) => t.id === g.id)}
+          aria-pressed={g.id === "all"}
         >
-          <ToolCard
-            title={tool.title}
-            description={tool.description}
-            icon={tool.icon}
-            accentColor={tool.accentColor}
-            href={tool.href}
-          />
-        </div>
+          <ToolIcon name={g.icon} size={18} />
+          {g.label}
+          <small>{g.slugs.length}</small>
+        </button>
       ))}
-
-      <!-- Request a Tool Card -->
-      <a
-        href="https://github.com/aribbabar/localkit.dev/issues/new?template=tool-request.yml"
-        target="_blank"
-        rel="noreferrer"
-        class={styles.requestCard}
-      >
-        <div class={styles.requestBadge}>
-          <PlusIcon aria-hidden="true" className={styles.requestIcon} />
-        </div>
-        <span class={styles.requestTitle}>Request a Tool</span>
-        <span class={shared.hint}>Suggest what we should build next</span>
-      </a>
     </div>
+  </aside>
+  <div class={styles.content}>
+    <div id="personal" class={styles.personal}></div>
+    <p id="catalog-status" role="status"></p>
+    <div id="tools-grid" class={styles.groups}>
+      {families.map((g) => (
+        <section>
+          <div class={styles.heading}>
+            <h2>{g.label}</h2>
+            <button data-expand={g.id} hidden>
+              View all {g.slugs.length}
+            </button>
+          </div>
+          <div class={styles.grid}>
+            {g.slugs.map((slug) => (
+              <ToolCard tool={tools.find((t) => t.slug === slug)!} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+    <a
+      class={styles.request}
+      href="https://github.com/aribbabar/localkit.dev/issues/new?template=tool-request.yml"
+      target="_blank"
+      rel="noreferrer"
+    >
+      + Request a tool
+    </a>
   </div>
 </section>
-
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const tabs = document.querySelectorAll<HTMLButtonElement>(
-      "button[data-category]",
-    );
-    const cards = document.querySelectorAll<HTMLElement>(
-      "#tools-grid > [data-category]",
-    );
-    const searchInput =
-      document.querySelector<HTMLInputElement>("#search-input");
-
-    let activeCategory = "all";
-
-    function filterCards() {
-      const query = (searchInput?.value ?? "").toLowerCase().trim();
-
-      cards.forEach((card) => {
-        const matchesCategory =
-          activeCategory === "all" || card.dataset.category === activeCategory;
-        const matchesSearch =
-          !query ||
-          card.dataset.title?.includes(query) ||
-          card.dataset.description?.includes(query);
-
-        card.style.display = matchesCategory && matchesSearch ? "" : "none";
+  import { save, saved } from "../lib/tool-history";
+  import { families, tasks, searchTools } from "../lib/catalog";
+  import { tools } from "../data/tools";
+  const grid = document.getElementById("tools-grid")!;
+  const model = grid.firstElementChild!.cloneNode(true) as HTMLElement;
+  model.lastElementChild!.replaceChildren();
+  const cards = new Map(
+    Array.from(grid.querySelectorAll<HTMLElement>("[data-tool]"), (el) => [
+      el.dataset.tool!,
+      el,
+    ]),
+  );
+  const personal = document.getElementById("personal")!;
+  const status = document.getElementById("catalog-status")!;
+  const search = document.querySelector<HTMLInputElement>("#search-input")!;
+  const filters = document.querySelectorAll<HTMLButtonElement>("[data-filter]");
+  const mobile = document.querySelector<HTMLSelectElement>("#mobile-filter")!;
+  mobile.onchange = () => {
+    active = mobile.value;
+    render();
+  };
+  const modes = document.querySelectorAll<HTMLButtonElement>("[data-mode]");
+  let groups = families;
+  let active = "all";
+  let choices: string[] | null = null;
+  let pins = saved("pins");
+  const expanded = new Set<string>();
+  function refreshPins() {
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-pin]")
+      .forEach((button) => {
+        const on = pins.includes(button.dataset.pin!);
+        button.setAttribute("aria-pressed", String(on));
+        button.title = on ? "Unpin tool" : "Pin tool";
       });
-    }
-
-    tabs.forEach((tab) => {
-      tab.addEventListener("click", () => {
-        activeCategory = tab.dataset.category ?? "all";
-
-        tabs.forEach((item) =>
-          item.setAttribute("aria-pressed", String(item === tab)),
-        );
-        filterCards();
-      });
-    });
-
-    // Search input filtering
-    searchInput?.addEventListener("input", filterCards);
-
-    // Ctrl+K shortcut to focus search
-    document.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        searchInput?.focus();
-        searchInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+    personal.replaceChildren();
+    if (choices || search.value.trim() || active !== "all") return;
+    for (const [label, ids] of [
+      ["Pinned", pins],
+      ["Recently used", saved("recent")],
+    ] as const) {
+      if (!ids.length) continue;
+      const row = document.createElement("section");
+      const title = document.createElement("h2");
+      title.textContent = label;
+      row.append(title);
+      for (const slug of ids) {
+        const tool = tools.find((t) => t.slug === slug);
+        if (!tool) continue;
+        const link = document.createElement("a");
+        link.href = tool.href;
+        link.textContent = tool.title;
+        row.append(link);
       }
+      if (label === "Recently used") {
+        const clear = document.createElement("button");
+        clear.textContent = "Clear history";
+        clear.onclick = () => {
+          save("recent", []);
+          refreshPins();
+        };
+        row.append(clear);
+      }
+      personal.append(row);
+    }
+  }
+  function render() {
+    const query = search.value.trim();
+    const current = groups.find((g) => g.id === active);
+    modes.forEach((b) =>
+      b.setAttribute(
+        "aria-pressed",
+        String((b.dataset.mode === "task") === (groups === tasks)),
+      ),
+    );
+    mobile.replaceChildren();
+    filters.forEach((b) => {
+      const id = b.dataset.filter!;
+      const entry = groups.find((g) => g.id === id);
+      if (id !== "all" && !entry) {
+        b.hidden = true;
+        return;
+      }
+      const count = choices
+        ? choices.filter((slug) => !entry || entry.slugs.includes(slug)).length
+        : (entry?.slugs.length ?? tools.length);
+      b.querySelector("small")!.textContent = String(count);
+      b.hidden = id !== "all" && count === 0;
+      if (!b.hidden)
+        mobile.add(
+          new Option(
+            (entry?.label ?? "All Tools") + " (" + count + ")",
+            id,
+            false,
+            id === active,
+          ),
+        );
+      b.setAttribute("aria-pressed", String(b.dataset.filter === active));
     });
+    grid.replaceChildren();
+    status.textContent = "";
+    const matches =
+      choices ?? (query ? searchTools(query).map((t) => t.slug) : []);
+    const sections =
+      query || choices
+        ? [
+            {
+              id: "results",
+              label: choices
+                ? "Open in a new tab"
+                : (current?.label ?? "Search results"),
+              slugs: matches.filter(
+                (id) => !current || current.slugs.includes(id),
+              ),
+            },
+          ]
+        : current
+          ? [current]
+          : groups;
+    for (const { id, label, slugs } of sections) {
+      if (!slugs.length) continue;
+      const section = model.cloneNode(true) as HTMLElement;
+      section.querySelector("h2")!.textContent = label;
+      const more = section.querySelector("button")!;
+      const preview = !current && !query && !choices && slugs.length > 4;
+      const open = expanded.has(id);
+      more.hidden = !preview;
+      more.dataset.expand = id;
+      more.setAttribute("aria-expanded", String(open));
+      more.textContent = open ? "Show less" : "View all " + slugs.length;
+      const list = section.lastElementChild!;
+      list.replaceChildren(
+        ...slugs.slice(0, preview && !open ? 4 : undefined).map((slug) => {
+          const el = cards.get(slug)!.cloneNode(true) as HTMLElement;
+          el.dataset.category = id;
+          return el;
+        }),
+      );
+      grid.append(section);
+    }
+    if (!grid.childElementCount)
+      status.textContent =
+        choices && !choices.length
+          ? "No tools support this file yet. Try a different file."
+          : "No matching tools. Try another search or select All Tools.";
+    refreshPins();
+  }
+  document.addEventListener("catalog-file", (e) => {
+    choices = (e as CustomEvent).detail;
+    active = "all";
+    search.value = "";
+    render();
   });
+  search.oninput = () => {
+    if (choices) {
+      const value = search.value;
+      document.getElementById("clear-file")!.click();
+      search.value = value;
+      search.focus();
+    }
+    render();
+  };
+  modes.forEach(
+    (b) =>
+      (b.onclick = () => {
+        groups = b.dataset.mode === "task" ? tasks : families;
+        active = "all";
+        render();
+      }),
+  );
+  filters.forEach(
+    (b) =>
+      (b.onclick = () => {
+        active = b.dataset.filter!;
+        render();
+        if (grid.getBoundingClientRect().top < 65)
+          document.getElementById("tools")!.scrollIntoView();
+      }),
+  );
+  grid.addEventListener("click", (e) => {
+    const button = (e.target as Element).closest("button");
+    const id = button?.dataset.expand;
+    const slug = button?.dataset.pin;
+    if (id) {
+      if (expanded.has(id)) expanded.delete(id);
+      else expanded.add(id);
+      render();
+      grid
+        .querySelector<HTMLButtonElement>('[data-expand="' + id + '"]')
+        ?.focus({ preventScroll: true });
+    }
+    if (slug) {
+      pins = pins.includes(slug)
+        ? pins.filter((s) => s !== slug)
+        : [...pins, slug];
+      if (!save("pins", pins))
+        status.textContent =
+          "Pins are temporary because browser storage is unavailable.";
+      refreshPins();
+    }
+  });
+  function sync() {
+    pins = saved("pins");
+    refreshPins();
+  }
+  window.addEventListener("storage", sync);
+  window.addEventListener("pageshow", sync);
+  render();
 </script>

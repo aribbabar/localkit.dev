@@ -132,9 +132,9 @@ test("QR logo URLs load only on apply and recover from invalid images", async ({
 test("catalog keeps the active category while searching", async ({ page }) => {
   await page.goto("/");
   const images = page.getByRole("button", { name: "Image", exact: true });
-  const all = page.getByRole("button", { name: "All Tools" });
+  const all = page.getByRole("button", { name: "All Tools", exact: true });
   const video = page.locator(
-    '#tools-grid [data-category="video"] a[href="/tools/video-converter/"]',
+    '#tools-grid [data-tool="video-converter"] a[href="/tools/video-converter/"]',
   );
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await images.click();

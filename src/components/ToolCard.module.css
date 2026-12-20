@@ -1,78 +1,82 @@
-.card {
+.item {
   position: relative;
-  display: flex;
-  flex-direction: column;
+}
+.card {
+  display: block;
+  height: 100%;
   border-radius: var(--radius-xl);
+  background: var(--color-bg-card);
   border: 1px solid var(--color-border-card);
-  background-color: var(--color-bg-card);
-  padding: var(--space-5);
-  transition: all 300ms var(--default-transition-timing-function);
+  padding: 18px;
+  transition: var(--transition-colors);
 }
-@media (hover: hover) {
-  .card:hover {
-    border-color: var(--color-border-card-hover);
-    background-color: var(--color-bg-card-hover);
-  }
-}
-.accentLine {
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  opacity: 0.3;
-  position: absolute;
-  top: 0;
-  right: var(--space-6);
-  left: var(--space-6);
-  height: 1px;
+.card:hover {
+  background: var(--color-bg-card-hover);
+  border-color: color-mix(in srgb, var(--accent) 55%, var(--color-border-card));
 }
 .badge {
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-  border-color: color-mix(in oklab, var(--accent) 20%, transparent);
-  margin-bottom: var(--space-4);
-  display: flex;
-  height: var(--space-10);
-  width: var(--space-10);
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-lg);
-  border-width: 1px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-radius: 10px;
 }
-.title {
-  margin-bottom: var(--space-2);
-  font-family: var(--font-display);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm-line-height);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text-primary);
+.card h3 {
+  font: 600 1rem/1.3 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+  margin: 14px 0 6px;
 }
-.description {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: var(--text-xs);
-  line-height: var(--leading-relaxed);
+.card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+.pin {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
   color: var(--color-text-muted);
 }
-.footer {
-  margin-top: auto;
-  padding-top: var(--space-4);
+.pin:hover,
+.pin[aria-pressed="true"] {
+  color: var(--color-accent-orange);
 }
-.action {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  opacity: 0%;
-  transition: all 300ms var(--default-transition-timing-function);
+.pin[aria-pressed="true"] svg {
+  background: currentColor;
+  clip-path: polygon(
+    50% 0,
+    65% 34%,
+    100% 37%,
+    74% 62%,
+    81% 98%,
+    50% 79%,
+    19% 98%,
+    26% 62%,
+    0 37%,
+    35% 34%
+  );
 }
-@media (hover: hover) {
-  .card:hover .action {
-    translate: var(--space-1);
-    opacity: 100%;
+@media (max-width: 36rem) {
+  .card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    padding: 14px 40px 14px 14px;
   }
-}
-.symbol,
-.action {
-  color: var(--accent);
+  .badge {
+    grid-row: span 2;
+  }
+  .card h3 {
+    margin: 0;
+  }
+  .card p {
+    grid-column: 2;
+  }
 }

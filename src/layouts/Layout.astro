@@ -1,4 +1,5 @@
 ---
+import Palette from "../components/Palette.astro";
 import { tools } from "../data/tools";
 import bodyFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2?url";
 import styles from "./Layout.module.css";
@@ -138,6 +139,7 @@ const application = applicationName && {
   </head>
   <body class={styles.body}>
     <slot />
+    <Palette />
     <script is:inline>
       (function () {
         var toggle = document.getElementById("theme-toggle");

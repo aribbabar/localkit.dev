@@ -1,42 +1,33 @@
 ---
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { StarIcon } from "@phosphor-icons/react/dist/ssr/Star";
 import ToolIcon from "./ui/ToolIcon.astro";
 import styles from "./ToolCard.module.css";
-import shared from "./ui/Shared.module.css";
-
+import type { tools } from "../data/tools";
 interface Props {
-  title: string;
-  description: string;
-  icon: string;
-  accentColor: string;
-  href?: string;
+  tool: (typeof tools)[number];
 }
-
-const { title, description, icon, accentColor, href = "#" } = Astro.props;
+const { title, description, icon, accentColor, href, slug } = Astro.props.tool;
 ---
 
-<a
-  href={href}
-  class={styles.card}
-  style={`--accent:var(--color-accent-${accentColor}, var(--color-accent-purple))`}
->
-  <!-- Accent line at top -->
-  <div class={styles.accentLine}></div>
-
-  <!-- Icon -->
-  <div class={styles.badge}>
-    <ToolIcon name={icon} size={20} class={styles.symbol} />
-  </div>
-
-  <!-- Content -->
-  <h3 class={styles.title}>{title}</h3>
-  <p class={styles.description}>{description}</p>
-
-  <!-- Hover arrow -->
-  <div class={styles.footer}>
-    <span class={styles.action}>
-      Open tool
-      <ArrowRightIcon aria-hidden="true" className={shared.smallIcon} />
-    </span>
-  </div>
-</a>
+<div class={styles.item} data-tool={slug}>
+  <a
+    href={href}
+    class={styles.card}
+    style={`--accent:var(--color-accent-${accentColor},var(--color-accent-purple))`}
+  >
+    <div class={styles.badge}>
+      <ToolIcon name={icon} size={21} />
+    </div>
+    <h3>{title}</h3>
+    <p>{description}</p>
+  </a>
+  <button
+    class={styles.pin}
+    data-pin={slug}
+    aria-pressed="false"
+    aria-label={`Pin ${title}`}
+    title="Pin tool"
+  >
+    <StarIcon aria-hidden="true" size={18} />
+  </button>
+</div>

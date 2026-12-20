@@ -1,10 +1,16 @@
 ---
+import { familyOf } from "../lib/catalog";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 import { MoonIcon } from "@phosphor-icons/react/dist/ssr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/ssr/Sun";
 import { documentationHref } from "../lib/documentation";
 import styles from "./Navbar.module.css";
 import shared from "./ui/Shared.module.css";
+const family =
+  Astro.url.pathname.startsWith("/tools/") &&
+  familyOf(Astro.url.pathname.split("/")[2]);
 const documentation = await documentationHref(Astro.url.pathname);
 ---
 
@@ -20,6 +26,25 @@ const documentation = await documentationHref(Astro.url.pathname);
 
     <!-- Right Links -->
     <div class={styles.links}>
+      {family && (
+        <button
+          data-palette="family"
+          class={styles.externalLink}
+          aria-label={`Browse ${family.label}`}
+        >
+          <span class={styles.linkText}>{family.label}</span>
+          <span class={styles.mobile}>Tools</span>
+          <CaretDownIcon size={14} />
+        </button>
+      )}
+      <button
+        data-palette
+        class={styles.externalLink}
+        aria-label="Search all tools"
+        title="Search tools (Ctrl / ⌘ K)"
+      >
+        <MagnifyingGlassIcon size={19} aria-hidden="true" />
+      </button>
       <a href={documentation} class={styles.link}>
         Documentation
       </a>

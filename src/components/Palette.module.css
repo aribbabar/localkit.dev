@@ -1,0 +1,69 @@
+.palette {
+  margin: 12vh auto auto;
+  width: min(35rem, 94vw);
+  background: var(--color-bg-card);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-card-hover);
+  border-radius: var(--radius-2xl);
+  box-shadow: 0 20px 90px #0004;
+}
+.palette::backdrop {
+  background: #05051388;
+  backdrop-filter: blur(5px);
+}
+.palette div,
+.palette li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.palette div {
+  padding: 18px;
+  border-bottom: 1px solid var(--color-border-card);
+}
+.palette input {
+  flex: 1;
+  min-width: 0;
+  outline: none;
+}
+.palette ul {
+  max-height: min(48dvh, 380px);
+  overflow: auto;
+  padding: 10px;
+}
+.palette li {
+  justify-content: space-between;
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 550;
+}
+.palette li:hover {
+  background: var(--color-bg-card-hover);
+}
+.palette li[aria-selected="true"] {
+  background: color-mix(in srgb, var(--color-accent-green) 13%, transparent);
+}
+.palette small,
+.palette button,
+.palette p {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  font-weight: 400;
+}
+.palette button {
+  cursor: pointer;
+  border: 1px solid var(--color-border-card-hover);
+  border-radius: 5px;
+  padding: 2px 7px;
+}
+.palette p {
+  padding: 12px 20px;
+  border-top: 1px solid var(--color-border-card);
+}
+@media (max-width: 36rem) {
+  .palette small,
+  .palette p {
+    display: none;
+  }
+}

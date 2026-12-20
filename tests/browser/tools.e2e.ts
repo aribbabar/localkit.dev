@@ -37,12 +37,7 @@ async function openTool(page: Page, slug: string) {
   await page.locator("astro-island:not([ssr])").first().waitFor();
 }
 
-// Dedicated routes within PDF Tools share a single catalog card.
-const routes = [
-  ...tools.map((tool) => tool.slug),
-  "compress-pdf",
-  "pdf-to-word",
-];
+const routes = tools.map((tool) => tool.slug);
 test("catalog and dedicated PDF actions cover every route", () => {
   expect([...routes].sort()).toEqual(readdirSync("dist/tools").sort());
 });

@@ -136,3 +136,19 @@
 [data-theme="light"] .sun {
   display: block;
 }
+.links button {
+  cursor: pointer;
+}
+@container (min-width:40rem) {
+  .mobile {
+    display: none;
+  }
+}
+@container (max-width:25rem) {
+  .links {
+    gap: 10px;
+  }
+  .brand {
+    gap: 4px;
+  }
+}

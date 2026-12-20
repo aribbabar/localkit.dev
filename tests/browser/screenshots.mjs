@@ -119,7 +119,7 @@ try {
       states.push('<a href="' + file + '">' + name + " (" + theme + ")</a>");
     };
     await visit("/");
-    await page.locator('button[data-category="image"]').click();
+    await page.locator('button[data-filter="image"]').click();
     await capture("image-filter");
     await visit("/tools/image-converter/");
     await page

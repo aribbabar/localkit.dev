@@ -1,101 +1,129 @@
 ---
-import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
-import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlass";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr/FilePdf";
+import { FileCsvIcon } from "@phosphor-icons/react/dist/ssr/FileCsv";
+import { FileImageIcon } from "@phosphor-icons/react/dist/ssr/FileImage";
 import styles from "./Hero.module.css";
 import shared from "./ui/Shared.module.css";
+import { tools } from "../data/tools";
 ---
 
-<section class={styles.hero}>
-  <!-- Background effects -->
-  <div class={shared.backdrop}>
-    <!-- Gradient orbs -->
-    <div class={styles.upperGlow}></div>
-    <div class={styles.lowerGlow}></div>
-    <!-- Grid pattern -->
-    <div class={styles.grid}></div>
-  </div>
-
-  <div class={shared.container}>
-    <div class={styles.layout}>
-      <!-- Left content -->
-      <div class={styles.copy}>
-        <div class={styles.badge}>
-          <span class={styles.indicator}>
-            <span class={styles.ping}></span>
-            <span class={styles.dot}></span>
-          </span>
-          <span class={shared.label}>Open Source</span>
-        </div>
-
-        <h1 class={styles.title}>
-          Your Free, Local,
-          <br />
-          Open-Source
-          <br />
-          <span class={styles.gradient}>Utility Suite.</span>
-        </h1>
-
-        <p class={styles.description}>
-          Fast, private, and powerful tools for images, video, documents, and
-          more. All processing happens on your machine.
-        </p>
-
-        <div class={styles.actions}>
-          <a href="#tools" class={styles.primaryAction}>
-            Get Started
-            <ArrowRightIcon aria-hidden="true" className={shared.icon} />
-          </a>
-          <a href="/docs/" class={styles.secondaryAction}>
-            How it works
-          </a>
-        </div>
-      </div>
-
-      <!-- Right decorative graphic -->
-      <div class={styles.illustration}>
-        <div class={styles.scene}>
-          <!-- Stacked card layers -->
-          <div class={styles.backWindow}>
-            <div class={styles.windowBody}>
-              <div class={styles.windowHeader}>
-                <div class={styles.closeDot}></div>
-                <div class={styles.minimizeDot}></div>
-                <div class={styles.expandDot}></div>
-              </div>
-              <div class={shared.stackSmall}>
-                <div class={styles.line}></div>
-                <div class={styles.shortLine}></div>
-                <div class={styles.longLine}></div>
-              </div>
-            </div>
-          </div>
-          <div class={styles.frontWindow}>
-            <div class={styles.windowBody}>
-              <div class={styles.windowHeader}>
-                <div class={styles.appIcon}>
-                  <ImageIcon aria-hidden="true" className={shared.checkIcon} />
-                </div>
-                <div class={styles.appName}></div>
-              </div>
-              <div class={styles.tiles}>
-                <div class={styles.indigoTile}></div>
-                <div class={styles.purpleTile}></div>
-                <div class={styles.pinkTile}></div>
-              </div>
-              <div class={styles.controls}>
-                <div class={styles.button}>
-                  <span class={styles.buttonText}>Convert</span>
-                </div>
-                <div class={styles.secondaryControl}></div>
-              </div>
-            </div>
-          </div>
-          <!-- Floating accent dots -->
-          <div class={styles.greenSpark}></div>
-          <div class={styles.purpleSpark}></div>
-          <div class={styles.blueSpark}></div>
-        </div>
-      </div>
+<header class:list={[shared.container, styles.hero]}>
+  <div>
+    <h1>Your local toolbox</h1>
+    <p>
+      <ShieldCheckIcon size={19} aria-hidden="true" /> Free, open source, and
+      private. Files stay on your device.
+    </p>
+    <div class={styles.search}>
+      <MagnifyingGlassIcon size={22} aria-hidden="true" />
+      <input
+        type="search"
+        id="search-input"
+        aria-label="Search tools"
+        placeholder={`Search ${tools.length} tools or describe a task`}
+      />
+      <button data-palette aria-label="Open command palette">
+        <kbd>Ctrl K</kbd>
+      </button>
     </div>
   </div>
-</section>
+  <div class={styles.drop} id="drop-zone">
+    <button id="browse-file">
+      <span class={styles.files} aria-hidden="true">
+        <FilePdfIcon />
+        <FileImageIcon />
+        <FileCsvIcon />
+      </span>
+      <strong>
+        Drop a file or <u>browse</u>
+      </strong>
+      <span>See which tools can open it</span>
+    </button>
+    <input hidden type="file" id="local-file" />
+    <div hidden id="selected-file">
+      <strong></strong>
+      <button id="clear-file">Remove file</button>
+    </div>
+  </div>
+</header>
+<script>
+  import { choicesFor } from "../lib/catalog";
+  import { tools } from "../data/tools";
+  const shortcut = document.querySelector("#search-input + button kbd");
+  if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform))
+    shortcut.textContent = "⌘ K";
+  const zone = document.getElementById("drop-zone")!;
+  const browse = document.getElementById("browse-file")!;
+  const input = document.querySelector<HTMLInputElement>("#local-file")!;
+  const selected = document.getElementById("selected-file")!;
+  let file: File | undefined;
+  function choose(next?: File) {
+    file = next;
+    input.value = "";
+    selected.hidden = !file;
+    browse.hidden = !!file;
+    selected.querySelector("strong")!.textContent = file?.name ?? "";
+    document.dispatchEvent(
+      new CustomEvent("catalog-file", {
+        detail: file ? choicesFor(file.name) : null,
+      }),
+    );
+  }
+  browse.onclick = () => input.click();
+  input.onchange = () => choose(input.files?.[0]);
+  document.getElementById("clear-file")!.onclick = () => {
+    choose();
+    browse.focus();
+  };
+  document.addEventListener("dragover", (e) => {
+    if (e.dataTransfer?.types.includes("Files")) {
+      e.preventDefault();
+      zone.dataset.drag = "true";
+    }
+  });
+  document.addEventListener("dragleave", (e) => {
+    if (!e.relatedTarget) delete zone.dataset.drag;
+  });
+  document.addEventListener("drop", (e) => {
+    delete zone.dataset.drag;
+    if (!e.dataTransfer?.files.length) return;
+    e.preventDefault();
+    if (e.dataTransfer.files.length > 1) {
+      alert("Choose one file at a time.");
+      return;
+    }
+    choose(e.dataTransfer.files[0]);
+    zone.scrollIntoView({ block: "nearest" });
+  });
+  document.getElementById("tools-grid")!.addEventListener("click", (e) => {
+    const link = (e.target as Element).closest("a");
+    if (!file || !link || !tools.some((t) => t.href === link.pathname)) return;
+    e.preventDefault();
+    const source = file;
+    const child = window.open(link.href + "#local-file", "_blank");
+    if (!child) {
+      alert("Allow a new tab to open this file locally.");
+      return;
+    }
+    function ready(event: MessageEvent) {
+      if (
+        event.origin !== location.origin ||
+        event.source !== child ||
+        event.data !== "tool-ready"
+      )
+        return;
+      clearTimeout(timeout);
+      child?.postMessage(source, location.origin);
+      window.removeEventListener("message", ready);
+    }
+    window.addEventListener("message", ready);
+    const timeout = setTimeout(() => {
+      window.removeEventListener("message", ready);
+      if (!child.closed)
+        document.getElementById("catalog-status")!.textContent =
+          "The file transfer timed out. Choose the file again in the new tab.";
+    }, 60000);
+  });
+</script>
