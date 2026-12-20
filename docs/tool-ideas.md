@@ -14,7 +14,7 @@ Research notes from December 2026. The checklists group ideas by suggested devel
 - [ ] **QR Code Scanner** (`/tools/qr-code-scanner`, low effort). Decode pasted screenshots, uploaded images or camera input. Preview links, Wi-Fi details and contacts before taking action. See [scanning from a gallery](https://www.reddit.com/r/AndroidQuestions/comments/1rcm7cq/how_to_scan_qr_code_from_image_in_gallery/) and [reading a code on the same phone](https://www.reddit.com/r/NoStupidQuestions/comments/1b9t42v).
 - [ ] **Image to PDF** (low effort). Reorder photos, receipts and scans and combine them into one PDF.
 - [x] **JSON Diff & Viewer** (`/tools/json-diff-viewer`). Compare API responses while ignoring whitespace and object key order. See [finding differences between JSON files](https://stackoverflow.com/questions/32630692/json-file-comparison-shell-find-differences).
-- [ ] **Text Diff**. Highlight changes in documents, configuration files and code.
+- [x] **Text Diff** (`/tools/text-diff`). Highlight changes in documents, configuration files and code.
 - [ ] **Video Size Compressor** (`/tools/video-compressor`, medium effort). Use FFmpeg to calculate bitrate from a target size, adjust resolution or audio and verify the output. Warn when quality or memory limits make the target impractical. See [fitting a clip under 10 MB](https://www.reddit.com/r/discordapp/comments/1haujp2/plz_help_me_find_a_good_video_compressor/) and [a DIY FFmpeg workflow](https://www.reddit.com/r/discordapp/comments/1l9q4wq).
 
 ## Phase 2. Work with sensitive files locally

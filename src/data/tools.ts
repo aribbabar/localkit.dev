@@ -172,6 +172,15 @@ const catalog: Tool[] = [
     slug: "json-diff-viewer",
   },
   {
+    title: "Text Diff",
+    description:
+      "Compare text and code, highlight changed words and export a unified patch.",
+    icon: "GitDiff",
+    accentColor: "teal",
+    category: "tool",
+    slug: "text-diff",
+  },
+  {
     title: "Image Metadata",
     description:
       "Check photos for GPS coordinates and remove metadata before sharing.",

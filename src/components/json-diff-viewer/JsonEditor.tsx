@@ -1,12 +1,10 @@
-import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
-import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
-import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import EditorFileActions from "../ui/EditorFileActions";
 import { CheckCircleIcon } from "@phosphor-icons/react/dist/ssr/CheckCircle";
 import { WarningCircleIcon } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import type { Mark } from "../../lib/json-locations";
 import { useRef, useMemo, type RefObject, type ReactNode } from "react";
 import { maxBytes, type parseJson } from "../../lib/json-utils";
-import { downloadBlob, formatSize } from "../../lib/files";
+import { formatSize } from "../../lib/files";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import s from "./Json.module.css";
 
@@ -79,7 +77,6 @@ export default function JsonEditor({
   copy: (text: string) => void;
   notify: (text: string) => void;
 }) {
-  const file = useRef<HTMLInputElement>(null);
   const backdrop = useRef<HTMLPreElement>(null);
   const gutter = useRef<HTMLPreElement>(null);
   const drop = useFileDrop(async ([item]) => {
@@ -126,41 +123,17 @@ export default function JsonEditor({
     >
       <div className={s.head}>
         <strong>{label}</strong>
-        <input
-          hidden
-          type="file"
-          ref={file}
+        <EditorFileActions
+          label={label}
+          source={source}
           accept=".json,.txt,application/json"
-          aria-label={"Load " + label}
-          onChange={drop.handleFileInputChange}
-        />
-        <button onClick={() => file.current?.click()}>
-          <FolderOpenIcon />
-          Open file
-        </button>
-        <button
-          title={"Copy " + label}
-          aria-label={"Copy " + label}
-          disabled={!source}
-          onClick={() => copy(source)}
-        >
-          <CopyIcon />
-        </button>
-        <button
-          title={"Download " + label}
-          aria-label={"Download " + label}
-          disabled={!source}
-          onClick={() =>
-            downloadBlob(
-              new Blob([source], { type: "application/json" }),
-              label === "JSON input"
-                ? "data.json"
-                : label.toLowerCase() + ".json",
-            )
+          copy={copy}
+          onFile={drop.handleFileInputChange}
+          mime="application/json"
+          filename={
+            label === "JSON input" ? "data.json" : label.toLowerCase() + ".json"
           }
-        >
-          <DownloadSimpleIcon />
-        </button>
+        />
       </div>
       <div
         className={s.editor}
