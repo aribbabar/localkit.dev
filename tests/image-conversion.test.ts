@@ -83,8 +83,9 @@ describe("Image Conversion Tests", () => {
 
     describe(`Converting ${filename}`, () => {
       for (const target of SUPPORTED_FORMATS) {
-        it(`should convert ${filename} to ${target.ext.toUpperCase()}`, async () => {
-          try {
+        it.skipIf(target.ext === "heic" || target.ext === "heif")(
+          `should convert ${filename} to ${target.ext.toUpperCase()}`,
+          async () => {
             // ICO requires dimensions to be <= 256
             const options = target.ext === "ico" ? { resize: "256x256>" } : {};
             const result = await convertImage(file, target.ext, options);
@@ -95,25 +96,8 @@ describe("Image Conversion Tests", () => {
             expect(result.blob).toBeInstanceOf(Blob);
             expect(result.buffer).toBeInstanceOf(ArrayBuffer);
             expect(result.buffer.byteLength).toBeGreaterThan(0);
-          } catch (error: any) {
-            const msg = error.message;
-            if (
-              msg.includes("unsupported output format") ||
-              msg.includes("is not available in this browser build") ||
-              msg.includes("not available")
-            ) {
-              console.log(
-                `Expected skip: ${filename} to ${target.ext} (${msg})`,
-              );
-              return;
-            }
-            if (msg.includes("NoDecodeDelegateForThisImageFormat")) {
-              console.log(`Expected skip: Cannot read ${filename} (${msg})`);
-              return;
-            }
-            throw error;
-          }
-        });
+          },
+        );
       }
     });
   }

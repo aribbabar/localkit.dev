@@ -1,3 +1,4 @@
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import PagePicker from "../PagePicker";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
@@ -35,9 +36,9 @@ export default function ExtractPages({ file, pageCount }: PdfDocumentProps) {
 
       const output = await lib.extractPages(file, indices);
       setResult(toDownloadFile(output));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Extract error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Extract error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }

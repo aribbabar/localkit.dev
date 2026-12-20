@@ -1,10 +1,11 @@
+import { useClipboard } from "../../hooks/useClipboard";
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "./Shared.module.css";
 import styles from "./TextConverterFields.module.css";
-import { useState, useRef, useEffect, type ReactNode } from "react";
+import { useRef, useEffect, type ReactNode } from "react";
 import { isComposing } from "../../lib/keyboard";
 
 interface Props {
@@ -29,44 +30,16 @@ export default function TextConverterFields({
   onInput,
   onSwap,
 }: Props) {
-  const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
+  const { status, copy, reset: resetCopy } = useClipboard();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const outputRef = useRef<HTMLTextAreaElement>(null);
-  const copyRequest = useRef(0);
-  const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    setStatus("idle");
-    return () => {
-      copyRequest.current++;
-      window.clearTimeout(timer.current);
-    };
-  }, [input, output, mode]);
-
-  function resetCopy() {
-    // A pending clipboard write can finish after the user changes the input or format.
-    copyRequest.current++;
-    window.clearTimeout(timer.current);
-    setStatus("idle");
-  }
-
+  useEffect(resetCopy, [input, output, mode, resetCopy]);
   async function handleCopy() {
-    if (!output) return;
-    resetCopy();
-    const request = copyRequest.current;
-    try {
-      await navigator.clipboard.writeText(output);
-      if (request !== copyRequest.current) return;
-      setStatus("copied");
-      timer.current = window.setTimeout(() => setStatus("idle"), 1500);
-    } catch {
-      if (request !== copyRequest.current) return;
+    if (output && (await copy(output)) === false) {
       outputRef.current?.focus();
       outputRef.current?.select();
-      setStatus("failed");
     }
   }
-
   return (
     <div
       className={shared.sections}

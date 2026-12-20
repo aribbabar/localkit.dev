@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { ArrowsOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowsOut";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowClockwise";
 import { MinusIcon } from "@phosphor-icons/react/dist/ssr/Minus";
@@ -205,12 +206,9 @@ export function ImageAdjustments({
       <div>
         <div className={shared.panelHeader}>
           <h2 className={shared.heading}>Crop edges (%)</h2>
-          <button
-            className={shared.clearButton}
-            onClick={() => change(defaults)}
-          >
+          <Button variant="clear" onClick={() => change(defaults)}>
             Reset image
-          </button>
+          </Button>
         </div>
         <div className={styles.edges}>
           {edges.map((side) => (

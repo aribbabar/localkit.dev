@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import ImageDropZone from "../ui/ImageDropZone";
@@ -16,7 +17,6 @@ import {
 import TraceSettings from "./TraceSettings";
 import TracePreview from "./TracePreview";
 import { useTracing } from "./useTracing";
-import shared from "../ui/Shared.module.css";
 import styles from "./ImageToSvgTool.module.css";
 
 const accept =
@@ -125,8 +125,8 @@ export default function ImageToSvgTool() {
               <PlusIcon />
               Add images
             </button>
-            <button
-              className={shared.clearButton}
+            <Button
+              variant="clear"
               onClick={() => {
                 setFiles([]);
                 select(0);
@@ -135,7 +135,7 @@ export default function ImageToSvgTool() {
               }}
             >
               Clear
-            </button>
+            </Button>
             <span className={styles.name}>
               {batch
                 ? results.length + " of " + files.length + " ready"

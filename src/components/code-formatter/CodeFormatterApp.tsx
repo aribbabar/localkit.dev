@@ -1,3 +1,14 @@
+import { loadSettings, saveSettings } from "./preferences";
+import { useClipboard } from "../../hooks/useClipboard";
+import CodeImageContent from "./CodeImageContent";
+import {
+  NumberOption,
+  ToggleOption,
+  SelectOption,
+  PrettierOptionsPanel,
+  ClangOptionsPanel,
+} from "./FormatterOptions";
+import { downloadBlob } from "../../lib/files";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
 import { ClipboardTextIcon } from "@phosphor-icons/react/dist/ssr/ClipboardText";
 import { GearSixIcon } from "@phosphor-icons/react/dist/ssr/GearSix";
@@ -26,7 +37,6 @@ import {
   THEMES,
   DEFAULT_PRETTIER_OPTIONS,
   DEFAULT_CLANG_OPTIONS,
-  CLANG_PRESETS,
   formatCode,
   highlightCode,
   type PrettierUserOptions,
@@ -36,18 +46,6 @@ import {
 /* ------------------------------------------------------------------ */
 /*  Helpers                                                            */
 /* ------------------------------------------------------------------ */
-
-const STORAGE_KEY = "localkit:code-formatter";
-
-interface SavedSettings {
-  langId: string;
-  themeId: string;
-  prettierOpts: PrettierUserOptions;
-  clangOpts: ClangUserOptions;
-  showLineNumbers: boolean;
-  imageBackground: string;
-  imagePadding: number;
-}
 
 const IMAGE_BACKGROUNDS = [
   {
@@ -91,30 +89,6 @@ const IMAGE_BACKGROUNDS = [
   { id: "transparent", label: "None", css: "transparent" },
 ] as const;
 
-function loadSettings(): Partial<SavedSettings> {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
-    const parsed = JSON.parse(raw);
-    if (parsed.langId && !LANGUAGES.find((l) => l.id === parsed.langId)) {
-      parsed.langId = undefined;
-    }
-    if (!THEMES.some((t) => t.id === parsed.themeId))
-      parsed.themeId = undefined;
-    return parsed;
-  } catch {
-    return {};
-  }
-}
-
-function saveSettings(settings: SavedSettings) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
-  } catch {
-    // Storage full or unavailable
-  }
-}
-
 const languageOptions = LANGUAGES.map(({ id, label, group, filename }) => ({
   id,
   label,
@@ -143,7 +117,8 @@ export default function CodeFormatterApp() {
   const [highlightedHtml, setHighlightedHtml] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [formatting, setFormatting] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copy, status: copyStatus, reset: resetCopy } = useClipboard();
+  const copied = copyStatus === "copied";
   const [showOptions, setShowOptions] = useState(false);
   const [exportingImage, setExportingImage] = useState(false);
   const [showLineNumbers, setShowLineNumbers] = useState(true);
@@ -227,7 +202,7 @@ export default function CodeFormatterApp() {
     setHighlightedHtml("");
     setError(null);
     setFormatting(false);
-    setCopied(false);
+    resetCopy();
     setMode("Code");
   }, [input, langId, prettierOpts, clangOpts]);
   function editInput(text: string) {
@@ -342,34 +317,15 @@ export default function CodeFormatterApp() {
     }
   }, [input, lang, prettierOpts, clangOpts, formatting]);
 
-  const handleCopy = useCallback(() => {
-    if (!output) return;
-    const id = revision.current;
-    navigator.clipboard
-      .writeText(output)
-      .then(() => {
-        if (id !== revision.current) return;
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      })
-      .catch(() => {
-        if (id === revision.current)
-          setError(
-            "Copy failed. Select the formatted code and copy it manually.",
-          );
-      });
-  }, [output]);
-
+  async function handleCopy() {
+    if (output && (await copy(output)) === false)
+      setError("Copy failed. Select the formatted code and copy it manually.");
+  }
   const handleDownload = useCallback(() => {
     if (!output) return;
     const blob = new Blob([output], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
     const ext = lang.filename?.split(".").pop() ?? "txt";
-    a.download = `formatted.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, "formatted." + ext);
   }, [output, lang]);
 
   const handleDownloadImage = useCallback(async () => {
@@ -753,247 +709,5 @@ export default function CodeFormatterApp() {
         </section>
       )}
     </div>
-  );
-}
-/* ------------------------------------------------------------------ */
-/*  Code image content (for Carbon-style export)                       */
-/* ------------------------------------------------------------------ */
-
-/** Inject line number spans into each shiki `<span class="line">` element. */
-function injectLineNumbers(html: string): string {
-  let lineNum = 0;
-  return html.replace(/<span class="line"/g, () => {
-    lineNum++;
-    return `<span class="line" data-line="${lineNum}"`;
-  });
-}
-
-function CodeImageContent({
-  code,
-  highlightedHtml,
-  showLineNumbers,
-}: {
-  code: string;
-  highlightedHtml: string;
-  showLineNumbers: boolean;
-}) {
-  const lineCount = code.split("\n").length;
-  const gutterChars = String(lineCount).length;
-
-  const finalHtml = showLineNumbers
-    ? injectLineNumbers(highlightedHtml)
-    : highlightedHtml;
-
-  return (
-    <div
-      className={showLineNumbers ? styles.numbered : undefined}
-      style={{ "--gutter": gutterChars + "ch" } as React.CSSProperties}
-    >
-      <div
-        className={styles.source}
-        dangerouslySetInnerHTML={{ __html: finalHtml }}
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Prettier Options Panel                                             */
-/* ------------------------------------------------------------------ */
-
-function PrettierOptionsPanel({
-  options,
-  onChange,
-}: {
-  options: PrettierUserOptions;
-  onChange: (opts: PrettierUserOptions) => void;
-}) {
-  const set = <K extends keyof PrettierUserOptions>(
-    key: K,
-    val: PrettierUserOptions[K],
-  ) => onChange({ ...options, [key]: val });
-
-  return (
-    <div className={styles.options}>
-      {options.useTabs && (
-        <NumberOption
-          label="Tab width"
-          value={options.tabWidth}
-          min={1}
-          max={16}
-          onChange={(v) => set("tabWidth", v)}
-        />
-      )}
-      <ToggleOption
-        label="Semicolons"
-        value={options.semi}
-        onChange={(v) => set("semi", v)}
-      />
-
-      <SelectOption
-        label="Trailing Comma"
-        value={options.trailingComma}
-        options={["all", "es5", "none"]}
-        onChange={(v) =>
-          set("trailingComma", v as PrettierUserOptions["trailingComma"])
-        }
-      />
-      <ToggleOption
-        label="Bracket Spacing"
-        value={options.bracketSpacing}
-        onChange={(v) => set("bracketSpacing", v)}
-      />
-      <ToggleOption
-        label="Bracket Same Line"
-        value={options.bracketSameLine}
-        onChange={(v) => set("bracketSameLine", v)}
-      />
-      <SelectOption
-        label="Arrow Parens"
-        value={options.arrowParens}
-        options={["always", "avoid"]}
-        onChange={(v) =>
-          set("arrowParens", v as PrettierUserOptions["arrowParens"])
-        }
-      />
-      <SelectOption
-        label="Prose Wrap"
-        value={options.proseWrap}
-        options={["always", "never", "preserve"]}
-        onChange={(v) =>
-          set("proseWrap", v as PrettierUserOptions["proseWrap"])
-        }
-      />
-      <ToggleOption
-        label="Single Attr / Line"
-        value={options.singleAttributePerLine}
-        onChange={(v) => set("singleAttributePerLine", v)}
-      />
-      <SelectOption
-        label="End of Line"
-        value={options.endOfLine}
-        options={["lf", "crlf", "cr", "auto"]}
-        onChange={(v) =>
-          set("endOfLine", v as PrettierUserOptions["endOfLine"])
-        }
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  clang-format Options Panel                                         */
-/* ------------------------------------------------------------------ */
-
-function ClangOptionsPanel({
-  options,
-  onChange,
-}: {
-  options: ClangUserOptions;
-  onChange: (opts: ClangUserOptions) => void;
-}) {
-  const set = <K extends keyof ClangUserOptions>(
-    key: K,
-    val: ClangUserOptions[K],
-  ) => onChange({ ...options, [key]: val });
-
-  return (
-    <div className={styles.options}>
-      <SelectOption
-        label="Base Style"
-        value={options.preset}
-        options={[...CLANG_PRESETS]}
-        onChange={(v) => set("preset", v as ClangUserOptions["preset"])}
-      />
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/*  Shared option controls                                             */
-/* ------------------------------------------------------------------ */
-
-function ToggleOption({
-  label,
-  value,
-  onChange,
-}: {
-  label: string;
-  value: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <label className={styles.switchLabel}>
-      <span>{label}</span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={value}
-        onClick={() => onChange(!value)}
-        className={`${styles.switch} ${value ? styles.enabled : styles.disabled}`}
-      >
-        <span
-          className={`${styles.thumb} ${value ? styles.thumbOn : styles.thumbOff}`}
-        />
-      </button>
-    </label>
-  );
-}
-
-function NumberOption({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-}: {
-  label: string;
-  value: number;
-  onChange: (v: number) => void;
-  min: number;
-  max: number;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <label>
-      <span>{label}</span>
-      <input
-        type="number"
-        value={draft ?? value}
-        onBlur={() => setDraft(null)}
-        min={min}
-        max={max}
-        onChange={(e) => {
-          setDraft(e.target.value);
-          if (e.target.validity.valid && e.target.value)
-            onChange(e.target.valueAsNumber);
-        }}
-      />
-    </label>
-  );
-}
-
-function SelectOption({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: string;
-  options: string[];
-  onChange: (v: string) => void;
-}) {
-  return (
-    <label>
-      <span>{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
-    </label>
   );
 }

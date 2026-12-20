@@ -1,0 +1,22 @@
+.slider {
+  display: grid;
+}
+.range {
+  accent-color: var(--color-accent-purple);
+  cursor: pointer;
+}
+.range::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    to right,
+    var(--color-accent-purple) var(--progress),
+    var(--color-border-card-hover) var(--progress)
+  );
+}
+.range::-webkit-slider-thumb {
+  margin-top: -6px;
+}
+.range {
+  height: 16px;
+}

@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { ExportIcon } from "@phosphor-icons/react/dist/ssr/Export";
 import { FileDocIcon } from "@phosphor-icons/react/dist/ssr/FileDoc";
 import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
@@ -206,13 +207,9 @@ function SingleDocument({
           </p>
         </div>
         {files.length === 1 && (
-          <button
-            type="button"
-            className={shared.clearButton}
-            onClick={onClear}
-          >
+          <Button type="button" variant="clear" onClick={onClear}>
             Change file
-          </button>
+          </Button>
         )}
       </div>
       {error ? (

@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { compareJson, jsonPatch } from "../src/lib/json-diff";
 import { parseJson } from "../src/lib/json-utils";
-import original from "./json/original.json";
-import modified from "./json/modified.json";
+import original from "../src/components/json-diff-viewer/original.json";
+import modified from "../src/components/json-diff-viewer/modified.json";
 import reordered from "./json/reordered.json";
 
 describe("JSON viewer", () => {

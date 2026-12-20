@@ -1,3 +1,18 @@
+import {
+  VIDEO_FORMATS,
+  QUALITY_PRESETS,
+  RESOLUTION_OPTIONS,
+  FRAMERATE_OPTIONS,
+  AUDIO_BITRATE_OPTIONS,
+  PRESET_OPTIONS,
+  CONVERSION_MODE_OPTIONS,
+  ACCEPTED_VIDEO_INPUT,
+  isAudioOnlyFormat,
+} from "../../lib/video-options";
+import { FormField } from "../ui/FormField";
+import { Button } from "../ui/Button";
+import { Progress } from "../ui/Progress";
+import { errorMessage } from "../../lib/errors";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
@@ -15,15 +30,7 @@ import type {
   VideoConvertOptions,
 } from "../../lib/ffmpeg";
 
-let ffmpegLib: typeof import("../../lib/ffmpeg") | null = null;
-
-async function getFFmpegLib() {
-  if (!ffmpegLib) {
-    ffmpegLib = await import("../../lib/ffmpeg");
-  }
-  return ffmpegLib;
-}
-
+const getFFmpegLib = () => import("../../lib/ffmpeg");
 function formatStrategy(file: ConvertedVideoFile): string {
   return file.strategy === "transcode" ? "Transcoded" : "Converted";
 }
@@ -45,9 +52,12 @@ export default function VideoConverterTool() {
     [],
   );
 
-  const [isConverting, setIsConverting] = useState(false);
-  const [isZipping, setIsZipping] = useState(false);
-  const [loadingFFmpeg, setLoadingFFmpeg] = useState(false);
+  const [phase, setPhase] = useState<
+    "idle" | "loading" | "converting" | "zipping"
+  >("idle");
+  const loadingFFmpeg = phase === "loading";
+  const isConverting = loadingFFmpeg || phase === "converting";
+  const isZipping = phase === "zipping";
   const [warmingFFmpeg, setWarmingFFmpeg] = useState(false);
   const [ffmpegEngine, setFfmpegEngine] = useState<FFmpegEngine | null>(null);
   const [canUseThreads, setCanUseThreads] = useState(true);
@@ -113,8 +123,8 @@ export default function VideoConverterTool() {
       .then((engine) => {
         setFfmpegEngine(engine);
       })
-      .catch((err: any) => {
-        enqueueLog(`FFmpeg warmup failed: ${err?.message ?? String(err)}`);
+      .catch((err: unknown) => {
+        enqueueLog(`FFmpeg warmup failed: ${errorMessage(err)}`);
         warmPromiseRef.current = null;
       })
       .finally(() => {
@@ -145,11 +155,10 @@ export default function VideoConverterTool() {
   }
 
   async function convertFiles() {
-    if (!selectedFiles.length || isConverting) return;
+    if (!selectedFiles.length || phase !== "idle") return;
 
     reportError("");
-    setIsConverting(true);
-    setLoadingFFmpeg(true);
+    setPhase("loading");
     setConvertedFiles([]);
     setLogs([]);
     logBufferRef.current = [];
@@ -179,7 +188,7 @@ export default function VideoConverterTool() {
         preset: selectedPreset,
         muteAudio: !includeAudio,
       };
-      setLoadingFFmpeg(false);
+      setPhase("converting");
 
       const results = await lib.convertBatch(
         selectedFiles,
@@ -195,11 +204,10 @@ export default function VideoConverterTool() {
       flushLogs();
       setFfmpegEngine(lib.getSelectedFFmpegEngine());
       setConvertedFiles(results);
-    } catch (err: any) {
-      reportError(`Conversion error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      reportError(`Conversion error: ${errorMessage(err)}`);
     } finally {
-      setIsConverting(false);
-      setLoadingFFmpeg(false);
+      setPhase("idle");
     }
   }
 
@@ -208,80 +216,19 @@ export default function VideoConverterTool() {
   }
 
   async function downloadAll() {
-    if (convertedFiles.length < 2 || isZipping) return;
+    if (convertedFiles.length < 2 || phase !== "idle") return;
 
-    setIsZipping(true);
+    setPhase("zipping");
     try {
       await downloadZip(convertedFiles, "localkit-converted-videos.zip");
-    } catch (err: any) {
-      reportError(`Zip error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      reportError(`Zip error: ${errorMessage(err)}`);
     } finally {
-      setIsZipping(false);
+      setPhase("idle");
     }
   }
 
-  const lib = ffmpegLib;
-  const VIDEO_FORMATS = lib?.VIDEO_FORMATS ?? [
-    { ext: "mp4", label: "MP4", mime: "video/mp4" },
-    { ext: "webm", label: "WebM", mime: "video/webm" },
-    { ext: "avi", label: "AVI", mime: "video/x-msvideo" },
-    { ext: "mkv", label: "MKV", mime: "video/x-matroska" },
-    { ext: "mov", label: "MOV", mime: "video/quicktime" },
-    { ext: "flv", label: "FLV", mime: "video/x-flv" },
-    { ext: "ogv", label: "OGV", mime: "video/ogg" },
-    { ext: "ts", label: "TS", mime: "video/mp2t" },
-    { ext: "gif", label: "GIF", mime: "image/gif" },
-    { ext: "mp3", label: "MP3 (audio)", mime: "audio/mpeg" },
-    { ext: "wav", label: "WAV (audio)", mime: "audio/wav" },
-    { ext: "ogg", label: "OGG (audio)", mime: "audio/ogg" },
-    { ext: "aac", label: "AAC (audio)", mime: "audio/aac" },
-    { ext: "flac", label: "FLAC (audio)", mime: "audio/flac" },
-  ];
-  const QUALITY_PRESETS = lib?.QUALITY_PRESETS ?? [
-    { value: "18", label: "High (CRF 18)" },
-    { value: "23", label: "Medium (CRF 23)" },
-    { value: "28", label: "Low (CRF 28)" },
-    { value: "35", label: "Very Low (CRF 35)" },
-  ];
-  const RESOLUTION_OPTIONS = lib?.RESOLUTION_OPTIONS ?? [
-    { value: "", label: "Original" },
-    { value: "1920x1080", label: "1080p" },
-    { value: "1280x720", label: "720p" },
-    { value: "854x480", label: "480p" },
-    { value: "640x360", label: "360p" },
-  ];
-  const FRAMERATE_OPTIONS = lib?.FRAMERATE_OPTIONS ?? [
-    { value: 0, label: "Original" },
-    { value: 60, label: "60 fps" },
-    { value: 30, label: "30 fps" },
-    { value: 24, label: "24 fps" },
-    { value: 15, label: "15 fps" },
-  ];
-  const AUDIO_BITRATE_OPTIONS = lib?.AUDIO_BITRATE_OPTIONS ?? [
-    { value: "", label: "Default" },
-    { value: "320k", label: "320 kbps" },
-    { value: "256k", label: "256 kbps" },
-    { value: "192k", label: "192 kbps" },
-    { value: "128k", label: "128 kbps" },
-    { value: "96k", label: "96 kbps" },
-    { value: "64k", label: "64 kbps" },
-  ];
-  const PRESET_OPTIONS = lib?.PRESET_OPTIONS ?? [
-    { value: "ultrafast", label: "Ultrafast" },
-    { value: "fast", label: "Fast" },
-    { value: "medium", label: "Medium" },
-    { value: "slow", label: "Slow (better compression)" },
-  ];
-  const CONVERSION_MODE_OPTIONS = lib?.CONVERSION_MODE_OPTIONS ?? [
-    { value: "fast", label: "Fast", description: "Faster transcode" },
-    { value: "balanced", label: "Balanced", description: "Re-encode normally" },
-    { value: "small", label: "Small", description: "Prefer compression" },
-  ];
-
-  const isAudioOnly =
-    lib?.isAudioOnlyFormat(outputFormat) ??
-    ["mp3", "wav", "ogg", "aac", "flac"].includes(outputFormat);
-
+  const isAudioOnly = isAudioOnlyFormat(outputFormat);
   const isGif = outputFormat === "gif";
   const includeAudio = !isGif && (isAudioOnly || !muteAudio);
   const supportsPreset = !isAudioOnly && !isGif && outputFormat !== "webm";
@@ -297,9 +244,9 @@ export default function VideoConverterTool() {
       <ConverterWorkspace
         kind="video"
         files={selectedFiles}
-        accept="video/*,.mp4,.webm,.avi,.mkv,.mov,.flv,.ogv,.ts,.mpeg,.mpg,.3gp,.wmv,.m4v"
+        accept={ACCEPTED_VIDEO_INPUT}
         hint="MP4, WebM, AVI, MKV, MOV, FLV, OGV, TS, and more"
-        disabled={isConverting}
+        disabled={phase !== "idle"}
         onAdd={addFiles}
         onClear={clearFiles}
         onRemove={removeFile}
@@ -309,10 +256,7 @@ export default function VideoConverterTool() {
 
           <div className={shared.stack}>
             {/* Output format */}
-            <div>
-              <label htmlFor="output-format" className={shared.fieldLabel}>
-                Output Format
-              </label>
+            <FormField id="output-format" label="Output Format">
               <select
                 id="output-format"
                 value={outputFormat}
@@ -338,7 +282,7 @@ export default function VideoConverterTool() {
                   )}
                 </optgroup>
               </select>
-            </div>
+            </FormField>
 
             {supportsPreset && (
               <div>
@@ -374,10 +318,7 @@ export default function VideoConverterTool() {
                 {!isAudioOnly && (
                   <>
                     {!isGif && (
-                      <div>
-                        <label htmlFor="quality" className={shared.fieldLabel}>
-                          Quality
-                        </label>
+                      <FormField id="quality" label="Quality">
                         <select
                           id="quality"
                           value={quality}
@@ -390,12 +331,9 @@ export default function VideoConverterTool() {
                             </option>
                           ))}
                         </select>
-                      </div>
+                      </FormField>
                     )}
-                    <div>
-                      <label htmlFor="resolution" className={shared.fieldLabel}>
-                        Resolution
-                      </label>
+                    <FormField id="resolution" label="Resolution">
                       <select
                         id="resolution"
                         value={resolution}
@@ -408,13 +346,10 @@ export default function VideoConverterTool() {
                           </option>
                         ))}
                       </select>
-                    </div>
+                    </FormField>
 
                     {/* Frame rate */}
-                    <div>
-                      <label htmlFor="framerate" className={shared.fieldLabel}>
-                        Frame Rate
-                      </label>
+                    <FormField id="framerate" label="Frame Rate">
                       <select
                         id="framerate"
                         value={frameRate}
@@ -427,14 +362,11 @@ export default function VideoConverterTool() {
                           </option>
                         ))}
                       </select>
-                    </div>
+                    </FormField>
 
                     {/* Encoding preset */}
                     {supportsPreset && conversionMode === "balanced" && (
-                      <div>
-                        <label htmlFor="preset" className={shared.fieldLabel}>
-                          Encoding Speed
-                        </label>
+                      <FormField id="preset" label="Encoding Speed">
                         <select
                           id="preset"
                           value={preset}
@@ -447,7 +379,7 @@ export default function VideoConverterTool() {
                             </option>
                           ))}
                         </select>
-                      </div>
+                      </FormField>
                     )}
 
                     {!isGif && (
@@ -504,11 +436,13 @@ export default function VideoConverterTool() {
           </div>
 
           {/* Convert button */}
-          <button
+          <Button
             type="button"
             onClick={convertFiles}
-            disabled={isConverting}
-            className={styles.convert}
+            disabled={phase !== "idle"}
+            variant="primary"
+            accent="blue"
+            busy={isConverting}
           >
             <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
             {isConverting
@@ -518,7 +452,7 @@ export default function VideoConverterTool() {
               : warmingFFmpeg
                 ? "Warming FFmpeg..."
                 : "Convert"}
-          </button>
+          </Button>
         </div>
       </ConverterWorkspace>
 
@@ -533,14 +467,11 @@ export default function VideoConverterTool() {
               {progress.fileIndex}/{progress.total}
             </span>
           </div>
-          <div className={shared.progressTrack}>
-            <div
-              className={styles.progress}
-              style={{
-                width: `${Math.round(overallProgress)}%`,
-              }}
-            />
-          </div>
+          <Progress
+            label="Converting"
+            fillClassName={styles.progress}
+            value={overallProgress}
+          />
           {!loadingFFmpeg && (
             <p className={styles.note}>
               File {Math.min(progress.fileIndex + 1, progress.total)} of{" "}
@@ -558,18 +489,13 @@ export default function VideoConverterTool() {
           <div className={shared.sectionHeader}>
             <h3 className={shared.successTitle}>Conversion Complete</h3>
             {convertedFiles.length > 1 && (
-              <button
-                type="button"
-                onClick={downloadAll}
-                disabled={isZipping}
-                className={shared.secondaryButton}
-              >
+              <Button type="button" onClick={downloadAll} busy={isZipping}>
                 <DownloadSimpleIcon
                   aria-hidden="true"
                   className={shared.actionIcon}
                 />
                 {isZipping ? "Zipping..." : "Download ZIP"}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -595,13 +521,13 @@ export default function VideoConverterTool() {
                       : ""}
                   </p>
                 </div>
-                <button
+                <Button
                   type="button"
                   onClick={() => downloadFile(convertedFiles[index])}
-                  className={shared.downloadButton}
+                  variant="download"
                 >
                   Save
-                </button>
+                </Button>
               </div>
             ))}
           </div>

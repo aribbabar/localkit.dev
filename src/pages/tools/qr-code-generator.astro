@@ -1,11 +1,8 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { QrCodeIcon } from "@phosphor-icons/react/dist/ssr/QrCode";
 import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import QrCodeGeneratorApp from "../../components/qr-code-generator/QrCodeGeneratorApp";
 
 const pageTitle =
@@ -39,37 +36,19 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="QR Code Generator"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/qr-code-generator.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.tealBadge}>
+    <QrCodeIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <QrCodeIcon aria-hidden="true" className={shared.tealIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>QR Code Generator</h1>
-        </div>
-      </div>
-
-      <QrCodeGeneratorApp client:load />
-      <a class={styles.compactBackLink} href="/tools/qr-code-scanner/">
-        Verify a code with QR Code Scanner
-      </a>
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <QrCodeGeneratorApp client:load />
+  <a class={styles.compactBackLink} href="/tools/qr-code-scanner/">
+    Verify a code with QR Code Scanner
+  </a>
+</ToolPage>

@@ -1,3 +1,5 @@
+import { downloadBlob } from "../../lib/files";
+import { Button } from "../ui/Button";
 import { useState, useRef, useEffect } from "react";
 import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
 import { WaveformIcon } from "@phosphor-icons/react/dist/ssr/Waveform";
@@ -157,16 +159,12 @@ export default function AudioToTextTool() {
   }
 
   function download(format: Format) {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([serialize(cues, format)], {
-        type:
-          format === "json" ? "application/json" : "text/plain;charset=utf-8",
-      }),
+    const mime =
+      format === "json" ? "application/json" : "text/plain;charset=utf-8";
+    downloadBlob(
+      new Blob([serialize(cues, format)], { type: mime }),
+      file!.name.replace(/\.[^.]+$/, "") + "." + format,
     );
-    a.download = file!.name.replace(/\.[^.]+$/, "") + "." + format;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }
 
   return (
@@ -211,13 +209,13 @@ export default function AudioToTextTool() {
         <div className={shared.panel}>
           <div className={shared.panelHeader}>
             <strong className={styles.name}>{file.name}</strong>
-            <button
-              className={shared.clearButton}
+            <Button
+              variant="clear"
               disabled={!!status}
               onClick={() => choose()}
             >
               Remove
-            </button>
+            </Button>
           </div>
           {url && (
             <audio
@@ -325,15 +323,15 @@ export default function AudioToTextTool() {
             <h2 className={shared.sectionTitle}>Transcript</h2>
             <div className={styles.exports}>
               {formats.map((f) => (
-                <button
+                <Button
                   key={f}
                   disabled={!cues.some((c) => c.text.trim())}
-                  className={shared.secondaryButton}
+
                   onClick={() => download(f)}
                   aria-label={"Download " + f.toUpperCase()}
                 >
                   {f.toUpperCase()}
-                </button>
+                </Button>
               ))}
             </div>
           </div>

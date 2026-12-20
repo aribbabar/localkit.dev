@@ -1,11 +1,15 @@
+import { RangeField } from "../ui/RangeField";
+import { useQrPreview } from "./useQrPreview";
+import { Choices, ColorInput, ShapeIcon } from "./QrControls";
+import SegmentedControl from "../ui/SegmentedControl";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
 import { ClipboardTextIcon } from "@phosphor-icons/react/dist/ssr/ClipboardText";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import shared from "../ui/Shared.module.css";
-import { useRestorePreferences } from "../../hooks/useRestorePreferences";
-import { useEffect, useRef, useState } from "react";
+import { useSavedPreferences } from "../../hooks/useRestorePreferences";
+import { useRef, useState } from "react";
 import {
   DEFAULT_QR_CODE_GENERATOR_DATA,
   DEFAULT_QR_CODE_GENERATOR_PREFERENCES,
@@ -19,14 +23,6 @@ import {
   type QrExportExtension,
 } from "./preferences";
 import styles from "./QrCodeGenerator.module.css";
-
-type QrCodeStylingInstance = {
-  append: (container: HTMLElement) => void;
-  download: (options: {
-    name?: string;
-    extension?: QrExportExtension;
-  }) => Promise<void>;
-};
 
 const DOT_OPTIONS: Array<{ value: QrDotType; label: string }> = [
   { value: "rounded", label: "Rounded" },
@@ -81,155 +77,27 @@ export default function QrCodeGeneratorApp() {
   const [data, setData] = useState(DEFAULT_QR_CODE_GENERATOR_DATA);
   const [preferences, setPreferences] = useState(savedPreferences);
   const [logoFile, setLogoFile] = useState<File | null>(null);
-  const [isReady, setIsReady] = useState(false);
-  const [status, setStatus] = useState("");
   const [view, setView] = useState("Quick");
   const [pasteError, setPasteError] = useState(false);
   const [logoUrl, setLogoUrl] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const qrRef = useRef<QrCodeStylingInstance | null>(null);
-
-  const logoSource = logoFile || preferences.imageUrl.trim();
-  const [logo, setLogo] = useState<{
-    source: string | File;
-    url: string;
-  } | null>(null);
-  useEffect(() => {
-    if (!logoSource) return;
-    const controller = new AbortController();
-    let url = "";
-    async function loadLogo() {
-      try {
-        let blob: Blob;
-        if (typeof logoSource === "string") {
-          if (!/^https?:\/\//i.test(logoSource)) throw new Error("Invalid URL");
-          const response = await fetch(logoSource, {
-            signal: controller.signal,
-            credentials: "omit",
-            referrerPolicy: "no-referrer",
-          });
-          if (!response.ok) throw new Error("Logo unavailable");
-          blob = await response.blob();
-        } else {
-          blob = logoSource;
-        }
-        if (controller.signal.aborted) return;
-        url = URL.createObjectURL(blob);
-        const image = new Image();
-        image.src = url;
-        await image.decode();
-        if (!controller.signal.aborted) setLogo({ source: logoSource, url });
-      } catch {
-        if (!controller.signal.aborted)
-          setLogo({ source: logoSource, url: "" });
-      }
-    }
-    loadLogo();
-    return () => {
-      controller.abort();
-      if (url) URL.revokeObjectURL(url);
-      setLogo(null);
-    };
-  }, [logoSource]);
-
-  const preferencesReady = useRestorePreferences(
+  const {
+    previewRef,
+    isReady,
+    status,
+    logoSource,
+    downloadQrCode,
+    clearStatus,
+  } = useQrPreview(data, preferences, logoFile);
+  const ready = useSavedPreferences(
     loadQrCodeGeneratorPreferences,
     (value) => {
       setPreferences(value);
       setLogoUrl(value.imageUrl);
     },
+    preferences,
+    saveQrCodeGeneratorPreferences,
   );
-  useEffect(() => {
-    if (!preferencesReady) return;
-    saveQrCodeGeneratorPreferences(preferences);
-  }, [preferencesReady, preferences]);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function renderQrCode() {
-      const container = previewRef.current;
-      if (!container) return;
-
-      setIsReady(false);
-      setStatus("");
-      container.replaceChildren();
-      qrRef.current = null;
-      if (!data.trim()) {
-        setStatus("Enter a link or text.");
-        return;
-      }
-      if (preferences.margin * 2 >= preferences.size) {
-        setStatus("Reduce the margin or increase the size.");
-        return;
-      }
-      try {
-        const { default: QRCodeStyling } = await import("qr-code-styling");
-        if (cancelled) return;
-
-        if (logoSource) {
-          if (logo?.source !== logoSource) return;
-          if (!logo.url) {
-            setStatus(
-              "Could not load the logo. Replace or remove it in Customize.",
-            );
-            return;
-          }
-        }
-        const qrCode = new QRCodeStyling({
-          width: preferences.size,
-          height: preferences.size,
-          type: "svg",
-          shape: preferences.shape,
-          data: data.trim(),
-          image: logoSource ? logo?.url : undefined,
-          margin: preferences.margin,
-          qrOptions: {
-            errorCorrectionLevel: preferences.errorCorrectionLevel,
-          },
-          dotsOptions: {
-            color: preferences.dotColor,
-            type: preferences.dotType,
-          },
-          cornersSquareOptions: {
-            color: preferences.cornerSquareColor,
-            type: preferences.cornerSquareType,
-          },
-          cornersDotOptions: {
-            color: preferences.cornerDotColor,
-            type: preferences.cornerDotType,
-          },
-          backgroundOptions: {
-            color: preferences.backgroundColor,
-          },
-          imageOptions: {
-            crossOrigin: "anonymous",
-            hideBackgroundDots: preferences.hideBackgroundDots,
-            imageSize: preferences.imageSize,
-            margin: preferences.imageMargin,
-            saveAsBlob: true,
-          },
-        });
-
-        if (logoSource) await qrCode.getRawData("svg");
-        if (cancelled) return;
-        qrCode.append(container);
-        qrRef.current = qrCode;
-        setIsReady(true);
-      } catch {
-        if (!cancelled) {
-          setStatus("Could not render the QR code with these settings.");
-        }
-      }
-    }
-
-    renderQrCode();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [data, logoSource, preferences, logo]);
 
   function updatePreference<K extends keyof QrCodeGeneratorPreferences>(
     key: K,
@@ -248,37 +116,20 @@ export default function QrCodeGeneratorApp() {
     setLogoUrl("");
     setPasteError(false);
     setView("Quick");
-    setStatus("");
-  }
-
-  async function downloadQrCode() {
-    if (!qrRef.current || !isReady) return;
-    setStatus("");
-    try {
-      await qrRef.current.download({
-        name: "localkit-qr-code",
-        extension: preferences.exportExtension,
-      });
-    } catch {
-      setStatus("Download failed. Try removing the logo or using PNG.");
-    }
+    clearStatus();
   }
 
   return (
     <div className={styles.workspace}>
       <div className={shared.toolbar}>
-        <div role="group" aria-label="QR settings" className={shared.segments}>
-          {["Quick", "Customize"].map((mode) => (
-            <button
-              key={mode}
-              className={styles.choice}
-              aria-pressed={mode === view}
-              onClick={() => setView(mode)}
-            >
-              {mode}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          variant="custom"
+          optionClassName={styles.choice}
+          label="QR settings"
+          options={["Quick", "Customize"]}
+          value={view}
+          onChange={setView}
+        />
         <button className={styles.action} onClick={resetToDefaults}>
           <ArrowCounterClockwiseIcon size={16} />
           Reset
@@ -310,6 +161,7 @@ export default function QrCodeGeneratorApp() {
             </div>
             <textarea
               id="qr-data"
+              readOnly={!ready}
               className={shared.input}
               value={data}
               rows={2}
@@ -328,19 +180,23 @@ export default function QrCodeGeneratorApp() {
             {view === "Quick" ? (
               <>
                 <div className={styles.pair}>
-                  <NumberSlider
+                  <RangeField
+                    className={styles.field}
+                    valueClassName={styles.value}
                     label="Size"
                     min={160}
                     max={720}
-                    suffix="px"
+                    unit="px"
                     value={preferences.size}
                     onChange={(v) => updatePreference("size", v)}
                   />
-                  <NumberSlider
+                  <RangeField
+                    className={styles.field}
+                    valueClassName={styles.value}
                     label="Margin"
                     min={0}
                     max={80}
-                    suffix="px"
+                    unit="px"
                     value={preferences.margin}
                     onChange={(v) => updatePreference("margin", v)}
                   />
@@ -506,19 +362,23 @@ export default function QrCodeGeneratorApp() {
                 {logoSource && (
                   <>
                     <div className={styles.pair}>
-                      <NumberSlider
+                      <RangeField
+                        className={styles.field}
+                        valueClassName={styles.value}
                         label="Logo size"
                         min={10}
                         max={50}
-                        suffix="%"
+                        unit="%"
                         value={Math.round(preferences.imageSize * 100)}
                         onChange={(v) => updatePreference("imageSize", v / 100)}
                       />
-                      <NumberSlider
+                      <RangeField
+                        className={styles.field}
+                        valueClassName={styles.value}
                         label="Logo margin"
                         min={0}
                         max={40}
-                        suffix="px"
+                        unit="px"
                         value={preferences.imageMargin}
                         onChange={(v) => updatePreference("imageMargin", v)}
                       />
@@ -582,139 +442,6 @@ export default function QrCodeGeneratorApp() {
           </div>
           {isReady && status && <span role="status">{status}</span>}
         </section>
-      </div>
-    </div>
-  );
-}
-
-function Choices<T extends string>({
-  label,
-  options,
-  value,
-  change,
-}: {
-  label: string;
-  options: Array<{ value: T; label: string; detail?: string }>;
-  value: T;
-  change: (v: T) => void;
-}) {
-  return (
-    <div className={styles.field}>
-      <span className={shared.label}>{label}</span>
-      <div className={styles.choices} role="group" aria-label={label}>
-        {options.map((option) => (
-          <button
-            key={option.value}
-            className={styles.choice}
-            aria-pressed={option.value === value}
-            onClick={() => change(option.value)}
-          >
-            {option.detail ? (
-              <>
-                <span className={styles.long}>{option.label}</span>
-                <span className={styles.short}>{option.value}</span>
-                <span className={styles.detail}>{option.detail}</span>
-              </>
-            ) : (
-              option.label
-            )}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function ShapeIcon({ kind, value }: { kind: string; value: QrCornerDotType }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={styles.symbol}
-      data-kind={kind}
-      data-shape={value}
-    >
-      {Array.from(
-        { length: kind === "dotType" ? 4 : value === "dots" ? 9 : 1 },
-        (_, i) => (
-          <i key={i} />
-        ),
-      )}
-    </span>
-  );
-}
-
-function NumberSlider({
-  label,
-  max,
-  min,
-  onChange,
-  suffix,
-  value,
-}: {
-  label: string;
-  max: number;
-  min: number;
-  onChange: (value: number) => void;
-  suffix: string;
-  value: number;
-}) {
-  return (
-    <label className={styles.field}>
-      <span className={shared.toolbar}>
-        <span className={shared.label}>{label}</span>
-        <span className={styles.value}>
-          {value}
-          {suffix}
-        </span>
-      </span>
-      <input
-        aria-label={label}
-        type="range"
-        min={min}
-        max={max}
-        value={value}
-        onChange={(e) => onChange(e.target.valueAsNumber)}
-      />
-    </label>
-  );
-}
-
-function ColorInput({
-  label,
-  onChange,
-  value,
-  compact,
-}: {
-  label: string;
-  onChange: (value: string) => void;
-  value: string;
-  compact?: boolean;
-}) {
-  const [draft, setDraft] = useState<string | null>(null);
-  return (
-    <div className={styles.field}>
-      {!compact && <span className={shared.label}>{label}</span>}
-      <div className={styles.color}>
-        <input
-          aria-label={label + " color picker"}
-          type="color"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-        />
-        <input
-          aria-label={label + " hex value"}
-          type="text"
-          value={draft ?? value}
-          maxLength={7}
-          spellCheck={false}
-          onChange={(e) => {
-            const next = e.target.value;
-            setDraft(next);
-            if (/^#?[0-9a-f]{6}$/i.test(next))
-              onChange(next.startsWith("#") ? next : "#" + next);
-          }}
-          onBlur={() => setDraft(null)}
-        />
       </div>
     </div>
   );

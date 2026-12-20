@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import OpenIn from "./OpenIn";
 import { csv } from "../../lib/csv";
 import { useState } from "react";
@@ -88,13 +89,10 @@ export default function BatchPreview({
                 delimiter: ",",
               })}
             />
-            <button
-              className={ui.secondaryButton}
-              onClick={() => downloadBlob(file.blob, file.name)}
-            >
+            <Button onClick={() => downloadBlob(file.blob, file.name)}>
               <DownloadSimpleIcon />
               Download {file.name.endsWith(".tsv") ? "TSV" : "CSV"}
-            </button>
+            </Button>
           </div>
           {file.headers.length ? (
             <Preview key={current} sheet={file} />

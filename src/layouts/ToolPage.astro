@@ -1,0 +1,98 @@
+---
+import type { ComponentProps } from "astro/types";
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import Layout from "./Layout.astro";
+import Navbar from "../components/Navbar.astro";
+import Footer from "../components/Footer.astro";
+import shared from "../components/ui/Shared.module.css";
+import styles from "./ToolPage.module.css";
+
+const surfaces = {
+  compact: [styles.compactPage, shared.fieldGroup],
+  standard: [shared.page, shared.pageHeader],
+  wide: [shared.page, styles.toolHeading],
+  pay: [styles.payPage, styles.toolHeading],
+  collage: [shared.page + " " + styles.collagePage, styles.collageHeader],
+};
+const effects = {
+  image: [shared.imageGlow, shared.imageHalo],
+  video: [styles.videoGlow, shared.imageHalo],
+  privacy: [shared.upperGlow, shared.lowerGlow],
+  formatter: [styles.formatterGlow, shared.lowerHalo],
+  pay: [styles.payGlow, styles.payHalo],
+  collage: [shared.imageGlow, shared.lowerHalo],
+};
+type Props = ComponentProps<typeof Layout> & {
+  heading: string;
+  variant?: keyof typeof surfaces;
+  effect?: keyof typeof effects;
+  privacy?: string;
+  jsonLd?: object;
+};
+const {
+  heading,
+  variant = "compact",
+  effect,
+  privacy,
+  jsonLd,
+  ...meta
+} = Astro.props;
+const [page, header] = surfaces[variant];
+---
+
+<Layout {...meta}>
+  <Fragment slot="head">
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+    <slot name="head" />
+  </Fragment>
+  <Navbar />
+  <main class={page}>
+    {effect && (
+      <div class={shared.effects}>
+        {effects[effect].map((cls) => (
+          <div class={cls}></div>
+        ))}
+      </div>
+    )}
+    <div class={shared.container}>
+      <div class={header}>
+        <a
+          href="/"
+          class={
+            variant === "compact" ? styles.compactBackLink : shared.backLink
+          }
+        >
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />{" "}
+          Back to tools
+        </a>
+        <div class={privacy ? styles.titleRow : shared.row}>
+          {privacy ? (
+            <>
+              <div class={shared.row}>
+                <slot name="icon" />
+                <h1 class={shared.pageTitle}>{heading}</h1>
+              </div>
+              <div class={shared.privacyBadge}>
+                <ShieldCheckIcon
+                  aria-hidden="true"
+                  className={shared.privacyIcon}
+                />
+                <span class={shared.description}>{privacy}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <slot name="icon" />
+              <h1 class={shared.pageTitle}>{heading}</h1>
+            </>
+          )}
+        </div>
+      </div>
+      <slot />
+    </div>
+  </main>
+  <Footer />
+</Layout>

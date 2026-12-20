@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import styles from "./Insights.module.css";
 import { useMemo, useState } from "react";
 import { dialects, toSql, type Dialect } from "../../lib/csv-sql";
@@ -48,8 +49,7 @@ export default function Sql({ sheet }: SheetProps) {
           <div className={s.bar}>
             <h2 className={ui.heading}>SQL preview</h2>
             <div className={s.tools}>
-              <button
-                className={ui.secondaryButton}
+              <Button
                 onClick={async () => {
                   try {
                     await navigator.clipboard.writeText(data);
@@ -61,7 +61,7 @@ export default function Sql({ sheet }: SheetProps) {
                 }}
               >
                 {message || "Copy SQL"}
-              </button>
+              </Button>
               <Save name="records.sql" get={() => data} />
             </div>
           </div>

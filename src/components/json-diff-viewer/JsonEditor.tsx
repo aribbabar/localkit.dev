@@ -148,8 +148,12 @@ export default function JsonEditor({
           )}
         </pre>
         <pre aria-hidden className={s.highlight} ref={backdrop}>
-          {highlighted}
-          {"\n"}
+          {source && (
+            <>
+              {highlighted}
+              {"\n"}
+            </>
+          )}
         </pre>
         <textarea
           ref={inputRef}

@@ -1,3 +1,4 @@
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import PagePicker from "../PagePicker";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
@@ -59,9 +60,8 @@ export default function SplitPdf({ file, pageCount }: PdfDocumentProps) {
         setProgress({ done, total }),
       );
       setResults(output.map(toDownloadFile));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Split error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err)) reportError(`Split error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -71,9 +71,8 @@ export default function SplitPdf({ file, pageCount }: PdfDocumentProps) {
     setIsZipping(true);
     try {
       await downloadZip(results, "localkit-split-pdfs.zip");
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Zip error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err)) reportError(`Zip error: ${errorMessage(err)}`);
     } finally {
       setIsZipping(false);
     }

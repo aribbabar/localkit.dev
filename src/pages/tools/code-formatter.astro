@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { CodeIcon } from "@phosphor-icons/react/dist/ssr/Code";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import CodeFormatterApp from "../../components/code-formatter/CodeFormatterApp";
 
 const pageTitle =
@@ -42,35 +38,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Code Formatter"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/code-formatter.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.tealBadge}>
+    <CodeIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <CodeIcon aria-hidden="true" className={shared.tealIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>Code Formatter</h1>
-        </div>
-      </div>
-
-      <CodeFormatterApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <CodeFormatterApp client:load />
+</ToolPage>

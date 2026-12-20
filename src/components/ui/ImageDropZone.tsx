@@ -1,4 +1,4 @@
-import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
+import { EmptyState } from "./EmptyState";
 import shared from "./Shared.module.css";
 
 interface Props {
@@ -24,13 +24,9 @@ export default function ImageDropZone({
       }
       onClick={onBrowse}
     >
-      <span className={shared.uploadBadge}>
-        <UploadSimpleIcon aria-hidden="true" className={shared.uploadIcon} />
-      </span>
-      <span className={shared.heading}>
+      <EmptyState hint={formats}>
         Drop {subject} here or <span className={shared.highlight}>browse</span>
-      </span>
-      <span className={shared.fileHint}>{formats}</span>
+      </EmptyState>
     </button>
   );
 }

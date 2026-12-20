@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import { once } from "node:events";
 import { test, expect, type Page } from "@playwright/test";
@@ -36,14 +37,18 @@ async function openTool(page: Page, slug: string) {
   await page.locator("astro-island:not([ssr])").first().waitFor();
 }
 
-test("catalog covers every route", () => {
-  expect(tools.map((t) => t.slug).sort()).toEqual(
-    readdirSync("dist/tools").sort(),
-  );
+// Dedicated routes within PDF Tools share a single catalog card.
+const routes = [
+  ...tools.map((tool) => tool.slug),
+  "compress-pdf",
+  "pdf-to-word",
+];
+test("catalog and dedicated PDF actions cover every route", () => {
+  expect([...routes].sort()).toEqual(readdirSync("dist/tools").sort());
 });
 
 test("tool panels align with the navigation and footer", async ({ page }) => {
-  for (const { slug } of tools) {
+  for (const slug of routes) {
     await openTool(page, slug);
     for (const width of [1440, 1024, 768, 375, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -69,7 +74,7 @@ test("tool panels align with the navigation and footer", async ({ page }) => {
   }
 });
 
-for (const { slug } of tools)
+for (const slug of routes)
   test("mobile hydration and JS budget " + slug, async ({ page, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const scripts = new Set<string>();
@@ -90,7 +95,12 @@ for (const { slug } of tools)
       0,
     );
     console.log(slug, Math.round(size / 1024), "KiB JS");
-    expect(size).toBeLessThan(110 * 1024);
+    const budgetKiB = tools.some(
+      (tool) => tool.slug === slug && tool.category === "data",
+    )
+      ? 100
+      : 110;
+    expect(size).toBeLessThan(budgetKiB * 1024);
   });
 test("password is only generated after mount", async ({ browser, page }) => {
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
@@ -698,15 +708,13 @@ test("info-redactor shows inline controls and applies black bars to Markdown", a
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openTool(page, "info-redactor");
-  await page
-    .getByLabel("Choose document")
-    .setInputFiles({
-      name: "test.md",
-      mimeType: "text/markdown",
-      buffer: Buffer.from(
-        "jo.o'neil@example.org and josé@example.org\n[Team](example.org/team)\n4242 4242 4242 4242 02/30",
-      ),
-    });
+  await page.getByLabel("Choose document").setInputFiles({
+    name: "test.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(
+      "jo.o'neil@example.org and josé@example.org\n[Team](example.org/team)\n4242 4242 4242 4242 02/30",
+    ),
+  });
   const button = (name: string) =>
     page.getByRole("button", { name, exact: true });
   await expect(button("Labels")).toHaveAttribute("aria-pressed", "true");
@@ -1236,4 +1244,55 @@ test("code-formatter searches grouped languages and themes without committing pa
   ).toBeVisible();
   await list.getByRole("option", { name: "HTML", exact: true }).click();
   await expect(language).toHaveValue("HTML");
+});
+
+test("production workers share identical WASM assets", () => {
+  const seen = new Map<string, string>();
+  for (const name of readdirSync("dist/_astro")) {
+    if (!/\.wasm(?:\.\d+)?$/.test(name)) continue;
+    const data = readFileSync("dist/_astro/" + name);
+    if (data.length < 1024) continue; // split asset manifests
+    const hash = createHash("sha256").update(data).digest("hex");
+    expect(seen.get(hash), "duplicate of " + name).toBeUndefined();
+    seen.set(hash, name);
+  }
+  expect(seen.size).toBeGreaterThan(0);
+});
+
+test("collage releases previews on remove and clear and supports keyboard undo", async ({
+  page,
+}) => {
+  await openTool(page, "image-collage-maker");
+  await page.evaluate(() => {
+    const revoke = URL.revokeObjectURL;
+    URL.revokeObjectURL = (url) => {
+      performance.mark("released:" + url);
+      revoke(url);
+    };
+  });
+  await page
+    .getByLabel("Add images")
+    .setInputFiles(["tests/images/JPG.jpg", "tests/images/PNG.png"]);
+  const undo = page.getByRole("button", { name: "Undo" });
+  await expect(undo).toBeDisabled();
+  await page.getByRole("button", { name: "Shuffle photos" }).press("Enter");
+  await expect(undo).toBeEnabled();
+  await undo.press("Enter");
+  await expect(page.getByRole("button", { name: "Redo" })).toBeEnabled();
+  const urls = await page
+    .locator('main img[src^="blob:"]')
+    .evaluateAll((images) => [
+      ...new Set(images.map((el) => el.getAttribute("src"))),
+    ]);
+  expect(urls).toHaveLength(2);
+  await page.getByRole("button", { name: "Remove JPG.jpg" }).click();
+  await page.getByRole("button", { name: "Clear all" }).click();
+  await expect(undo).toHaveCount(0);
+  for (const url of urls)
+    expect(
+      await page.evaluate(
+        (url) => performance.getEntriesByName("released:" + url).length,
+        url,
+      ),
+    ).toBe(1);
 });

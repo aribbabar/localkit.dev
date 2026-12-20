@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useEffect, useState } from "react";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react/dist/ssr/ArrowSquareOut";
 import type { Source } from "./Import";
@@ -64,15 +65,14 @@ export default function OpenIn({ get }: { get: () => Source }) {
           </option>
         ))}
       </select>
-      <button
-        className={ui.secondaryButton}
+      <Button
         aria-label="Open in new tab"
         title="Open in new tab"
         disabled={!target}
         onClick={launch}
       >
         <ArrowSquareOutIcon size={17} />
-      </button>
+      </Button>
       {error && <span role="alert">{error}</span>}
     </div>
   );

@@ -1,39 +1,22 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { BracketsCurlyIcon } from "@phosphor-icons/react/dist/ssr/BracketsCurly";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import JsonDiffViewerApp from "../../components/json-diff-viewer/JsonDiffViewerApp";
 const description =
   "Compare JSON files, search nested keys and values, format JSON and export a JSON Patch privately in your browser.";
 ---
 
-<Layout
+<ToolPage
+  heading="JSON Diff & Viewer"
   applicationName="JSON Diff & Viewer"
   title="JSON Diff & Viewer – Compare JSON Files | LocalKit"
   description={description}
   ogImage="https://localkit.dev/og/json-diff-viewer.png"
 >
-  <Navbar />
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <BracketsCurlyIcon aria-hidden="true" className={shared.tealIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>JSON Diff &amp; Viewer</h1>
-        </div>
-      </div>
-      <JsonDiffViewerApp client:load />
-    </div>
-  </main>
-  <Footer />
-</Layout>
+  <div slot="icon" class={shared.tealBadge}>
+    <BracketsCurlyIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
+
+  <JsonDiffViewerApp client:load />
+</ToolPage>

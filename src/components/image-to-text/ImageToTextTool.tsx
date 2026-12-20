@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useEffect, useRef } from "react";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { ScanIcon } from "@phosphor-icons/react/dist/ssr/Scan";
@@ -147,25 +148,21 @@ export default function ImageToTextTool() {
                 Remove
               </button>
             )}
-            <button
+            <Button
+              variant={items.length === 1 || !pending ? "secondary" : "plain"}
               className={
-                items.length === 1 || !pending
-                  ? shared.secondaryButton
-                  : shared.inline
+                items.length > 1 && pending ? shared.inline : undefined
               }
               onClick={() => extract(false)}
             >
               <ScanIcon className={shared.icon} />
               {item.result ? "Extract again" : "Extract text"}
-            </button>
+            </Button>
             {items.length > 1 && pending > 0 && (
-              <button
-                className={shared.secondaryButton}
-                onClick={() => extract(true)}
-              >
+              <Button onClick={() => extract(true)}>
                 <ScanIcon className={shared.icon} />
                 Extract remaining ({pending})
-              </button>
+              </Button>
             )}
           </div>
         ) : (
@@ -230,13 +227,9 @@ export default function ImageToTextTool() {
                   Remove
                 </button>
                 {items.length > 1 && (
-                  <button
-                    className={shared.clearButton}
-                    disabled={busy}
-                    onClick={clear}
-                  >
+                  <Button variant="clear" disabled={busy} onClick={clear}>
                     Clear all
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -247,8 +240,7 @@ export default function ImageToTextTool() {
                 {completed.length} of {items.length} extracted
               </span>
               <div className={`${shared.options} ${styles.row}`}>
-                <button
-                  className={shared.secondaryButton}
+                <Button
                   disabled={!completed.length}
                   onClick={() =>
                     downloadBlob(
@@ -260,9 +252,8 @@ export default function ImageToTextTool() {
                   }
                 >
                   Save combined text
-                </button>
-                <button
-                  className={shared.secondaryButton}
+                </Button>
+                <Button
                   disabled={!completed.length}
                   onClick={() =>
                     downloadZip(
@@ -274,7 +265,7 @@ export default function ImageToTextTool() {
                   }
                 >
                   Download ZIP
-                </button>
+                </Button>
               </div>
             </div>
           )}

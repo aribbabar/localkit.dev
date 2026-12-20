@@ -1,3 +1,4 @@
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
 import { type DownloadFile, toDownloadFile } from "../../../lib/files";
@@ -55,9 +56,8 @@ export default function MergePdf({
         setProgress({ done, total }),
       );
       setResult(toDownloadFile(merged));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Merge error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err)) reportError(`Merge error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }

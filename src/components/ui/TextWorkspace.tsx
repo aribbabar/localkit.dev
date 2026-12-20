@@ -1,5 +1,5 @@
-import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
-import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { useClipboard } from "../../hooks/useClipboard";
+import { CopyButton } from "./CopyButton";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
 import { useFileDrop } from "../../hooks/useFileDrop";
@@ -41,7 +41,8 @@ export default function TextWorkspace({
   const isHtml = inputFormat === "HTML";
   const outputFormat = isHtml ? "Markdown" : "HTML";
   const [filename, setFilename] = useState("");
-  const [copied, setCopied] = useState<Format | null>(null);
+  const { copy, status: clipboardStatus, reset } = useClipboard();
+  const [copyFormat, setCopyFormat] = useState<Format>();
   const [mode, setMode] = useState<ViewMode>("Split");
   const [mobile, setMobile] = useState(false);
   const view = mobile && mode === "Split" ? "Editor" : mode;
@@ -59,15 +60,10 @@ export default function TextWorkspace({
     media.addEventListener("change", update);
     return () => media.removeEventListener("change", update);
   }, []);
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(null), 1500);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
+  useEffect(reset, [output, reset]);
   function updateSource(text: string) {
     revision.current++;
-    setCopied(null);
+    reset();
     reportError("");
     onChange(text);
   }
@@ -128,26 +124,21 @@ export default function TextWorkspace({
         ? filename
         : (base || "document") + ".md"
       : (base || "preview") + ".html";
-    const copyLabel = copied === format ? "Copied" : "Copy " + format;
+    const copyLabel = "Copy " + format;
     const downloadLabel = "Download " + format;
     return (
       <div className={styles.header}>
         <span>{label}</span>
-        <button
-          title={copyLabel}
-          aria-label={copyLabel}
+        <CopyButton
+          label={copyLabel}
           disabled={!value}
+          copied={clipboardStatus === "copied" && copyFormat === format}
           onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(value);
-              setCopied(format);
-            } catch {
+            setCopyFormat(format);
+            if ((await copy(value)) === false)
               reportError("Could not copy to the clipboard.");
-            }
           }}
-        >
-          {copied === format ? <CheckIcon /> : <CopyIcon />}
-        </button>
+        />
         {(markdown || downloadHtml) && (
           <button
             title={downloadLabel}

@@ -106,3 +106,28 @@ test("markdown-preview accepts dropped files and syncs both scroll directions", 
   await preview.evaluate((el) => (el.scrollTop = 0));
   await expect.poll(() => editor.evaluate((el) => el.scrollTop)).toBe(0);
 });
+
+test("a large document renders in a worker and edits supersede pending exports", async ({
+  page,
+}) => {
+  const editor = page.locator("textarea");
+  const preview = page.locator("[data-markdown-preview]");
+  const started = page.waitForEvent("worker");
+  await page.locator("input[type=file]").setInputFiles({
+    name: "preview.md",
+    mimeType: "text/markdown",
+    buffer: Buffer.from(
+      "## Section\n\nA **short** paragraph with a [link](https://example.org).\n\n".repeat(
+        2000,
+      ),
+    ),
+  });
+  await started;
+  await expect(preview.locator("h2")).toHaveCount(2000);
+  await editor.fill("# Intermediate");
+  await editor.fill("# Final");
+  await expect(preview.locator("h1")).toHaveText("Final");
+  const html = await download(page, "HTML", "preview.html");
+  expect(html).toContain("<h1>Final</h1>");
+  expect(html).not.toContain("Intermediate");
+});

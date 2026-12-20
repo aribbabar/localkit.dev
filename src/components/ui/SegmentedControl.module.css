@@ -15,3 +15,41 @@
   background: var(--color-bg-card-hover);
   color: var(--color-text-primary);
 }
+.equal {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border-card);
+  background-color: var(--color-bg-secondary);
+  padding: var(--space-1);
+}
+.equal button[aria-pressed="true"] {
+  background-color: color-mix(
+    in oklab,
+    var(--color-accent-purple) 20%,
+    transparent
+  );
+  color: color-mix(
+    in oklab,
+    var(--color-accent-purple) 55%,
+    var(--color-text-primary)
+  );
+}
+.equal button {
+  border-radius: var(--radius-md);
+  padding-inline: var(--space-1);
+  min-width: 0;
+  padding-block: var(--space-1-5);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
+  font-weight: var(--font-weight-medium);
+  transition: var(--transition-colors);
+}
+.equal button[aria-pressed="false"] {
+  color: var(--color-text-secondary);
+}
+.equal button[aria-pressed="false"]:hover {
+  color: var(--color-text-primary);
+}

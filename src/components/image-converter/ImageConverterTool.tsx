@@ -1,3 +1,7 @@
+import { FormField } from "../ui/FormField";
+import { Button } from "../ui/Button";
+import { Progress } from "../ui/Progress";
+import { errorMessage, isAbortError } from "../../lib/errors";
 import { ArrowsClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowsClockwise";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
@@ -174,9 +178,9 @@ export default function ImageConverterTool() {
         (done, total) => setProgress({ done, total }),
       );
       setConvertedFiles(result.map(toDownloadFile));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Conversion error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Conversion error: ${errorMessage(err)}`);
     } finally {
       setStatus("idle");
     }
@@ -192,8 +196,8 @@ export default function ImageConverterTool() {
     setStatus("zipping");
     try {
       await downloadZip(convertedFiles, "localkit-converted-images.zip");
-    } catch (err: any) {
-      reportError(`Zip error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      reportError(`Zip error: ${errorMessage(err)}`);
     } finally {
       setStatus("idle");
     }
@@ -217,10 +221,7 @@ export default function ImageConverterTool() {
           <h2 className={shared.sectionTitle}>Conversion settings</h2>
 
           <div className={shared.stack}>
-            <div>
-              <label htmlFor="output-format" className={shared.fieldLabel}>
-                Output Format
-              </label>
+            <FormField id="output-format" label="Output Format">
               <select
                 id="output-format"
                 value={outputFormat}
@@ -233,7 +234,7 @@ export default function ImageConverterTool() {
                   </option>
                 ))}
               </select>
-            </div>
+            </FormField>
 
             {showQuality && (
               <div>
@@ -290,11 +291,13 @@ export default function ImageConverterTool() {
             </label>
           </div>
 
-          <button
+          <Button
             type="button"
             onClick={convertFiles}
             disabled={status !== "idle"}
-            className={styles.convert}
+            variant="primary"
+            accent="purple"
+            busy={isConverting}
           >
             <ArrowsClockwiseIcon aria-hidden="true" className={shared.icon} />
             {loading
@@ -302,7 +305,7 @@ export default function ImageConverterTool() {
               : isConverting
                 ? "Converting..."
                 : "Convert"}
-          </button>
+          </Button>
         </div>
       </ConverterWorkspace>
 
@@ -319,14 +322,10 @@ export default function ImageConverterTool() {
               {progress.done}/{progress.total}
             </span>
           </div>
-          <div className={shared.progressTrack}>
-            <div
-              className={shared.progressFill}
-              style={{
-                width: `${progress.total ? Math.round((progress.done / progress.total) * 100) : 0}%`,
-              }}
-            />
-          </div>
+          <Progress
+            label="Converting"
+            value={progress.total ? (progress.done / progress.total) * 100 : 0}
+          />
         </div>
       )}
 
@@ -335,18 +334,13 @@ export default function ImageConverterTool() {
           <div className={shared.sectionHeader}>
             <h3 className={shared.successTitle}>Conversion Complete</h3>
             {convertedFiles.length > 1 && (
-              <button
-                type="button"
-                onClick={downloadAll}
-                disabled={isZipping}
-                className={shared.secondaryButton}
-              >
+              <Button type="button" onClick={downloadAll} busy={isZipping}>
                 <DownloadSimpleIcon
                   aria-hidden="true"
                   className={shared.actionIcon}
                 />
                 {isZipping ? "Zipping..." : "Download ZIP"}
-              </button>
+              </Button>
             )}
           </div>
 
@@ -388,13 +382,13 @@ export default function ImageConverterTool() {
                       )}
                     </p>
                   </div>
-                  <button
+                  <Button
                     type="button"
                     onClick={() => downloadFile(convertedFiles[index])}
-                    className={shared.downloadButton}
+                    variant="download"
                   >
                     Save
-                  </button>
+                  </Button>
                 </div>
               );
             })}

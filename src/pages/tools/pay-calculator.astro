@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { CalculatorIcon } from "@phosphor-icons/react/dist/ssr/Calculator";
-import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import PayCalculatorApp from "../../components/pay-calculator/PayCalculatorApp";
 
 const pageTitle = "Hourly to Salary Calculator – Compare Gross Pay | LocalKit";
@@ -37,39 +33,18 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Pay Calculator"
+  variant="pay"
+  effect="pay"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/pay-calculator.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.tealBadge}>
+    <CalculatorIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
 
-  <main class={styles.payPage}>
-    <div class={shared.effects}>
-      <div class={styles.payGlow}></div>
-      <div class={styles.payHalo}></div>
-    </div>
-
-    <div class={shared.container}>
-      <div class={styles.toolHeading}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <CalculatorIcon aria-hidden="true" className={shared.tealIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>Pay Calculator</h1>
-        </div>
-      </div>
-
-      <PayCalculatorApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <PayCalculatorApp client:load />
+</ToolPage>

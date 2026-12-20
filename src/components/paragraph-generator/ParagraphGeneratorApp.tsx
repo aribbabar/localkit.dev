@@ -8,7 +8,7 @@ import { downloadBlob } from "../../lib/files";
 import { generateLoremParagraphs } from "./loremParagraphs";
 import styles from "./ParagraphGeneratorApp.module.css";
 import shared from "../ui/Shared.module.css";
-import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useSavedPreferences } from "../../hooks/useRestorePreferences";
 
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -53,16 +53,12 @@ export default function ParagraphGeneratorApp() {
   const wordCount = useMemo(() => countWords(output), [output]);
   const characterCount = output.length;
 
-  const preferencesReady = useRestorePreferences(
+  const preferencesReady = useSavedPreferences(
     loadParagraphGeneratorPreferences,
-    (value) => {
-      setPreferences(value);
-    },
+    setPreferences,
+    preferences,
+    saveParagraphGeneratorPreferences,
   );
-  useEffect(() => {
-    if (!preferencesReady) return;
-    saveParagraphGeneratorPreferences(preferences);
-  }, [preferencesReady, preferences]);
 
   useEffect(() => {
     if (!preferencesReady) return;

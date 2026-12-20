@@ -1,10 +1,11 @@
+import { Button } from "../ui/Button";
+import buttons from "../ui/Button.module.css";
 import { useEffect, useRef, useState } from "react";
 import { useFileDrop } from "../../hooks/useFileDrop";
 import { useObjectUrl } from "../../hooks/useObjectUrl";
 import { useToolError } from "../../hooks/useToolError";
 import ImageDropZone from "../ui/ImageDropZone";
 import { PreviewBackground, type BgMode } from "../ui/PreviewBackground";
-import shared from "../ui/Shared.module.css";
 import surface from "../ui/PreviewBackground.module.css";
 import styles from "./BackgroundRemoverTool.module.css";
 import type { Reply } from "./remove.worker";
@@ -106,15 +107,15 @@ export default function BackgroundRemoverTool() {
       ) : (
         <>
           <div className={styles.bar}>
-            <button className={shared.clearButton} onClick={reset}>
+            <Button variant="clear" onClick={reset}>
               {result ? "New image" : "Cancel"}
-            </button>
+            </Button>
             {status && <span role="status">{status}</span>}
             {output && (
               <>
                 <PreviewBackground value={bg} onChange={setBg} />
                 <a
-                  className={shared.secondaryButton}
+                  className={buttons.secondaryButton}
                   href={output}
                   download={file.name.replace(/\.[^.]+$/, "") + "-cutout.png"}
                 >

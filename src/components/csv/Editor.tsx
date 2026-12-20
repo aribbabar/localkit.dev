@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { useMemo, useRef, useState } from "react";
@@ -181,8 +182,7 @@ export default function Editor({
         >
           Undo ({history.length})
         </button>
-        <button
-          className={ui.secondaryButton}
+        <Button
           onClick={() => {
             pagination[1](0);
             search("");
@@ -191,9 +191,8 @@ export default function Editor({
           }}
         >
           + Row
-        </button>
-        <button
-          className={ui.secondaryButton}
+        </Button>
+        <Button
           onClick={() =>
             update({
               headers: [...doc.headers, "Column " + (doc.headers.length + 1)],
@@ -202,7 +201,7 @@ export default function Editor({
           }
         >
           + Column
-        </button>
+        </Button>
         <Save
           name="edited.csv"
           transfer={{ delimiter: ",", header }}

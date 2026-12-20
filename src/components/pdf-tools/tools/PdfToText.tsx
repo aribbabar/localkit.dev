@@ -1,3 +1,5 @@
+import { FormField } from "../../ui/FormField";
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./PdfToText.module.css";
@@ -44,9 +46,9 @@ export default function PdfToText({ file, pageCount }: PdfDocumentProps) {
           : await lib.pdfToText(file, indices);
 
       setExtractedText(result);
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Extraction error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Extraction error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -92,10 +94,7 @@ export default function PdfToText({ file, pageCount }: PdfDocumentProps) {
         <h3 className={shared.sectionTitle}>Extraction Settings</h3>
 
         <div className={shared.stack}>
-          <div>
-            <label htmlFor="output-mode" className={shared.fieldLabel}>
-              Output Format
-            </label>
+          <FormField id="output-mode" label="Output Format">
             <select
               id="output-mode"
               value={outputMode}
@@ -105,7 +104,7 @@ export default function PdfToText({ file, pageCount }: PdfDocumentProps) {
               <option value="text">Plain Text</option>
               <option value="html">HTML</option>
             </select>
-          </div>
+          </FormField>
 
           <div>
             <label htmlFor="text-page-range" className={shared.fieldLabel}>

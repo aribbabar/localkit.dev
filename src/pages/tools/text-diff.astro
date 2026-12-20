@@ -1,39 +1,22 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { GitDiffIcon } from "@phosphor-icons/react/dist/ssr/GitDiff";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import TextDiffApp from "../../components/text-diff/TextDiffApp";
 const description =
   "Compare text and code side by side or in a unified diff. Highlight changed words and characters and download a patch privately in your browser.";
 ---
 
-<Layout
+<ToolPage
+  heading="Text Diff"
   applicationName="Text Diff"
   title="Text Diff – Compare Text and Code | LocalKit"
   description={description}
   ogImage="https://localkit.dev/og/text-diff.png"
 >
-  <Navbar />
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.tealBadge}>
-            <GitDiffIcon aria-hidden="true" className={shared.tealIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>Text Diff</h1>
-        </div>
-      </div>
-      <TextDiffApp client:load />
-    </div>
-  </main>
-  <Footer />
-</Layout>
+  <div slot="icon" class={shared.tealBadge}>
+    <GitDiffIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
+
+  <TextDiffApp client:load />
+</ToolPage>

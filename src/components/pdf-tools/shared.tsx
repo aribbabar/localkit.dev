@@ -1,3 +1,5 @@
+import { Button } from "../ui/Button";
+import { Progress } from "../ui/Progress";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { FileIcon } from "@phosphor-icons/react/dist/ssr/File";
@@ -120,14 +122,14 @@ export function FileList({
         <h2 className={shared.heading}>
           Files <span className={shared.muted}>({files.length})</span>
         </h2>
-        <button
+        <Button
           type="button"
           disabled={disabled}
           onClick={onClear}
-          className={shared.clearButton}
+          variant="clear"
         >
           Clear all
-        </button>
+        </Button>
         <label className={styles.add}>
           <input
             type="file"
@@ -228,14 +230,11 @@ export function ProgressBar({
           {done}/{total}
         </span>
       </div>
-      <div className={shared.progressTrack}>
-        <div
-          className={styles.progress}
-          style={{
-            width: `${total ? Math.round((done / total) * 100) : 0}%`,
-          }}
-        />
-      </div>
+      <Progress
+        label={label || "Processing"}
+        fillClassName={styles.progress}
+        value={total ? (done / total) * 100 : 0}
+      />
     </div>
   );
 }
@@ -258,18 +257,13 @@ export function ResultsList({
       <div className={shared.sectionHeader}>
         <h3 className={shared.successTitle}>Complete</h3>
         {files.length > 1 && onDownloadAll && (
-          <button
-            type="button"
-            onClick={onDownloadAll}
-            disabled={isZipping}
-            className={shared.secondaryButton}
-          >
+          <Button type="button" onClick={onDownloadAll} busy={isZipping}>
             <DownloadSimpleIcon
               aria-hidden="true"
               className={shared.actionIcon}
             />
             {isZipping ? "Zipping..." : "Download ZIP"}
-          </button>
+          </Button>
         )}
       </div>
 
@@ -283,13 +277,13 @@ export function ResultsList({
               <p className={shared.fileName}>{file.name}</p>
               <p className={shared.microcopy}>{formatSize(file.blob.size)}</p>
             </div>
-            <button
+            <Button
               type="button"
               onClick={() => onDownload(index)}
-              className={shared.downloadButton}
+              variant="download"
             >
               Save
-            </button>
+            </Button>
           </div>
         ))}
       </div>

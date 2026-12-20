@@ -10,16 +10,16 @@ import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { useEffect, useState, useRef } from "react";
 import { defaults, maxBytes, type Comparison } from "../../lib/text-diff";
 import { downloadBlob } from "../../lib/files";
-import exampleLeft from "../../../tests/text-diff/original.txt?raw";
-import exampleRight from "../../../tests/text-diff/modified.txt?raw";
+import exampleLeft from "./original.txt?raw";
+import exampleRight from "./modified.txt?raw";
 import DiffEditor from "./DiffEditor";
 import DiffSettings, { initialDisplay, type Display } from "./DiffSettings";
 import DiffResults from "./DiffResults";
 import s from "./TextDiff.module.css";
 
 export default function TextDiffApp() {
-  const [original, left] = useState("");
-  const [modified, right] = useState("");
+  const [original, setOriginal] = useState("");
+  const [modified, setModified] = useState("");
   const [options, setOptions] = useState(defaults);
   const [display, setDisplay] = useState(initialDisplay);
   const [unified, setUnified] = useState(false);
@@ -87,8 +87,8 @@ export default function TextDiffApp() {
         <div className={s.actions}>
           <button
             onClick={() => {
-              left(exampleLeft.trimEnd());
-              right(exampleRight.trimEnd());
+              setOriginal(exampleLeft.trimEnd());
+              setModified(exampleRight.trimEnd());
             }}
           >
             <FileTextIcon />
@@ -97,8 +97,8 @@ export default function TextDiffApp() {
           <button
             disabled={empty}
             onClick={() => {
-              left(modified);
-              right(original);
+              setOriginal(modified);
+              setModified(original);
             }}
           >
             <ArrowsLeftRightIcon />
@@ -107,8 +107,8 @@ export default function TextDiffApp() {
           <button
             disabled={empty}
             onClick={() => {
-              left("");
-              right("");
+              setOriginal("");
+              setModified("");
               setEditing(true);
             }}
           >
@@ -128,13 +128,13 @@ export default function TextDiffApp() {
         <DiffEditor
           label="Original"
           source={original}
-          change={left}
+          change={setOriginal}
           notify={notify}
         />
         <DiffEditor
           label="Modified"
           source={modified}
-          change={right}
+          change={setModified}
           notify={notify}
         />
       </div>

@@ -1,9 +1,16 @@
+import { EmptyState } from "../ui/EmptyState";
+import { useCollageHistory } from "./useCollageHistory";
+import { IconButton } from "../ui/IconButton";
+import { RangeField } from "../ui/RangeField";
+import SegmentedControl from "../ui/SegmentedControl";
+import { PatternPicker } from "./CollageControls";
+import { errorMessage } from "../../lib/errors";
+import { useCollagePhotos, type CollagePhoto } from "./useCollagePhotos";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowClockwise";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react/dist/ssr/ArrowCounterClockwise";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlassMinus";
 import { MagnifyingGlassPlusIcon } from "@phosphor-icons/react/dist/ssr/MagnifyingGlassPlus";
-import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
 import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import { ShuffleIcon } from "@phosphor-icons/react/dist/ssr/Shuffle";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
@@ -18,17 +25,10 @@ import {
   resizeHorizontalDivider,
 } from "./CollageDividers";
 import { renderCollage } from "./exportCollage";
-import {
-  IconButton,
-  PatternPicker,
-  SegmentedControl,
-  SliderField,
-} from "./CollageControls";
 import { formatSize, downloadBlob } from "../../lib/files";
 import { useToolError } from "../../hooks/useToolError";
 import { useRestorePreferences } from "../../hooks/useRestorePreferences";
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -51,35 +51,11 @@ import {
   type ImageCollageFitMode,
   type ImageCollageOutputFormat,
 } from "./preferences";
-import { centerTransform, zoomToPoint, type ViewerTransform } from "./viewer";
+import { useCollageViewport, ZOOM_STEP } from "./useCollageViewport";
 import styles from "./ImageCollageMakerTool.module.css";
-
-interface CollagePhoto {
-  id: string;
-  file: File;
-  name: string;
-  size: number;
-  width: number;
-  height: number;
-  url: string;
-}
-
-interface PanDrag {
-  pointerId: number;
-  startClientX: number;
-  startClientY: number;
-  startOffsetX: number;
-  startOffsetY: number;
-}
-
-interface PreviewViewportSize {
-  width: number;
-  height: number;
-}
 
 const ACCEPTED_INPUTS = "image/png,image/jpeg,image/webp,image/gif,image/bmp";
 const backgroundOptions = ["#ffffff", "#111827", "#f4e8da", "#c4b5fd"];
-const ZOOM_STEP = 10;
 
 const ratioOptions: Array<{ value: CollageRatioPreset; label: string }> = [
   { value: "auto", label: "Auto" },
@@ -89,43 +65,8 @@ const ratioOptions: Array<{ value: CollageRatioPreset; label: string }> = [
   { value: "photo", label: "3:2" },
 ];
 
-function isAcceptedImage(file: File) {
-  return file.type.startsWith("image/");
-}
-
 function formatDimensions(width: number, height: number) {
   return `${Math.round(width)} × ${Math.round(height)} px`;
-}
-
-function clampViewerZoom(value: number) {
-  return Math.min(
-    MAX_IMAGE_COLLAGE_VIEWER_ZOOM,
-    Math.max(MIN_IMAGE_COLLAGE_VIEWER_ZOOM, Math.round(value)),
-  );
-}
-
-function loadImageFile(file: File): Promise<CollagePhoto> {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const image = new Image();
-
-    image.onload = () => {
-      resolve({
-        id: `${file.name}-${file.size}-${file.lastModified}-${crypto.randomUUID()}`,
-        file,
-        name: file.name,
-        size: file.size,
-        width: image.naturalWidth,
-        height: image.naturalHeight,
-        url,
-      });
-    };
-    image.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error(`Could not read ${file.name}`));
-    };
-    image.src = url;
-  });
 }
 
 export default function ImageCollageMakerTool() {
@@ -133,7 +74,8 @@ export default function ImageCollageMakerTool() {
 
   const savedPreferences = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES;
   const [pattern, setPattern] = useState<CollagePattern>("auto");
-  const [photos, setPhotos] = useState<CollagePhoto[]>([]);
+  const { photos, isLoadingFiles, addFiles, clearPhotos, removePhoto } =
+    useCollagePhotos(reportError);
   const [layout, setLayout] = useState<CollageLayout | null>(null);
   const [ratioPreset, setRatioPreset] = useState<CollageRatioPreset>(
     savedPreferences.ratioPreset,
@@ -154,77 +96,31 @@ export default function ImageCollageMakerTool() {
   const [quality, setQuality] = useState(savedPreferences.quality);
   const [viewerZoom, setViewerZoom] = useState(savedPreferences.viewerZoom);
 
-  const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
-  const [isPanning, setIsPanning] = useState(false);
-  const [previewViewportSize, setPreviewViewportSize] =
-    useState<PreviewViewportSize>({
-      width: 0,
-      height: 0,
-    });
-  const [previewTransform, setPreviewTransform] = useState<ViewerTransform>({
-    offsetX: 0,
-    offsetY: 0,
-    scale: savedPreferences.viewerZoom / 100,
-  });
-  const [history, setHistory] = useState<CollageLayout[]>([]);
-  const [future, setFuture] = useState<CollageLayout[]>([]);
   const [activeDrag, setActiveDrag] = useState<DragHandle | null>(null);
-  const previewViewportRef = useRef<HTMLDivElement | null>(null);
   const previewRef = useRef<HTMLDivElement | null>(null);
   const layoutRef = useRef(layout);
   useLayoutEffect(() => {
     layoutRef.current = layout;
   }, [layout]);
-  const photosRef = useRef<CollagePhoto[]>([]);
-  const viewerZoomRef = useRef(viewerZoom);
-  const previewTransformRef = useRef(previewTransform);
-  const panDragRef = useRef<PanDrag | null>(null);
-
   const photoById = useMemo(
     () => new Map(photos.map((photo) => [photo.id, photo])),
     [photos],
   );
 
-  const hasLayout = layout !== null;
-  const canUndo = history.length > 0;
-  const canRedo = future.length > 0;
-  const previewBaseSize = useMemo(() => {
-    if (!layout) return { width: 0, height: 0 };
-
-    const aspectRatio = layout.width / layout.height;
-    const availableWidth = previewViewportSize.width || 720;
-    const availableHeight = previewViewportSize.height || 520;
-    const padding = 32;
-    const fitWidth = Math.max(0, availableWidth - padding);
-    const fitHeight = Math.max(0, availableHeight - padding);
-
-    if (fitWidth <= 0 || fitHeight <= 0) {
-      return { width: 0, height: 0 };
-    }
-
-    const width = Math.min(fitWidth, fitHeight * aspectRatio);
-    return { width, height: width / aspectRatio };
-  }, [layout, previewViewportSize.height, previewViewportSize.width]);
-
-  useEffect(() => {
-    photosRef.current = photos;
-  }, [photos]);
-
-  useEffect(() => {
-    viewerZoomRef.current = viewerZoom;
-  }, [viewerZoom]);
-
-  useEffect(() => {
-    previewTransformRef.current = previewTransform;
-  }, [previewTransform]);
-
-  useEffect(() => {
-    return () => {
-      photosRef.current.forEach((photo) => URL.revokeObjectURL(photo.url));
-    };
-  }, []);
-
+  const {
+    previewViewportRef,
+    previewTransform,
+    previewBaseSize,
+    isPanning,
+    resetView,
+    adjustViewerZoom,
+    handlePreviewPanStart,
+    handlePreviewPanMove,
+    stopPreviewPan,
+  } = useCollageViewport(layout, viewerZoom, setViewerZoom, !!activeDrag);
+  const { canUndo, canRedo, pushHistory, undo, redo, clearHistory } =
+    useCollageHistory(layout, setLayout);
   const preferencesReady = useRestorePreferences(
     loadImageCollageMakerPreferences,
     (value) => {
@@ -265,8 +161,7 @@ export default function ImageCollageMakerTool() {
   useEffect(() => {
     if (!photos.length) {
       setLayout(null);
-      setHistory([]);
-      setFuture([]);
+      clearHistory();
       return;
     }
 
@@ -285,110 +180,8 @@ export default function ImageCollageMakerTool() {
       pattern,
     });
     setLayout(nextLayout);
-    setHistory([]);
-    setFuture([]);
-  }, [photos, photoById, ratioPreset, gap, pattern]);
-
-  useLayoutEffect(() => {
-    const viewport = previewViewportRef.current;
-    if (!viewport || !layout) return;
-
-    function measureViewport() {
-      if (!viewport) return;
-
-      setPreviewViewportSize({
-        width: viewport.clientWidth,
-        height: viewport.clientHeight,
-      });
-    }
-
-    measureViewport();
-
-    const resizeObserver = new ResizeObserver(measureViewport);
-    resizeObserver.observe(viewport);
-    window.addEventListener("resize", measureViewport);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", measureViewport);
-    };
-  }, [layout?.height, layout?.width]);
-
-  const resetView = useCallback(() => {
-    const viewport = previewViewportRef.current;
-    if (!viewport || !previewBaseSize.width || !previewBaseSize.height) {
-      const fallback = {
-        offsetX: 0,
-        offsetY: 0,
-        scale: DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom / 100,
-      };
-      setPreviewTransform(fallback);
-      previewTransformRef.current = fallback;
-      setViewerZoom(DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom);
-      viewerZoomRef.current =
-        DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom;
-      return;
-    }
-
-    const scale = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom / 100;
-    const transform = centerTransform({
-      viewportWidth: viewport.clientWidth,
-      viewportHeight: viewport.clientHeight,
-      contentWidth: previewBaseSize.width,
-      contentHeight: previewBaseSize.height,
-      scale,
-    });
-    setPreviewTransform(transform);
-    previewTransformRef.current = transform;
-    setViewerZoom(DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom);
-    viewerZoomRef.current = DEFAULT_IMAGE_COLLAGE_MAKER_PREFERENCES.viewerZoom;
-  }, [previewBaseSize.height, previewBaseSize.width]);
-
-  useLayoutEffect(() => {
-    const viewport = previewViewportRef.current;
-    if (!viewport || !previewBaseSize.width || !previewBaseSize.height) return;
-
-    const scale = viewerZoomRef.current / 100;
-    const transform = centerTransform({
-      viewportWidth: viewport.clientWidth,
-      viewportHeight: viewport.clientHeight,
-      contentWidth: previewBaseSize.width,
-      contentHeight: previewBaseSize.height,
-      scale,
-    });
-    setPreviewTransform(transform);
-    previewTransformRef.current = transform;
-  }, [
-    previewBaseSize.height,
-    previewBaseSize.width,
-    previewViewportSize.width,
-    previewViewportSize.height,
-  ]);
-
-  const pushHistory = useCallback((previousLayout: CollageLayout) => {
-    setHistory((prev) => [...prev.slice(-24), cloneLayout(previousLayout)]);
-    setFuture([]);
-  }, []);
-
-  async function addFiles(files: File[]) {
-    const nextFiles = files.filter(isAcceptedImage);
-    if (!nextFiles.length) return;
-
-    setIsLoadingFiles(true);
-    try {
-      const loaded = await Promise.allSettled(nextFiles.map(loadImageFile));
-      const loadedPhotos = loaded.flatMap((item) =>
-        item.status === "fulfilled" ? [item.value] : [],
-      );
-      const failed = loaded.find((item) => item.status === "rejected");
-      if (failed) reportError(String(failed.reason));
-      setPhotos((prev) => [...prev, ...loadedPhotos]);
-    } catch (err: any) {
-      reportError(err?.message ?? String(err));
-    } finally {
-      setIsLoadingFiles(false);
-    }
-  }
+    clearHistory();
+  }, [photos, photoById, ratioPreset, gap, pattern, clearHistory]);
 
   const {
     isDragging,
@@ -397,20 +190,6 @@ export default function ImageCollageMakerTool() {
     handleDrop,
     handleFileInputChange,
   } = useFileDrop(addFiles, isLoadingFiles || isExporting);
-
-  function clearPhotos() {
-    photos.forEach((photo) => URL.revokeObjectURL(photo.url));
-    setPhotos([]);
-    setLayout(null);
-    setHistory([]);
-    setFuture([]);
-  }
-
-  function removePhoto(id: string) {
-    const removedPhoto = photos.find((photo) => photo.id === id);
-    if (removedPhoto) URL.revokeObjectURL(removedPhoto.url);
-    setPhotos((prev) => prev.filter((photo) => photo.id !== id));
-  }
 
   function shuffle() {
     if (!layout || layout.tiles.length < 2) return;
@@ -446,113 +225,6 @@ export default function ImageCollageMakerTool() {
     setViewerZoom(defaults.viewerZoom);
   }
 
-  function adjustViewerZoom(delta: number) {
-    const viewport = previewViewportRef.current;
-    if (!viewport) return;
-
-    const rect = viewport.getBoundingClientRect();
-    zoomPreviewAt(
-      rect.left + rect.width / 2,
-      rect.top + rect.height / 2,
-      delta,
-    );
-  }
-
-  function zoomPreviewAt(clientX: number, clientY: number, delta: number) {
-    const viewport = previewViewportRef.current;
-    if (!viewport) return;
-
-    const currentZoom = viewerZoomRef.current;
-    const nextZoom = clampViewerZoom(currentZoom + delta);
-    if (nextZoom === currentZoom) return;
-
-    const viewportRect = viewport.getBoundingClientRect();
-    const nextTransform = zoomToPoint({
-      clientX,
-      clientY,
-      viewportRect,
-      transform: previewTransformRef.current,
-      nextScale: nextZoom / 100,
-    });
-
-    previewTransformRef.current = nextTransform;
-    setPreviewTransform(nextTransform);
-    viewerZoomRef.current = nextZoom;
-    setViewerZoom(nextZoom);
-  }
-
-  function handlePreviewPanStart(e: PointerEvent<HTMLDivElement>) {
-    if (
-      e.button !== 0 ||
-      activeDrag ||
-      (e.pointerType === "touch" && viewerZoom <= 100)
-    )
-      return;
-    const target = e.target;
-    if (
-      target instanceof Element &&
-      target.closest("button,input,select,textarea")
-    ) {
-      return;
-    }
-
-    const viewport = previewViewportRef.current;
-    if (!viewport) return;
-
-    e.preventDefault();
-    viewport.setPointerCapture(e.pointerId);
-    panDragRef.current = {
-      pointerId: e.pointerId,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      startOffsetX: previewTransformRef.current.offsetX,
-      startOffsetY: previewTransformRef.current.offsetY,
-    };
-    setIsPanning(true);
-  }
-
-  function handlePreviewPanMove(e: PointerEvent<HTMLDivElement>) {
-    const panDrag = panDragRef.current;
-    if (!panDrag || panDrag.pointerId !== e.pointerId) return;
-
-    e.preventDefault();
-    const next = {
-      offsetX: panDrag.startOffsetX + (e.clientX - panDrag.startClientX),
-      offsetY: panDrag.startOffsetY + (e.clientY - panDrag.startClientY),
-      scale: previewTransformRef.current.scale,
-    };
-    previewTransformRef.current = next;
-    setPreviewTransform(next);
-  }
-
-  function stopPreviewPan(e: PointerEvent<HTMLDivElement>) {
-    const panDrag = panDragRef.current;
-    const viewport = previewViewportRef.current;
-    if (!panDrag || panDrag.pointerId !== e.pointerId) return;
-
-    if (viewport?.hasPointerCapture(e.pointerId)) {
-      viewport.releasePointerCapture(e.pointerId);
-    }
-    panDragRef.current = null;
-    setIsPanning(false);
-  }
-
-  function undo() {
-    if (!layout || !history.length) return;
-    const previous = history[history.length - 1];
-    setHistory((prev) => prev.slice(0, -1));
-    setFuture((prev) => [...prev, cloneLayout(layout)]);
-    setLayout(cloneLayout(previous));
-  }
-
-  function redo() {
-    if (!layout || !future.length) return;
-    const next = future[future.length - 1];
-    setFuture((prev) => prev.slice(0, -1));
-    setHistory((prev) => [...prev, cloneLayout(layout)]);
-    setLayout(cloneLayout(next));
-  }
-
   function startHandleDrag(
     e: PointerEvent<HTMLButtonElement>,
     drag: DragHandle,
@@ -561,26 +233,6 @@ export default function ImageCollageMakerTool() {
     e.currentTarget.setPointerCapture(e.pointerId);
     setActiveDrag(drag);
   }
-
-  useEffect(() => {
-    const previewViewport = previewViewportRef.current;
-    if (!previewViewport) return;
-
-    function handleWheel(e: globalThis.WheelEvent) {
-      e.preventDefault();
-      zoomPreviewAt(
-        e.clientX,
-        e.clientY,
-        e.deltaY > 0 ? -ZOOM_STEP : ZOOM_STEP,
-      );
-    }
-
-    previewViewport.addEventListener("wheel", handleWheel, { passive: false });
-
-    return () => {
-      previewViewport.removeEventListener("wheel", handleWheel);
-    };
-  }, [hasLayout]);
 
   useEffect(() => {
     if (!activeDrag || !previewRef.current) return;
@@ -643,8 +295,8 @@ export default function ImageCollageMakerTool() {
         blob,
         `localkit-collage.${outputFormat === "jpeg" ? "jpg" : outputFormat}`,
       );
-    } catch (err: any) {
-      reportError(`Export error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      reportError(`Export error: ${errorMessage(err)}`);
     } finally {
       setIsExporting(false);
     }
@@ -654,6 +306,7 @@ export default function ImageCollageMakerTool() {
     layout?.tiles.flatMap((tile) => photoById.get(tile.imageId) ?? []) ?? [];
   const ratios = (
     <SegmentedControl
+      variant="equal"
       label="Output ratio"
       value={ratioPreset}
       options={ratioOptions}
@@ -687,15 +340,9 @@ export default function ImageCollageMakerTool() {
             className={`${shared.dropZone} ${shared.dragIdle} ${styles.drop}`}
           >
             {upload}
-            <span className={shared.uploadBadge}>
-              <UploadSimpleIcon
-                aria-hidden="true"
-                className={shared.uploadIcon}
-              />
-            </span>
-            <span className={shared.heading}>
+            <EmptyState>
               {isLoadingFiles ? "Reading images…" : "Drop images here"}
-            </span>
+            </EmptyState>
             <span className={styles.primary}>Browse files</span>
           </label>
           <div className={styles.startHeader}>
@@ -745,6 +392,7 @@ export default function ImageCollageMakerTool() {
               </select>
               <button
                 type="button"
+                aria-label={isExporting ? "Saving…" : "Download Collage"}
                 onClick={exportCollage}
                 disabled={isExporting || isLoadingFiles}
                 className={styles.primary}
@@ -905,6 +553,7 @@ export default function ImageCollageMakerTool() {
             <div className={styles.line}>
               Image fit
               <SegmentedControl
+                variant="equal"
                 label="Image fit"
                 value={fitMode}
                 options={[
@@ -914,7 +563,7 @@ export default function ImageCollageMakerTool() {
                 onChange={(value) => setFitMode(value as ImageCollageFitMode)}
               />
             </div>
-            <SliderField
+            <RangeField
               label="Gap"
               value={gap}
               min={0}
@@ -924,7 +573,7 @@ export default function ImageCollageMakerTool() {
               onChange={setGap}
             />
 
-            <SliderField
+            <RangeField
               label="Corners"
               value={cornerRadius}
               min={0}
@@ -967,7 +616,7 @@ export default function ImageCollageMakerTool() {
               </div>
             </div>
             {outputFormat !== "png" && (
-              <SliderField
+              <RangeField
                 label="Quality"
                 value={quality}
                 min={40}

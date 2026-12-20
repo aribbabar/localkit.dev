@@ -1,3 +1,5 @@
+import { Button } from "../ui/Button";
+import SegmentedControl from "../ui/SegmentedControl";
 import {
   PRESETS,
   defaults,
@@ -5,7 +7,6 @@ import {
   type Preset,
 } from "../../lib/image-to-svg";
 import styles from "./TraceSettings.module.css";
-import shared from "../ui/Shared.module.css";
 
 export default function TraceSettings({
   settings,
@@ -18,20 +19,17 @@ export default function TraceSettings({
     onChange({ ...settings, ...patch });
   return (
     <div className={styles.controls}>
-      <div className={shared.segments} role="group" aria-label="Mode">
-        {(["color", "mono"] as const).map((mode) => (
-          <button
-            className={styles.option}
-            key={mode}
-            aria-pressed={settings.mode === mode}
-            onClick={() => {
-              if (mode !== settings.mode) update({ mode });
-            }}
-          >
-            {mode === "color" ? "Color" : "Black & white"}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label="Mode"
+        variant="custom"
+        optionClassName={styles.option}
+        options={[
+          { value: "color", label: "Color" },
+          { value: "mono", label: "Black & white" },
+        ]}
+        value={settings.mode}
+        onChange={(mode) => update({ mode: mode as TraceOptions["mode"] })}
+      />
       <label>
         Preset
         <select
@@ -88,9 +86,9 @@ export default function TraceSettings({
         />
         Remove background
       </label>
-      <button className={shared.clearButton} onClick={() => onChange(defaults)}>
+      <Button variant="clear" onClick={() => onChange(defaults)}>
         Reset
-      </button>
+      </Button>
     </div>
   );
 }

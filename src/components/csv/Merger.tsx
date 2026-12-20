@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useMemo, useState } from "react";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
 import SegmentedControl from "../ui/SegmentedControl";
@@ -110,8 +111,7 @@ export default function Merger() {
             onChange={choose}
           />
           {sources.length >= 2 && (
-            <button
-              className={ui.secondaryButton}
+            <Button
               onClick={() => {
                 setDraft(initial);
                 show(!adding);
@@ -119,7 +119,7 @@ export default function Merger() {
               disabled={busy}
             >
               {adding ? "Cancel" : "+ Add files"}
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -138,14 +138,10 @@ export default function Merger() {
           />
           <div className={s.bottom}>
             {!sources.length && (
-              <button
-                className={ui.secondaryButton}
-                disabled={busy}
-                onClick={demo}
-              >
+              <Button disabled={busy} onClick={demo}>
                 <TableIcon />
                 Try sample data
-              </button>
+              </Button>
             )}
             {busy ? (
               <span>Reading files…</span>

@@ -1,7 +1,7 @@
 import TextWorkspace from "../ui/TextWorkspace";
 import { useToolError } from "../../hooks/useToolError";
 import styles from "./MarkdownPreviewApp.module.css";
-import { useState, useMemo } from "react";
+import { useState, useEffect, useRef, memo } from "react";
 import {
   SAMPLE_MARKDOWN,
   wordCount,
@@ -15,24 +15,59 @@ function countLabel(count: number, unit: string) {
 }
 
 export default function MarkdownPreviewApp() {
-  const [renderer, setRenderer] =
-    useState<typeof import("../../lib/render-markdown")>();
+  const worker = useRef<Worker | null>(null);
+  const [result, setResult] =
+    useState<
+      ReturnType<typeof import("../../lib/render-markdown").renderMarkdown>
+    >();
+  const [pending, setPending] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [allowImages, setAllowImages] = useState(false);
   const [source, setSource] = useState("");
 
   const { errorNotice, reportError } = useToolError();
-  function loadRenderer() {
-    if (renderer) return;
-    import("../../lib/render-markdown")
-      .then(setRenderer)
-      .catch(() =>
-        reportError("Preview unavailable. Focus the editor to retry."),
-      );
-  }
-  const result = useMemo(
-    () => renderer?.renderMarkdown(source, allowImages),
-    [renderer, source, allowImages],
-  );
+  useEffect(() => () => worker.current?.terminate(), []);
+  useEffect(() => {
+    if (!source) return;
+    let active = true;
+    let running = false;
+    const fail = () => {
+      if (!active) return;
+      worker.current?.terminate();
+      worker.current = null;
+      setResult(undefined);
+      setPending(false);
+      reportError("Preview unavailable. Focus the editor to retry.");
+    };
+    const timer = setTimeout(() => {
+      try {
+        const renderer = (worker.current ??= new Worker(
+          new URL("./render.worker.ts", import.meta.url),
+          { type: "module" },
+        ));
+        renderer.onmessage = ({ data }) => {
+          if (!active) return;
+          running = false;
+          setResult(data);
+          setPending(false);
+          reportError("");
+        };
+        renderer.onerror = fail;
+        running = true;
+        renderer.postMessage({ source, allowImages });
+      } catch {
+        fail();
+      }
+    }, 120);
+    return () => {
+      clearTimeout(timer);
+      active = false;
+      if (running) {
+        worker.current?.terminate();
+        worker.current = null;
+      }
+    };
+  }, [source, allowImages, retry, reportError]);
   const html = result?.html ?? "";
 
   return (
@@ -40,15 +75,22 @@ export default function MarkdownPreviewApp() {
       inputFormat="Markdown"
       source={source}
       onChange={(text) => {
+        if (text === source) return;
+        setPending(!!text);
+        if (!text || allowImages) setResult(undefined);
         setAllowImages(false);
         reportError("");
         setSource(text);
-        if (text) loadRenderer();
       }}
-      onFocus={loadRenderer}
+      onFocus={() => {
+        if (source && !result && !pending) {
+          setPending(true);
+          setRetry((n) => n + 1);
+        }
+      }}
       example={SAMPLE_MARKDOWN}
       accept=".md,.markdown,.txt"
-      output={html}
+      output={pending ? "" : html}
       downloadHtml={wrapHtmlDocument}
       controls={
         <>
@@ -58,7 +100,10 @@ export default function MarkdownPreviewApp() {
               <input
                 type="checkbox"
                 checked={allowImages}
-                onChange={(e) => setAllowImages(e.target.checked)}
+                onChange={(e) => {
+                  setPending(true);
+                  setAllowImages(e.target.checked);
+                }}
               />
               Load HTTPS images until the next edit. HTML exports keep
               placeholders.
@@ -77,10 +122,16 @@ export default function MarkdownPreviewApp() {
         </>
       }
     >
-      <div
-        className={styles.preview}
-        dangerouslySetInnerHTML={{ __html: result?.preview ?? html }}
-      />
+      <Preview html={(allowImages && result?.preview) || html} />
     </TextWorkspace>
   );
 }
+
+const Preview = memo(function Preview({ html }: { html: string }) {
+  return (
+    <div
+      className={styles.preview}
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
+  );
+});

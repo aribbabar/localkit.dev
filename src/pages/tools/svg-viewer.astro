@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
-import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import SvgViewerTool from "../../components/svg-viewer/SvgViewerTool";
 
 const pageTitle = "SVG Viewer – Live SVG Code Preview & Zoom | LocalKit";
@@ -37,35 +33,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="SVG Viewer"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/svg-viewer.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.cyanBadge}>
+    <EyeIcon aria-hidden="true" className={shared.cyanIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.cyanBadge}>
-            <EyeIcon aria-hidden="true" className={shared.cyanIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>SVG Viewer</h1>
-        </div>
-      </div>
-
-      <SvgViewerTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <SvgViewerTool client:load />
+</ToolPage>

@@ -4,7 +4,7 @@ import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import { EyeIcon } from "@phosphor-icons/react/dist/ssr/Eye";
 import { EyeSlashIcon } from "@phosphor-icons/react/dist/ssr/EyeSlash";
 import { useState, useEffect, useRef } from "react";
-import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useSavedPreferences } from "../../hooks/useRestorePreferences";
 import {
   defaults,
   evaluateStrength,
@@ -43,10 +43,12 @@ export default function PasswordGeneratorApp() {
       setError("Could not generate a password with Web Crypto.");
     }
   }
-  const ready = useRestorePreferences(loadPreferences, generate);
-  useEffect(() => {
-    if (ready) savePreferences(options);
-  }, [ready, options]);
+  const ready = useSavedPreferences(
+    loadPreferences,
+    generate,
+    options,
+    savePreferences,
+  );
   useEffect(() => {
     if (!copied) return;
     const timer = setTimeout(() => setCopied(false), 1500);

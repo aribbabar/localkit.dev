@@ -1,12 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import ImageCompressorTool from "../../components/image-compressor/ImageCompressorTool";
 
 const pageTitle = "Image Compressor – Shrink JPEG, PNG and WebP | LocalKit";
@@ -32,52 +27,19 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Image Compressor"
+  variant="standard"
+  effect="image"
+  privacy="Your images stay on this device"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/image-compressor.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.imageBadge}>
+    <ImageIcon aria-hidden="true" className={shared.imageIcon} />
+  </div>
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={shared.imageGlow}></div>
-      <div class={shared.imageHalo}></div>
-    </div>
-
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={shared.pageHeader}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={styles.titleRow}>
-          <div class={shared.row}>
-            <div class={shared.imageBadge}>
-              <ImageIcon aria-hidden="true" className={shared.imageIcon} />
-            </div>
-            <h1 class={shared.pageTitle}>Image Compressor</h1>
-          </div>
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>
-              Your images stay on this device
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <ImageCompressorTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <ImageCompressorTool client:load />
+</ToolPage>

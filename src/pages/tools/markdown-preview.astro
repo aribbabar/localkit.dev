@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { BookOpenIcon } from "@phosphor-icons/react/dist/ssr/BookOpen";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import MarkdownPreviewApp from "../../components/markdown-preview/MarkdownPreviewApp";
 
 const pageTitle = "Markdown Preview – Live Editor & HTML Export | LocalKit";
@@ -42,34 +38,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Markdown Preview"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/markdown-preview.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.cyanBadge}>
+    <BookOpenIcon aria-hidden="true" className={shared.cyanIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.cyanBadge}>
-            <BookOpenIcon aria-hidden="true" className={shared.cyanIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>Markdown Preview</h1>
-        </div>
-      </div>
-
-      <MarkdownPreviewApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <MarkdownPreviewApp client:load />
+</ToolPage>

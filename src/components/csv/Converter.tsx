@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { useMemo, useRef, useState } from "react";
@@ -99,8 +100,7 @@ export default function Converter({
         <Direction json={json} onChange={reverse} disabled={!text} />
         {text && (
           <div className={ui.actions}>
-            <button
-              className={ui.secondaryButton}
+            <Button
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(text);
@@ -112,7 +112,7 @@ export default function Converter({
               }}
             >
               {copied || "Copy"}
-            </button>
+            </Button>
             <Save
               transfer={json ? { delimiter: ",", header: true } : undefined}
               name={json ? "records.csv" : "records.json"}

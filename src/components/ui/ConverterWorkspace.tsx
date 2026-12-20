@@ -1,3 +1,5 @@
+import { EmptyState } from "./EmptyState";
+import { Button } from "./Button";
 import { ImageIcon } from "@phosphor-icons/react/dist/ssr/Image";
 import { PlusIcon } from "@phosphor-icons/react/dist/ssr/Plus";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
@@ -83,13 +85,13 @@ export default function ConverterWorkspace({
           className={`${shared.dropZone} ${shared.dragIdle} ${styles.drop}`}
         >
           {input}
-          <span className={`${shared.uploadBadge} ${styles.upload}`}>
-            <UploadSimpleIcon aria-hidden="true" size={28} />
-          </span>
-          <span className={shared.heading}>
+          <EmptyState
+            hint={hint}
+            badgeClassName={styles.upload}
+            icon={<UploadSimpleIcon aria-hidden="true" size={28} />}
+          >
             Drop {kind}s here or <span className={styles.accent}>browse</span>
-          </span>
-          <span className={shared.fileHint}>{hint}</span>
+          </EmptyState>
         </label>
       ) : (
         <>
@@ -98,14 +100,14 @@ export default function ConverterWorkspace({
               <h2 className={shared.heading}>
                 Files <span className={shared.muted}>({files.length})</span>
               </h2>
-              <button
+              <Button
                 type="button"
                 disabled={disabled}
-                className={shared.clearButton}
+                variant="clear"
                 onClick={onClear}
               >
                 Clear all
-              </button>
+              </Button>
               <label className={styles.add}>
                 {input}
                 <PlusIcon aria-hidden="true" size={15} />

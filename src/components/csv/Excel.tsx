@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useMemo, useRef, useState } from "react";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
 import type { WorkBook } from "@e965/xlsx";
@@ -132,14 +133,10 @@ export default function Excel() {
           />
           {error && <p role="alert">{error}</p>}
           <div className={s.bar}>
-            <button
-              className={ui.secondaryButton}
-              disabled={loading}
-              onClick={() => open()}
-            >
+            <Button disabled={loading} onClick={() => open()}>
               <TableIcon />
               Try sample data
-            </button>
+            </Button>
             <span className={s.note}>
               {loading
                 ? "Reading workbook…"

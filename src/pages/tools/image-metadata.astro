@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { FileMagnifyingGlassIcon } from "@phosphor-icons/react/dist/ssr/FileMagnifyingGlass";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import ImageMetadataTool from "../../components/image-metadata/ImageMetadataTool";
 
 const pageTitle =
@@ -37,37 +33,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Image Metadata"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/image-metadata.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.imageBadge}>
+    <FileMagnifyingGlassIcon aria-hidden="true" className={shared.imageIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.imageBadge}>
-            <FileMagnifyingGlassIcon
-              aria-hidden="true"
-              className={shared.imageIcon}
-            />
-          </div>
-          <h1 class={shared.pageTitle}>Image Metadata</h1>
-        </div>
-      </div>
-
-      <ImageMetadataTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <ImageMetadataTool client:load />
+</ToolPage>

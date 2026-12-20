@@ -1,12 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ScanIcon } from "@phosphor-icons/react/dist/ssr/Scan";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
-import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import QrCodeScannerApp from "../../components/qr-code-scanner/QrCodeScannerApp";
 
 const pageTitle = "QR Code Scanner – Scan Images or Use Your Camera | LocalKit";
@@ -36,43 +31,17 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="QR Code Scanner"
+  privacy="Scans stay on this device"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/qr-code-scanner.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.tealBadge}>
+    <ScanIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={styles.titleRow}>
-          <div class={shared.row}>
-            <div class={shared.tealBadge}>
-              <ScanIcon aria-hidden="true" className={shared.tealIcon} />
-            </div>
-            <h1 class={shared.pageTitle}>QR Code Scanner</h1>
-          </div>
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>Scans stay on this device</span>
-          </div>
-        </div>
-      </div>
-
-      <QrCodeScannerApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <QrCodeScannerApp client:load />
+</ToolPage>

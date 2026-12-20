@@ -1,11 +1,8 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
 import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import InfoRedactorApp from "../../components/info-redactor/InfoRedactorApp";
 
 const pageTitle =
@@ -39,60 +36,27 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Info Redactor"
+  variant="wide"
+  effect="privacy"
+  privacy="Your files never leave your device"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/info-redactor.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={styles.indigoBadge}>
+    <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
+  </div>
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={shared.upperGlow}></div>
-      <div class={shared.lowerGlow}></div>
-    </div>
+  <!-- Info notice -->
+  <div class={styles.note}>
+    <p class={styles.noteText}>
+      For photos and screenshots, use{" "}
+      <a href="/tools/image-redactor/">Image Redactor</a>.
+    </p>
+  </div>
 
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={styles.toolHeading}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={styles.titleRow}>
-          <div class={shared.row}>
-            <div class={styles.indigoBadge}>
-              <ShieldCheckIcon aria-hidden="true" className={shared.infoIcon} />
-            </div>
-            <h1 class={shared.pageTitle}>Info Redactor</h1>
-          </div>
-          <!-- Privacy badge -->
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>
-              Your files never leave your device
-            </span>
-          </div>
-        </div>
-      </div>
-      <!-- Info notice -->
-      <div class={styles.note}>
-        <p class={styles.noteText}>
-          For photos and screenshots, use{" "}
-          <a href="/tools/image-redactor/">Image Redactor</a>.
-        </p>
-      </div>
-
-      <InfoRedactorApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <InfoRedactorApp client:load />
+</ToolPage>

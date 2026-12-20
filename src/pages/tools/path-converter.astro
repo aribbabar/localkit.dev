@@ -1,12 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRight";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import shared from "../../components/ui/Shared.module.css";
-import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import PathConverterApp from "../../components/path-converter/PathConverterApp";
 
 const pageTitle =
@@ -38,55 +33,19 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Path Converter"
+  variant="wide"
+  effect="formatter"
+  privacy="Your paths stay in this browser"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/path-converter.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.tealBadge}>
+    <ArrowsLeftRightIcon aria-hidden="true" className={shared.tealIcon} />
+  </div>
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={styles.formatterGlow}></div>
-      <div class={shared.lowerHalo}></div>
-    </div>
-
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={styles.toolHeading}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={styles.titleRow}>
-          <div class={shared.row}>
-            <div class={shared.tealBadge}>
-              <ArrowsLeftRightIcon
-                aria-hidden="true"
-                className={shared.tealIcon}
-              />
-            </div>
-            <h1 class={shared.pageTitle}>Path Converter</h1>
-          </div>
-
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>
-              Your paths stay in this browser
-            </span>
-          </div>
-        </div>
-      </div>
-      <PathConverterApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <PathConverterApp client:load />
+</ToolPage>

@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowsInSimpleIcon } from "@phosphor-icons/react/dist/ssr/ArrowsInSimple";
-import styles from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import SvgOptimizerTool from "../../components/svg-optimizer/SvgOptimizerTool";
 
 const pageTitle = "SVG Optimizer – Compress SVG Files in Batches | LocalKit";
@@ -40,37 +36,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="SVG Optimizer"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/svg-optimizer.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.cyanBadge}>
+    <ArrowsInSimpleIcon aria-hidden="true" className={shared.cyanIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.cyanBadge}>
-            <ArrowsInSimpleIcon
-              aria-hidden="true"
-              className={shared.cyanIcon}
-            />
-          </div>
-          <h1 class={shared.pageTitle}>SVG Optimizer</h1>
-        </div>
-      </div>
-
-      <SvgOptimizerTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <SvgOptimizerTool client:load />
+</ToolPage>

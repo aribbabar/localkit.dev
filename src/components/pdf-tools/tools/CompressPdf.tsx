@@ -1,3 +1,4 @@
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./CompressPdf.module.css";
@@ -27,9 +28,9 @@ export default function CompressPdf({ file }: PdfDocumentProps) {
       const { compressPdf } = lib;
       const output = await compressPdf(file);
       setResult(toDownloadFile(output));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Compress error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Compress error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }

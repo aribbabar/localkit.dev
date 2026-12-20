@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import TextWorkspace from "../ui/TextWorkspace";
-import { useRestorePreferences } from "../../hooks/useRestorePreferences";
+import { useSavedPreferences } from "../../hooks/useRestorePreferences";
 import {
   defaults,
   loadOptions,
@@ -29,10 +29,12 @@ export default function HtmlToMarkdownApp() {
   const [source, setSource] = useState("");
   const [options, setOptions] = useState(defaults);
   const [result, setResult] = useState<{ output?: string; error?: string }>({});
-  const ready = useRestorePreferences(loadOptions, setOptions);
-  useEffect(() => {
-    if (ready) saveOptions(options);
-  }, [ready, options]);
+  const ready = useSavedPreferences(
+    loadOptions,
+    setOptions,
+    options,
+    saveOptions,
+  );
   const converter = useRef<Worker | null>(null);
   useEffect(
     () => () => {

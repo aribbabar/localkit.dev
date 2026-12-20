@@ -1,3 +1,4 @@
+import { Button } from "./Button";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import ConverterWorkspace from "./ConverterWorkspace";
 import {
@@ -168,13 +169,9 @@ function Results({ results, video }: { results: Result[]; video: boolean }) {
           <strong>{savings(before, after)}</strong>
         )}
         {downloads.length > 1 && (
-          <button
-            className={shared.secondaryButton}
-            disabled={packing}
-            onClick={zip}
-          >
+          <Button disabled={packing} onClick={zip}>
             {packing ? "Packing…" : "Download ZIP (" + downloads.length + ")"}
-          </button>
+          </Button>
         )}
       </div>
       {error && (
@@ -204,14 +201,11 @@ function Results({ results, video }: { results: Result[]; video: boolean }) {
                 >
                   {preview === i ? "Close preview" : "Compare"}
                 </button>
-                <button
-                  className={shared.secondaryButton}
-                  onClick={() => downloadBlob(output.blob, output.name)}
-                >
+                <Button onClick={() => downloadBlob(output.blob, output.name)}>
                   {output.blob.size >= file.size
                     ? "Download anyway"
                     : "Download"}
-                </button>
+                </Button>
               </>
             )}
           </div>

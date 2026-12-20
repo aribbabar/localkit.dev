@@ -384,3 +384,10 @@
   flex-shrink: 0;
   color: var(--color-accent-blue);
 }
+
+.collagePage.collagePage {
+  padding-top: var(--space-24);
+}
+.collageHeader {
+  margin-bottom: var(--space-5);
+}

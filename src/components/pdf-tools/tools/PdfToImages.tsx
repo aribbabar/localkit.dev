@@ -1,3 +1,5 @@
+import { FormField } from "../../ui/FormField";
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import CancelProcessing from "../../CancelProcessing";
@@ -64,9 +66,9 @@ export default function PdfToImages({ file, pageCount }: PdfDocumentProps) {
         (done, total) => setProgress({ done, total }),
       );
       setResults(output.map(toDownloadFile));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Conversion error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Conversion error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }
@@ -76,9 +78,8 @@ export default function PdfToImages({ file, pageCount }: PdfDocumentProps) {
     setIsZipping(true);
     try {
       await downloadZip(results, "localkit-pdf-images.zip");
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Zip error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err)) reportError(`Zip error: ${errorMessage(err)}`);
     } finally {
       setIsZipping(false);
     }
@@ -99,10 +100,7 @@ export default function PdfToImages({ file, pageCount }: PdfDocumentProps) {
 
         <div className={shared.stack}>
           {/* Format */}
-          <div>
-            <label htmlFor="img-format" className={shared.fieldLabel}>
-              Image Format
-            </label>
+          <FormField id="img-format" label="Image Format">
             <select
               id="img-format"
               value={format}
@@ -112,13 +110,10 @@ export default function PdfToImages({ file, pageCount }: PdfDocumentProps) {
               <option value="png">PNG (lossless)</option>
               <option value="jpeg">JPEG (lossy, smaller)</option>
             </select>
-          </div>
+          </FormField>
 
           {/* DPI */}
-          <div>
-            <label htmlFor="dpi-select" className={shared.fieldLabel}>
-              Resolution (DPI)
-            </label>
+          <FormField id="dpi-select" label="Resolution (DPI)">
             <select
               id="dpi-select"
               value={dpi}
@@ -131,7 +126,7 @@ export default function PdfToImages({ file, pageCount }: PdfDocumentProps) {
                 </option>
               ))}
             </select>
-          </div>
+          </FormField>
 
           {/* JPEG quality */}
           {format === "jpeg" && (

@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import SegmentedControl from "../ui/SegmentedControl";
@@ -218,8 +219,7 @@ export default function Cleaner({ sheet, header }: SheetProps) {
                     }
                   />
                 )}
-                <button
-                  className={ui.secondaryButton}
+                <Button
                   disabled={
                     edit.index >= data.result.headers.length ||
                     ((edit.action === "Split" || edit.action === "Rename") &&
@@ -233,7 +233,7 @@ export default function Cleaner({ sheet, header }: SheetProps) {
                   }}
                 >
                   Apply column edit
-                </button>
+                </Button>
               </>
             )}
             {edits.length > 0 && (

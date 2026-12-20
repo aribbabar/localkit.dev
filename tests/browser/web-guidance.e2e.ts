@@ -118,13 +118,11 @@ test("QR logo URLs load only on apply and recover from invalid images", async ({
   await page.getByLabel("Logo size", { exact: true }).press("ArrowRight");
   await expect(download).toBeEnabled();
   expect(requests).toBe(1);
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "broken.png",
-      mimeType: "image/png",
-      buffer: Buffer.from("invalid"),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "broken.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("invalid"),
+  });
   await expect(page.getByText(/Could not load the logo/)).toBeVisible();
   await expect(download).toBeDisabled();
   await page.getByRole("button", { name: "Remove", exact: true }).click();
@@ -135,7 +133,9 @@ test("catalog keeps the active category while searching", async ({ page }) => {
   await page.goto("/");
   const images = page.getByRole("button", { name: "Image", exact: true });
   const all = page.getByRole("button", { name: "All Tools" });
-  const video = page.locator('#tools-grid [data-category="video"]').first();
+  const video = page.locator(
+    '#tools-grid [data-category="video"] a[href="/tools/video-converter/"]',
+  );
   await expect(all).toHaveAttribute("aria-pressed", "true");
   await images.click();
   await expect(images).toHaveAttribute("aria-pressed", "true");

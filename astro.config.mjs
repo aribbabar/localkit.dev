@@ -129,6 +129,10 @@ export default defineConfig({
     plugins: [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
     worker: {
       format: "es",
+      // Match Astro's client asset URLs so workers share identical WASM binaries.
+      rolldownOptions: {
+        output: { assetFileNames: "_astro/[name].[hash][extname]" },
+      },
       plugins: () => [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
     },
     optimizeDeps: {

@@ -1,3 +1,4 @@
+import { Button } from "../ui/Button";
 import { useState, useRef, useEffect } from "react";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
@@ -148,8 +149,8 @@ export default function ImageMetadataTool() {
               <PlusIcon />
               Add images
             </button>
-            <button
-              className={shared.clearButton}
+            <Button
+              variant="clear"
               disabled={!!busy}
               onClick={() => {
                 clear();
@@ -159,7 +160,7 @@ export default function ImageMetadataTool() {
               }}
             >
               Clear
-            </button>
+            </Button>
             {files.length > 1 && (
               <button
                 className={styles.button + " " + styles.end}

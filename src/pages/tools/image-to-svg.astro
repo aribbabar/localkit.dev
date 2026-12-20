@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import styles from "../../layouts/ToolPage.module.css";
 import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import ImageToSvgTool from "../../components/image-to-svg/ImageToSvgTool";
 
 const pageTitle =
@@ -31,34 +27,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Image to SVG"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/image-to-svg.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.imageBadge}>
+    <SparkleIcon aria-hidden="true" className={shared.imageIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={shared.imageBadge}>
-            <SparkleIcon aria-hidden="true" className={shared.imageIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>Image to SVG</h1>
-        </div>
-      </div>
-
-      <ImageToSvgTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <ImageToSvgTool client:load />
+</ToolPage>

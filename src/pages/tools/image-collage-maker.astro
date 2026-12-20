@@ -1,13 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
-import styles from "../../components/image-collage/ImageCollageMakerTool.module.css";
-import toolPage from "../../layouts/ToolPage.module.css";
 import shared from "../../components/ui/Shared.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import ImageCollageMakerTool from "../../components/image-collage/ImageCollageMakerTool";
 
 const pageTitle = "Photo Collage Maker – Combine Images into One | LocalKit";
@@ -42,50 +36,19 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="Image Collage Maker"
+  variant="collage"
+  effect="collage"
+  privacy="Images stay on your device"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/image-collage-maker.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={shared.imageBadge}>
+    <SquaresFourIcon aria-hidden="true" className={shared.imageIcon} />
+  </div>
 
-  <main class:list={[shared.page, styles.page]}>
-    <div class={shared.effects}>
-      <div class={shared.imageGlow}></div>
-      <div class={shared.lowerHalo}></div>
-    </div>
-
-    <div class={shared.container}>
-      <div class={styles.header}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={toolPage.titleRow}>
-          <div class={shared.row}>
-            <div class={shared.imageBadge}>
-              <SquaresFourIcon
-                aria-hidden="true"
-                className={shared.imageIcon}
-              />
-            </div>
-            <h1 class={shared.pageTitle}>Image Collage Maker</h1>
-          </div>
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>Images stay on your device</span>
-          </div>
-        </div>
-      </div>
-      <ImageCollageMakerTool client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <ImageCollageMakerTool client:load />
+</ToolPage>

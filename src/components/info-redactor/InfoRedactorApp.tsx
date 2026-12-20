@@ -1,3 +1,4 @@
+import SegmentedControl from "../ui/SegmentedControl";
 import { CheckIcon } from "@phosphor-icons/react/dist/ssr/Check";
 import { FileIcon } from "@phosphor-icons/react/dist/ssr/File";
 import { UploadSimpleIcon } from "@phosphor-icons/react/dist/ssr/UploadSimple";
@@ -318,26 +319,19 @@ export default function InfoRedactorApp() {
                       {!pdf && (
                         <div className={styles.bar}>
                           <span>Replace with</span>
-                          <div
+                          <SegmentedControl
+                            label="Replace with"
+                            variant="custom"
                             className={styles.switcher}
-                            role="group"
-                            aria-label="Replace with"
-                          >
-                            <button
-                              type="button"
-                              aria-pressed={style === "placeholder"}
-                              onClick={() => setStyle("placeholder")}
-                            >
-                              Labels
-                            </button>
-                            <button
-                              type="button"
-                              aria-pressed={style === "blackbox"}
-                              onClick={() => setStyle("blackbox")}
-                            >
-                              Black bars
-                            </button>
-                          </div>
+                            options={[
+                              { value: "placeholder", label: "Labels" },
+                              { value: "blackbox", label: "Black bars" },
+                            ]}
+                            value={style}
+                            onChange={(value) =>
+                              setStyle(value as typeof style)
+                            }
+                          />
                         </div>
                       )}
                       <div className={styles.aiGroup}>

@@ -222,17 +222,6 @@
 .muted {
   color: var(--color-text-muted);
 }
-.clearButton {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  color: var(--color-text-muted);
-  transition: var(--transition-colors);
-}
-@media (hover: hover) {
-  .clearButton:hover {
-    color: var(--color-accent-red);
-  }
-}
 .card {
   overflow: hidden;
   border-radius: var(--radius-xl);
@@ -307,19 +296,6 @@
   line-height: var(--text-xs-line-height);
   color: var(--color-text-muted);
 }
-.progressTrack {
-  height: var(--space-2);
-  width: 100%;
-  overflow: hidden;
-  border-radius: 9999px;
-  background-color: var(--color-bg-secondary);
-}
-.progressFill {
-  height: 100%;
-  border-radius: 9999px;
-  background-color: var(--color-accent-purple);
-  transition: all 300ms var(--default-transition-timing-function);
-}
 .successTitle {
   font-family: var(--font-display);
   font-size: var(--text-sm);
@@ -383,40 +359,6 @@
   border-width: 1px;
   transition: var(--transition-colors);
 }
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  border-radius: var(--radius-lg);
-  border: 1px solid
-    color-mix(in oklab, var(--color-accent-green) 30%, transparent);
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-green) 10%,
-    transparent
-  );
-  padding-inline: var(--space-3);
-  padding-block: var(--space-1-5);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent-green);
-  transition: all var(--default-transition-duration)
-    var(--default-transition-timing-function);
-}
-@media (hover: hover) {
-  .secondaryButton:hover {
-    background-color: color-mix(
-      in oklab,
-      var(--color-accent-green) 20%,
-      transparent
-    );
-  }
-}
-.secondaryButton:disabled {
-  pointer-events: none;
-  opacity: 50%;
-}
 .resultRow {
   display: flex;
   align-items: center;
@@ -457,32 +399,6 @@
 }
 .success {
   color: var(--color-accent-green);
-}
-.downloadButton {
-  flex-shrink: 0;
-  border-radius: var(--radius-md);
-  border: 1px solid
-    color-mix(in oklab, var(--color-accent-green) 30%, transparent);
-  background-color: color-mix(
-    in oklab,
-    var(--color-accent-green) 10%,
-    transparent
-  );
-  padding-inline: var(--space-2);
-  padding-block: var(--space-1);
-  font-size: 10px;
-  font-weight: var(--font-weight-medium);
-  color: var(--color-accent-green);
-  transition: var(--transition-colors);
-}
-@media (hover: hover) {
-  .downloadButton:hover {
-    background-color: color-mix(
-      in oklab,
-      var(--color-accent-green) 20%,
-      transparent
-    );
-  }
 }
 .optionIdle {
   border-color: var(--color-border-card);

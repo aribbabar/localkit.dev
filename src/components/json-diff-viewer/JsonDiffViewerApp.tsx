@@ -13,8 +13,8 @@ import {
   locate,
 } from "../../lib/json-locations";
 import { parseJson } from "../../lib/json-utils";
-import original from "../../../tests/json/original.json?raw";
-import modified from "../../../tests/json/modified.json?raw";
+import original from "./original.json?raw";
+import modified from "./modified.json?raw";
 import JsonEditor from "./JsonEditor";
 import JsonTree from "./JsonTree";
 import JsonDiff from "./JsonDiff";
@@ -30,7 +30,7 @@ export default function JsonDiffViewerApp() {
   const modifiedEditor = useRef<HTMLTextAreaElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const [highlight, setHighlight] = useState(true);
-  const [selection, select] = useState<Row>();
+  const [selection, setSelection] = useState<Row>();
   const rows = useMemo(
     () =>
       diff && a.value !== undefined && b.value !== undefined
@@ -81,7 +81,7 @@ export default function JsonDiffViewerApp() {
     );
   }
   function jump(row: Row) {
-    select(row);
+    setSelection(row);
     for (const side of sides) {
       const el = side.ref.current,
         position = locate(side.locations, row.path);

@@ -1,5 +1,5 @@
 import { FolderOpenIcon } from "@phosphor-icons/react/dist/ssr/FolderOpen";
-import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
+import { CopyButton } from "./CopyButton";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { useRef, type ChangeEventHandler } from "react";
 import { downloadBlob } from "../../lib/files";
@@ -36,14 +36,11 @@ export default function EditorFileActions({
         <FolderOpenIcon />
         Open file
       </button>
-      <button
-        title={"Copy " + label}
-        aria-label={"Copy " + label}
+      <CopyButton
+        label={"Copy " + label}
         disabled={!source}
         onClick={() => copy(source)}
-      >
-        <CopyIcon />
-      </button>
+      />
       <button
         title={"Download " + label}
         aria-label={"Download " + label}

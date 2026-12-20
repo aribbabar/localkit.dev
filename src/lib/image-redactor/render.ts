@@ -1,3 +1,4 @@
+import { downloadBlob } from "../files";
 import type { Mask } from "./geometry";
 export function surface(w: number, h: number) {
   const canvas = document.createElement("canvas");
@@ -74,11 +75,7 @@ export async function download(
       out.toBlob(resolve, mime, quality / 100),
     );
     if (!blob || blob.type !== mime) throw Error("Encoding failed");
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = name.replace(/\.[^.]+$/, "") + "-redacted." + format;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    downloadBlob(blob, name.replace(/\.[^.]+$/, "") + "-redacted." + format);
   } finally {
     out.width = 0;
   }

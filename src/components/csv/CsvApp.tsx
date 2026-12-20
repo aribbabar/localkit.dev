@@ -1,11 +1,9 @@
+import { lazy, Suspense } from "react";
+import { Button } from "../ui/Button";
 import { useTransfer } from "./OpenIn";
 import type { profile } from "../../lib/csv-insights";
-import Anonymizer from "./Anonymizer";
-import Sql from "./Sql";
-import Profiler, { profileSample } from "./Profiler";
+import { profileSample } from "./profile-sample";
 import Merger from "./Merger";
-import Splitter from "./Splitter";
-import Validator from "./Validator";
 import Excel from "./Excel";
 import { useState, useRef, useEffect } from "react";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
@@ -13,12 +11,18 @@ import ui from "../ui/Shared.module.css";
 import s from "./CsvApp.module.css";
 import { csv, parseSheet, fromJson, toJson, type Sheet } from "../../lib/csv";
 import { Direction } from "./Workspace";
-import Cleaner from "./Cleaner";
-import Diff from "./Diff";
-import Editor from "./Editor";
-import Converter from "./Converter";
 
 import { initial, Import, sample, type Source } from "./Import";
+const Profiler = lazy(() => import("./Profiler"));
+const Anonymizer = lazy(() => import("./Anonymizer"));
+const Sql = lazy(() => import("./Sql"));
+const Splitter = lazy(() => import("./Splitter"));
+const Validator = lazy(() => import("./Validator"));
+const Cleaner = lazy(() => import("./Cleaner"));
+const Diff = lazy(() => import("./Diff"));
+const Editor = lazy(() => import("./Editor"));
+const Converter = lazy(() => import("./Converter"));
+
 const revised =
   sample
     .replace("Free,3", "Pro,6")
@@ -196,10 +200,10 @@ function SingleTool({ mode }: { mode: string }) {
           </div>
           {error && <p role="alert">{error}</p>}
           <div className={s.bottom}>
-            <button className={ui.secondaryButton} onClick={demo}>
+            <Button onClick={demo}>
               <TableIcon size={16} />
               Try sample data
-            </button>
+            </Button>
             <button
               className={s.main}
               disabled={!a.text.trim() || (diff && !b.text.trim())}
@@ -254,45 +258,47 @@ function SingleTool({ mode }: { mode: string }) {
               Back to input
             </button>
           </div>
-          {anonymizer ? (
-            <Anonymizer sheet={data[0]} header={a.header} />
-          ) : sql ? (
-            <Sql sheet={data[0]} header={a.header} />
-          ) : profiler ? (
-            summary && <Profiler result={summary} source={a} />
-          ) : validator ? (
-            <Validator source={a} update={setA} />
-          ) : splitter ? (
-            <Splitter sheet={data[0]} header={a.header} />
-          ) : diff ? (
-            <Diff
-              a={data[0]}
-              b={data[1]}
-              names={[a.name, b.name]}
-              replace={(side) => {
-                if (side === 0) setA(initial);
-                else setB(initial);
-                setData([]);
-              }}
-            />
-          ) : convert ? (
-            <Converter
-              source={a}
-              update={setA}
-              json={json}
-              switchMode={setJson}
-            />
-          ) : mode === "csv-cleaner" ? (
-            <Cleaner sheet={data[0]} header={a.header} />
-          ) : (
-            <Editor
-              onChange={(sheet) => {
-                edited.current = sheet;
-              }}
-              sheet={data[0]}
-              header={a.header}
-            />
-          )}
+          <Suspense fallback={<span role="status">Opening results…</span>}>
+            {anonymizer ? (
+              <Anonymizer sheet={data[0]} header={a.header} />
+            ) : sql ? (
+              <Sql sheet={data[0]} header={a.header} />
+            ) : profiler ? (
+              summary && <Profiler result={summary} source={a} />
+            ) : validator ? (
+              <Validator source={a} update={setA} />
+            ) : splitter ? (
+              <Splitter sheet={data[0]} header={a.header} />
+            ) : diff ? (
+              <Diff
+                a={data[0]}
+                b={data[1]}
+                names={[a.name, b.name]}
+                replace={(side) => {
+                  if (side === 0) setA(initial);
+                  else setB(initial);
+                  setData([]);
+                }}
+              />
+            ) : convert ? (
+              <Converter
+                source={a}
+                update={setA}
+                json={json}
+                switchMode={setJson}
+              />
+            ) : mode === "csv-cleaner" ? (
+              <Cleaner sheet={data[0]} header={a.header} />
+            ) : (
+              <Editor
+                onChange={(sheet) => {
+                  edited.current = sheet;
+                }}
+                sheet={data[0]}
+                header={a.header}
+              />
+            )}
+          </Suspense>
         </>
       )}
     </div>

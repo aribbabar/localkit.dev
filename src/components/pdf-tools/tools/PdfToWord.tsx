@@ -1,3 +1,4 @@
+import { errorMessage, isAbortError } from "../../../lib/errors";
 import type { PdfDocumentProps } from "../shared";
 import shared from "../../ui/Shared.module.css";
 import styles from "./PdfToWord.module.css";
@@ -49,9 +50,9 @@ export default function PdfToWord({ file, pageCount }: PdfDocumentProps) {
       });
 
       setResult(toDownloadFile(converted));
-    } catch (err: any) {
-      if (err?.name !== "AbortError")
-        reportError(`Conversion error: ${err?.message ?? String(err)}`);
+    } catch (err: unknown) {
+      if (!isAbortError(err))
+        reportError(`Conversion error: ${errorMessage(err)}`);
     } finally {
       setIsProcessing(false);
     }

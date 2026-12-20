@@ -1,11 +1,7 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { FileCodeIcon } from "@phosphor-icons/react/dist/ssr/FileCode";
-import shared from "../../components/ui/Shared.module.css";
 import styles from "../../layouts/ToolPage.module.css";
-import Layout from "../../layouts/Layout.astro";
-import Navbar from "../../components/Navbar.astro";
-import Footer from "../../components/Footer.astro";
+import ToolPage from "../../layouts/ToolPage.astro";
 import HtmlToMarkdownApp from "../../components/html-to-markdown/HtmlToMarkdownApp";
 
 const pageTitle =
@@ -44,34 +40,16 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading="HTML to Markdown"
+  jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
   ogImage="https://localkit.dev/og/html-to-markdown.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={styles.orangeBadge}>
+    <FileCodeIcon aria-hidden="true" className={styles.orangeIcon} />
+  </div>
 
-  <main class={styles.compactPage}>
-    <div class={shared.container}>
-      <div class={shared.fieldGroup}>
-        <a href="/" class={styles.compactBackLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={shared.row}>
-          <div class={styles.orangeBadge}>
-            <FileCodeIcon aria-hidden="true" className={styles.orangeIcon} />
-          </div>
-          <h1 class={shared.pageTitle}>HTML to Markdown</h1>
-        </div>
-      </div>
-
-      <HtmlToMarkdownApp client:load />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <HtmlToMarkdownApp client:load />
+</ToolPage>

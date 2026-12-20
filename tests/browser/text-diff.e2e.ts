@@ -12,7 +12,9 @@ test("loads local text, aligns lines and exports a reversible comparison", async
   for (const label of ["Original", "Modified"])
     await page
       .getByLabel("Load " + label, { exact: true })
-      .setInputFiles("tests/text-diff/" + label.toLowerCase() + ".txt");
+      .setInputFiles(
+        "src/components/text-diff/" + label.toLowerCase() + ".txt",
+      );
   await expect(page.getByText("4 changes")).toBeVisible();
   await expect(page.locator('[data-kind="spacer"]')).toHaveCount(2);
 

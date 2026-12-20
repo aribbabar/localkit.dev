@@ -7,7 +7,7 @@ test("explore and compare local JSON files", async ({ page }) => {
     page.getByRole("button", { name, exact: true });
   await page
     .getByLabel("Load JSON input", { exact: true })
-    .setInputFiles("tests/json/original.json");
+    .setInputFiles("src/components/json-diff-viewer/original.json");
   await expect(page.getByText("Valid JSON")).toBeVisible();
   await button("Collapse owner").click();
   await expect(button("Copy value /owner/name")).toHaveCount(0);
@@ -24,7 +24,7 @@ test("explore and compare local JSON files", async ({ page }) => {
   await expect(page.getByRole("alert")).toContainText("line 3");
   await load.setInputFiles("tests/json/reordered.json");
   await expect(page.getByText("No differences")).toBeVisible();
-  await load.setInputFiles("tests/json/modified.json");
+  await load.setInputFiles("src/components/json-diff-viewer/modified.json");
   await expect(page.getByText("6 changes")).toBeVisible();
   await button("Next change").click();
   await expect(page.locator('[aria-current="true"]')).toContainText("/version");

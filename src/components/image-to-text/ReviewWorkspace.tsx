@@ -1,3 +1,5 @@
+import { Button } from "../ui/Button";
+import SegmentedControl from "../ui/SegmentedControl";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { CopyIcon } from "@phosphor-icons/react/dist/ssr/Copy";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
@@ -106,18 +108,14 @@ export default function ReviewWorkspace({
   return (
     <div className={styles.workspace} data-image={showImage}>
       {item.result && (
-        <div
-          className={`${shared.segments} ${styles.switcher}`}
-          role="group"
-          aria-label="View"
-        >
-          <button aria-pressed={!showImage} onClick={() => setImage(false)}>
-            Text
-          </button>
-          <button aria-pressed={showImage} onClick={() => setImage(true)}>
-            Image
-          </button>
-        </div>
+        <SegmentedControl
+          label="View"
+          variant="custom"
+          className={styles.switcher}
+          options={["Text", "Image"]}
+          value={showImage ? "Image" : "Text"}
+          onChange={(view) => setImage(view === "Image")}
+        />
       )}
       <ImagePreview
         item={item}
@@ -203,13 +201,9 @@ export default function ReviewWorkspace({
               <strong>
                 {current.word} · {Math.round(current.confidence)}%
               </strong>
-              <button
-                disabled={reading}
-                onClick={verify}
-                className={shared.secondaryButton}
-              >
+              <Button disabled={reading} onClick={verify}>
                 Verify
-              </button>
+              </Button>
             </>
           )}
           <button

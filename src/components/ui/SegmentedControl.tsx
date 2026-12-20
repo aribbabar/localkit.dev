@@ -9,6 +9,9 @@ interface Props {
   value: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  variant?: "default" | "equal" | "custom";
+  className?: string;
+  optionClassName?: string;
 }
 
 export default function SegmentedControl({
@@ -17,10 +20,22 @@ export default function SegmentedControl({
   value,
   onChange,
   disabled,
+  variant = "default",
+  className,
+  optionClassName,
 }: Props) {
   return (
     <div
-      className={`${shared.segments} ${styles.group}`}
+      className={[
+        variant === "equal"
+          ? styles.equal
+          : variant === "default"
+            ? shared.segments + " " + styles.group
+            : shared.segments,
+        className,
+      ]
+        .filter(Boolean)
+        .join(" ")}
       role="group"
       aria-label={label}
     >
@@ -33,6 +48,7 @@ export default function SegmentedControl({
           <button
             type="button"
             key={item.value}
+            className={optionClassName}
             data-value={item.value}
             aria-label={item.ariaLabel}
             aria-pressed={item.value === value}

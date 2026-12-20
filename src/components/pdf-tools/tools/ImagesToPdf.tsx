@@ -1,3 +1,4 @@
+import { Button } from "../../ui/Button";
 import { useState } from "react";
 import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { ArrowRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowRight";
@@ -222,13 +223,13 @@ export default function ImagesToPdf() {
           >
             <div className={pdf.header}>
               <h2 className={shared.heading}>Pages ({pages.length})</h2>
-              <button
+              <Button
                 disabled={busy}
                 onClick={() => update([])}
-                className={shared.clearButton}
+                variant="clear"
               >
                 Clear all
-              </button>
+              </Button>
               <label className={pdf.add}>{input}Add images</label>
             </div>
             <ol className={styles.pages}>
