@@ -21,6 +21,8 @@ import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
 import { TextTIcon } from "@phosphor-icons/react/dist/ssr/TextT";
 import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
+import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
+import { BroomIcon } from "@phosphor-icons/react/dist/ssr/Broom";
 
 interface Props {
   name: string;
@@ -31,6 +33,8 @@ interface Props {
 const { name, size, class: className } = Astro.props;
 
 const iconMap = {
+  Table: TableIcon,
+  Broom: BroomIcon,
   ArrowsInSimple: ArrowsInSimpleIcon,
   ArrowsLeftRight: ArrowsLeftRightIcon,
   BookOpen: BookOpenIcon,

@@ -2,7 +2,7 @@ interface Tool {
   slug: string;
   title: string;
   description: string;
-  category: "image" | "video" | "document" | "security" | "tool";
+  category: "image" | "video" | "document" | "security" | "tool" | "data";
   icon: string;
   accentColor: string;
   socialDescription?: string;
@@ -254,6 +254,41 @@ const catalog: Tool[] = [
     accentColor: "purple",
     category: "image",
     slug: "image-to-svg",
+  },
+  {
+    title: "CSV Cleaner",
+    slug: "csv-cleaner",
+    description:
+      "Trim whitespace, remove duplicates and clean up empty rows and columns.",
+    icon: "Broom",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV Diff",
+    slug: "csv-diff",
+    description:
+      "Compare two spreadsheets by key or row and highlight changed cells.",
+    icon: "GitDiff",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV Viewer & Editor",
+    slug: "csv-viewer",
+    description: "Search, sort and edit spreadsheet cells, rows and headers.",
+    icon: "Table",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV to JSON",
+    slug: "csv-to-json",
+    description:
+      "Convert CSV or TSV to JSON and turn JSON records back into CSV.",
+    icon: "BracketsCurly",
+    category: "data",
+    accentColor: "teal",
   },
 ];
 

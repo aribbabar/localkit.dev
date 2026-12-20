@@ -1,0 +1,69 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import shared from "../../components/ui/Shared.module.css";
+import styles from "../../layouts/ToolPage.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import ToolIcon from "../../components/ui/ToolIcon.astro";
+import csvStyles from "../../components/csv/CsvApp.module.css";
+import CsvApp from "../../components/csv/CsvApp";
+import { tools } from "../../data/tools";
+export function getStaticPaths() {
+  return tools
+    .filter((t) => t.category === "data")
+    .map((tool) => ({ params: { csvTool: tool.slug }, props: { tool } }));
+}
+const { tool } = Astro.props;
+---
+
+<Layout
+  title={tool.title + " | LocalKit"}
+  description={tool.description}
+  ogImage={"https://localkit.dev/og/" + tool.slug + ".png"}
+>
+  <Navbar />
+  <main class={styles.compactPage}>
+    <div class={shared.container}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={styles.titleRow}>
+          <div class={shared.row}>
+            <div class={shared.tealBadge}>
+              <ToolIcon name={tool.icon} class={shared.tealIcon} />
+            </div>
+            <h1 class={shared.pageTitle}>{tool.title}</h1>
+          </div>
+          <div class={shared.privacyBadge}>
+            <ShieldCheckIcon
+              aria-hidden="true"
+              className={shared.privacyIcon}
+            />
+            <span class={shared.description}>
+              Your data stays in this browser
+            </span>
+          </div>
+        </div>
+      </div>
+      <nav aria-label="CSV tools" class={csvStyles.nav}>
+        {tools
+          .filter((t) => t.category === "data")
+          .map((t) => (
+            <a
+              href={t.href}
+              aria-current={t.slug === tool.slug ? "page" : undefined}
+            >
+              <ToolIcon name={t.icon} size={16} />
+              {t.title}
+            </a>
+          ))}
+      </nav>
+      <CsvApp client:load mode={tool.slug} />
+    </div>
+  </main>
+  <Footer />
+</Layout>
