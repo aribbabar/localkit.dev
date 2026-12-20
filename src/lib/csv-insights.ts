@@ -63,6 +63,58 @@ function mostFrequent(counts: Map<string, number>) {
   return top;
 }
 
+export const statisticNames = [
+  "Minimum",
+  "Maximum",
+  "Mean",
+  "Median",
+  "P25",
+  "P75",
+  "P95",
+  "Population standard deviation",
+];
+
+function summarize(sorted: number[]) {
+  const n = sorted.length;
+  if (!n)
+    return {
+      stats: [],
+      bins: [] as { lower: number; upper: number; count: number }[],
+    };
+  const min = sorted[0],
+    max = sorted[n - 1];
+  // Inclusive percentiles, interpolated between adjacent observations.
+  function percentile(p: number) {
+    const pos = p * (n - 1),
+      i = Math.floor(pos);
+    return sorted[i] + (pos - i) * (sorted[Math.ceil(pos)] - sorted[i]);
+  }
+  const mean = sorted.reduce((sum, value) => sum + (value - min), 0) / n + min;
+  const deviation = Math.sqrt(
+    sorted.reduce((sum, value) => sum + (value - mean) ** 2, 0) / n,
+  );
+  const stats = [
+    min,
+    max,
+    mean,
+    percentile(0.5),
+    percentile(0.25),
+    percentile(0.75),
+    percentile(0.95),
+    deviation,
+  ];
+  const size = min === max ? 1 : 10;
+  const edge = (i: number) =>
+    i === size ? max : min + (max - min) * (i / size);
+  let cursor = 0;
+  const bins = Array.from({ length: size }, (_, i) => {
+    const upper = edge(i + 1),
+      start = cursor;
+    while (cursor < n && (i === size - 1 || sorted[cursor] < upper)) cursor++;
+    return { lower: edge(i), upper, count: cursor - start };
+  });
+  return { stats, bins };
+}
 export function profile(sheet: Sheet) {
   const seen = new Set<string>();
   let duplicates = 0;
@@ -99,16 +151,16 @@ export function profile(sheet: Sheet) {
             : "Text";
     const numbers =
       type === "Number" ? values.map(Number).sort((a, b) => a - b) : [];
-    const half = Math.floor(numbers.length / 2);
-    const stats = numbers.length
-      ? [
-          numbers[0],
-          numbers[numbers.length - 1],
-          numbers.reduce((a, b) => a + b, 0) / numbers.length,
-          (numbers[half] + numbers[numbers.length - 1 - half]) / 2,
-        ]
-      : [];
-    return { name, type, missing, distinct, stats, top: mostFrequent(counts) };
+    const repeated = values.length - distinct;
+    return {
+      name,
+      type,
+      missing,
+      distinct,
+      repeated,
+      ...summarize(numbers),
+      top: mostFrequent(counts),
+    };
   });
   const report = {
     headers: [
@@ -117,10 +169,8 @@ export function profile(sheet: Sheet) {
       "Present",
       "Missing",
       "Distinct",
-      "Minimum",
-      "Maximum",
-      "Mean",
-      "Median",
+      ...statisticNames,
+      "Repeated values",
     ],
     rows: columns.map((c) =>
       [
@@ -129,7 +179,8 @@ export function profile(sheet: Sheet) {
         sheet.rows.length - c.missing,
         c.missing,
         c.distinct,
-        ...(c.stats.length ? c.stats : ["", "", "", ""]),
+        ...(c.stats.length ? c.stats : statisticNames.map(() => "")),
+        c.repeated,
       ].map(String),
     ),
   };

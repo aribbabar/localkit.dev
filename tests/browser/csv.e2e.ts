@@ -256,7 +256,19 @@ test("profiler shows frequencies and exports column summaries", async ({
   await expect(
     page.locator("aside").getByText("Pro", { exact: true }),
   ).toBeVisible();
-  expect(await download(page)).toContain("City,Text,8,1,7");
+  await page.getByRole("button", { name: /^Numeric \(/ }).click();
+  await expect(
+    page.getByRole("group", { name: "Value distribution" }).getByRole("button"),
+  ).toHaveCount(10);
+  await page.getByLabel("Search columns").fill("seats");
+  await expect(page.getByLabel("Explore column")).toHaveValue("4");
+  await page.getByLabel("Search columns").fill("not-a-field");
+  await page.getByText("Clear filters").click();
+  await page.getByRole("button", { name: /^Repeated IDs/ }).click();
+  await expect(page.getByText("24 repeated", { exact: true })).toBeVisible();
+  const report = await download(page);
+  expect(report).toContain("City,Text,");
+  expect(report).toContain("P25,P75,P95");
 });
 test("open in editor receives only masked output, without persisting it", async ({
   page,
@@ -281,15 +293,13 @@ test("large profile transfers the original file to the editor", async ({
 }) => {
   await open(page, "profiler");
   const rows = Array.from({ length: 50000 }, (_, i) => i + ",Sample " + i);
-  await page
-    .locator("input[type=file]")
-    .setInputFiles({
-      name: "large.csv",
-      mimeType: "text/csv",
-      buffer: Buffer.from("id,name\n" + rows.join("\n")),
-    });
+  await page.locator("input[type=file]").setInputFiles({
+    name: "large.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("id,name\n" + rows.join("\n")),
+  });
   await page.getByText("Profile data", { exact: true }).click();
-  await expect(page.getByText("50,000", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("50,000 × 2", { exact: true })).toBeVisible();
   await page.getByLabel("Destination tool").selectOption("csv-viewer");
   const opened = page.waitForEvent("popup");
   await page.getByRole("button", { name: "Open in new tab" }).click();
@@ -298,4 +308,28 @@ test("large profile transfers the original file to the editor", async ({
     "Sample 0",
   );
   await expect(tab.getByText("50,000 total rows")).toBeVisible();
+});
+test("mobile profiling keeps the selected column in view and supports keyboard inspection", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await open(page, "profiler");
+  await page.getByText("Try sample data").click();
+  await page.getByRole("button", { name: /^Seats Number/ }).click();
+  const panel = page.getByRole("complementary", { name: "Column inspector" });
+  await expect(panel).toBeInViewport();
+  const bin = panel
+    .getByRole("group", { name: "Value distribution" })
+    .getByRole("button")
+    .first();
+  await bin.focus();
+  await expect(
+    panel.getByText((await bin.getAttribute("aria-label")) as string, {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await panel.getByText("Back to columns").click();
+  await expect(
+    page.getByRole("button", { name: /^Seats Number/ }),
+  ).toBeFocused();
 });

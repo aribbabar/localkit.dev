@@ -2,7 +2,7 @@ import { useTransfer } from "./OpenIn";
 import type { profile } from "../../lib/csv-insights";
 import Anonymizer from "./Anonymizer";
 import Sql from "./Sql";
-import Profiler from "./Profiler";
+import Profiler, { profileSample } from "./Profiler";
 import Merger from "./Merger";
 import Splitter from "./Splitter";
 import Validator from "./Validator";
@@ -122,13 +122,9 @@ function SingleTool({ mode }: { mode: string }) {
   function demo() {
     const first = {
       ...initial,
-      name: json ? "teams.json" : "teams.csv",
+      name: profiler ? "subscriptions.csv" : json ? "teams.json" : "teams.csv",
       text: profiler
-        ? sample
-            .replace("Austin", "")
-            .replace("Pro,8", "Pro,12")
-            .replace("Pro,10", "Pro,12") +
-          "\n003,Maya Shah,Engineering,London,Team,24"
+        ? profileSample()
         : json
           ? toJson(parseSheet(sample))
           : validator
@@ -187,7 +183,7 @@ function SingleTool({ mode }: { mode: string }) {
                           : sql
                             ? "Generate SQL for PostgreSQL, MySQL or SQLite"
                             : profiler
-                              ? "Explore column types, missing values and duplicates"
+                              ? "Profile a spreadsheet"
                               : "Spreadsheet"
               }
               source={a}

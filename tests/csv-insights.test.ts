@@ -77,7 +77,7 @@ test("profile excludes blanks, counts exact duplicates and computes numeric stat
     "Boolean",
     "Empty",
   ]);
-  expect(result.columns[0].stats).toEqual([1, 5, 3, 3]);
+  expect(result.columns[0].stats.slice(0, 4)).toEqual([1, 5, 3, 3]);
   expect(result.columns[0].top[0]).toEqual(["3", 2]);
   expect(result.report.rows[3].slice(2, 5)).toEqual(["0", "4", "0"]);
 });
@@ -92,4 +92,22 @@ test("profile ranks frequent values with stable ties and limits the list", () =>
     ["b", 1],
     ["c", 1],
   ]);
+});
+test("profile uses inclusive percentiles and assigns exact bin boundaries once", () => {
+  const result = profile({
+    headers: ["x"],
+    rows: Array.from({ length: 11 }, (_, i) => [String(i)]),
+  });
+  const x = result.columns[0];
+  expect(x.stats.slice(4, 7)).toEqual([2.5, 7.5, 9.5]);
+  expect(x.stats[7]).toBeCloseTo(Math.sqrt(10));
+  expect(x.bins.map((b) => b.count)).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 2]);
+  expect(result.report.rows[0]).toHaveLength(result.report.headers.length);
+});
+test("constant and empty columns keep valid histogram ranges", () => {
+  const { columns } = profile(parseSheet("value,blank\n-2,\n-2,"));
+  expect(columns[0].bins).toEqual([{ lower: -2, upper: -2, count: 2 }]);
+  expect(columns[0].stats[7]).toBe(0);
+  expect(columns[1].bins).toEqual([]);
+  expect(columns[1].repeated).toBe(0);
 });

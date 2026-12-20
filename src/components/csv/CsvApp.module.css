@@ -87,6 +87,7 @@
   max-width: 100%;
 }
 .bar label select {
+  width: auto;
   min-width: 0;
   max-width: 14rem;
 }
