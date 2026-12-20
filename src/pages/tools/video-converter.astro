@@ -1,7 +1,5 @@
 ---
-import { InfoIcon } from "@phosphor-icons/react/dist/ssr/Info";
 import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
-import shared from "../../components/ui/Shared.module.css";
 import styles from "../../layouts/ToolPage.module.css";
 import ToolPage from "../../layouts/ToolPage.astro";
 import VideoConverterTool from "../../components/video-converter/VideoConverterTool";
@@ -32,7 +30,7 @@ const jsonLd = {
   heading="Video Converter"
   variant="wide"
   effect="video"
-  privacy="Your videos never leave your device"
+  downloadNotice="~32 MB download on first use"
   jsonLd={jsonLd}
   title={pageTitle}
   description={pageDescription}
@@ -40,15 +38,6 @@ const jsonLd = {
 >
   <div slot="icon" class={styles.videoBadge}>
     <VideoCameraIcon aria-hidden="true" className={styles.videoIcon} />
-  </div>
-
-  <!-- WASM notice -->
-  <div class={styles.videoNotice}>
-    <InfoIcon aria-hidden="true" className={styles.videoNoticeIcon} />
-    <p class={shared.description}>
-      Powered by <strong class={shared.primary}>FFmpeg WASM</strong>. The first
-      conversion downloads about 32 MB.
-    </p>
   </div>
 
   <VideoConverterTool client:load />

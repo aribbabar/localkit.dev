@@ -165,11 +165,7 @@ export default function ImageToTextTool() {
               </Button>
             )}
           </div>
-        ) : (
-          <span>
-            Text extraction starts automatically. Files stay on this device.
-          </span>
-        )}
+        ) : null}
       </div>
       {item && (
         <>

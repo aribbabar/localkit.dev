@@ -158,7 +158,7 @@
   opacity: 0.55;
   cursor: not-allowed;
 }
-.note,
+.note:not(:empty),
 .error {
   margin-top: var(--space-3);
   font-size: var(--text-sm);

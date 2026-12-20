@@ -4,7 +4,6 @@ import { ArrowsLeftRightIcon } from "@phosphor-icons/react/dist/ssr/ArrowsLeftRi
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { DownloadSimpleIcon } from "@phosphor-icons/react/dist/ssr/DownloadSimple";
 import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
-import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
 import { CaretUpIcon } from "@phosphor-icons/react/dist/ssr/CaretUp";
 import { CaretDownIcon } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { useEffect, useState, useRef } from "react";
@@ -214,10 +213,7 @@ export default function TextDiffApp() {
       {result && !result.patch && original !== modified && (
         <p role="alert">Too many changes to export a full patch.</p>
       )}
-      <p className={s.note}>
-        <LockSimpleIcon />
-        Text stays in your browser. Up to 2 MB per input.
-      </p>
+      <p className={s.note}>Up to 2 MB per input.</p>
       <div role="status" className={s.toast}>
         {notice}
       </div>

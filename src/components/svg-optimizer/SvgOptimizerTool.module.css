@@ -213,11 +213,6 @@
 .row .actions button {
   padding-inline: var(--space-2);
 }
-.power {
-  color: var(--color-text-muted);
-  font-size: var(--text-xs);
-  text-align: center;
-}
 @media (max-width: 48rem) {
   .list {
     --actions: 5rem;

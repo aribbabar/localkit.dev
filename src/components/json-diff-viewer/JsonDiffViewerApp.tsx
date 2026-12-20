@@ -2,7 +2,6 @@ import { TreeStructureIcon } from "@phosphor-icons/react/dist/ssr/TreeStructure"
 import { GitDiffIcon } from "@phosphor-icons/react/dist/ssr/GitDiff";
 import { TrashIcon } from "@phosphor-icons/react/dist/ssr/Trash";
 import { FileTextIcon } from "@phosphor-icons/react/dist/ssr/FileText";
-import { LockSimpleIcon } from "@phosphor-icons/react/dist/ssr/LockSimple";
 import { useState, useMemo, useRef } from "react";
 import { compareJson, type Row } from "../../lib/json-diff";
 import {
@@ -191,10 +190,7 @@ export default function JsonDiffViewerApp() {
         )}
       </div>
       {diff && <JsonDiff rows={rows} selected={selected} onSelect={jump} />}
-      <p className={s.note}>
-        <LockSimpleIcon />
-        Files stay in your browser. Up to 2 MB per file.
-      </p>
+      <p className={s.note}>Up to 2 MB per file.</p>
       <div role="status" className={s.toast}>
         {notice}
       </div>

@@ -300,8 +300,7 @@ export default function AudioToTextTool() {
           )}
         </div>
         <p className={styles.note} role="status">
-          {status ||
-            "Your browser downloads the selected model on first use and can cache it for later."}
+          {status}
         </p>
         <p className={styles.disclaimer}>
           <InfoIcon size={18} aria-hidden="true" />

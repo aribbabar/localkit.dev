@@ -6,7 +6,7 @@ import { XIcon } from "@phosphor-icons/react/dist/ssr/X";
 import shared from "./Shared.module.css";
 import styles from "./TextConverterFields.module.css";
 import { useRef, useEffect, type ReactNode } from "react";
-import { isComposing } from "../../lib/keyboard";
+import { isComposing, onCompositionEnd } from "../../lib/keyboard";
 
 interface Props {
   children: ReactNode;
@@ -43,12 +43,14 @@ export default function TextConverterFields({
   return (
     <div
       className={shared.sections}
+      onCompositionEnd={onCompositionEnd}
       onKeyDown={(event) => {
+        const composing = isComposing(event.nativeEvent);
         if (
           output &&
           event.key === "Enter" &&
           (event.ctrlKey || event.metaKey) &&
-          !isComposing(event.nativeEvent)
+          !composing
         ) {
           event.preventDefault();
           if (!event.repeat) void handleCopy();

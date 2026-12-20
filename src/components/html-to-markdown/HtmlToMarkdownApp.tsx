@@ -141,12 +141,9 @@ export default function HtmlToMarkdownApp() {
           </div>
         }
         status={
-          <>
-            <span>
-              {output.length} {output.length === 1 ? "character" : "characters"}
-            </span>
-            <span>Powered by Rehype &amp; Remark</span>
-          </>
+          <span>
+            {output.length} {output.length === 1 ? "character" : "characters"}
+          </span>
         }
       >
         {result.error ? (

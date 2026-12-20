@@ -384,7 +384,6 @@ export default function SvgOptimizerTool() {
           </div>
         </>
       )}
-      <p className={styles.power}>Powered by svgtidy WebAssembly</p>
     </div>
   );
 }

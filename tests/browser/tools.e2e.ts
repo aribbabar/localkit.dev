@@ -38,6 +38,22 @@ async function openTool(page: Page, slug: string) {
 }
 
 const routes = tools.map((tool) => tool.slug);
+test("only on-demand parsers, grammars and ML engines exceed 500 kB", () => {
+  const limits: [RegExp, number][] = [
+    [/^flow\./, 1900],
+    [/^typescript\./, 950],
+    [/^cpp\./, 850],
+    [/^(?:transformers\.web|transcribe\.worker|remove\.worker)-/, 600],
+  ];
+  for (const file of readdirSync("dist/_astro")) {
+    if (!file.endsWith(".js")) continue;
+    const limit = limits.find(([pattern]) => pattern.test(file))?.[1] ?? 500;
+    expect(statSync("dist/_astro/" + file).size, file).toBeLessThanOrEqual(
+      limit * 1000,
+    );
+  }
+});
+
 test("catalog and dedicated PDF actions cover every route", () => {
   expect([...routes].sort()).toEqual(readdirSync("dist/tools").sort());
 });
@@ -1204,6 +1220,15 @@ test("code-formatter searches grouped languages and themes without committing pa
   await language.click();
   await language.fill("ts");
   await language.dispatchEvent("keydown", { key: "Enter", isComposing: true });
+  await expect(language).toHaveAttribute("aria-expanded", "true");
+  await language.evaluate((input) => {
+    input.dispatchEvent(
+      new CompositionEvent("compositionend", { bubbles: true }),
+    );
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter", bubbles: true }),
+    );
+  });
   await expect(language).toHaveAttribute("aria-expanded", "true");
   await language.press("Enter");
   await expect(language).toHaveValue("TypeScript");

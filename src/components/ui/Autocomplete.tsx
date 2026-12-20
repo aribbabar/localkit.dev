@@ -7,7 +7,7 @@ import {
   useState,
   type KeyboardEvent,
 } from "react";
-import { isComposing } from "../../lib/keyboard";
+import { isComposing, onCompositionEnd } from "../../lib/keyboard";
 import styles from "./Autocomplete.module.css";
 import shared from "./Shared.module.css";
 
@@ -209,6 +209,7 @@ export default function Autocomplete({
             setActiveId(undefined);
             setOpen(true);
           }}
+          onCompositionEnd={onCompositionEnd}
           onKeyDown={handleKeyDown}
         />
         <button

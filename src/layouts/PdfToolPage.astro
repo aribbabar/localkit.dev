@@ -1,12 +1,8 @@
 ---
-import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
 import { FilePdfIcon } from "@phosphor-icons/react/dist/ssr/FilePdf";
-import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
-import shared from "../components/ui/Shared.module.css";
 import styles from "./ToolPage.module.css";
-import Layout from "./Layout.astro";
-import Navbar from "../components/Navbar.astro";
-import Footer from "../components/Footer.astro";
+import ToolPage from "./ToolPage.astro";
+
 interface Props {
   imagesOnly?: boolean;
   operation?: {
@@ -65,61 +61,20 @@ const jsonLd = {
 };
 ---
 
-<Layout
+<ToolPage
+  heading={jsonLd.name}
+  variant="wide"
+  effect="pdf"
+  privacy
+  jsonLd={jsonLd}
   title={pageTitle}
   breadcrumbName={jsonLd.name}
   description={pageDescription}
   ogImage="https://localkit.dev/og/pdf-tools.png"
 >
-  <Fragment slot="head">
-    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-  </Fragment>
-  <Navbar />
+  <div slot="icon" class={styles.redBadge}>
+    <FilePdfIcon aria-hidden="true" className={styles.redIcon} />
+  </div>
 
-  <main class={shared.page}>
-    <!-- Background effects -->
-    <div class={shared.effects}>
-      <div class={styles.pdfGlow}></div>
-      <div class={styles.pdfHalo}></div>
-    </div>
-
-    <div class={shared.container}>
-      <!-- Header -->
-      <div class={styles.toolHeading}>
-        <a href="/" class={shared.backLink}>
-          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
-          Back to tools
-        </a>
-        <div class={styles.titleRow}>
-          <div class={shared.row}>
-            <div class={styles.redBadge}>
-              <FilePdfIcon aria-hidden="true" className={styles.redIcon} />
-            </div>
-            <h1 class={shared.pageTitle}>{jsonLd.name}</h1>
-          </div>
-          <!-- Privacy badge -->
-          <div class={shared.privacyBadge}>
-            <ShieldCheckIcon
-              aria-hidden="true"
-              className={shared.privacyIcon}
-            />
-            <span class={shared.description}>
-              Your files never leave your device
-            </span>
-          </div>
-        </div>
-      </div>
-      <!-- Info notice about MuPDF WASM -->
-      <div class={styles.note}>
-        <p class={styles.noteText}>
-          <span class={styles.emphasis}>Powered by MuPDF WebAssembly.</span>{" "}
-          Your browser downloads the library on first use.
-        </p>
-      </div>
-
-      <slot />
-    </div>
-  </main>
-
-  <Footer />
-</Layout>
+  <slot />
+</ToolPage>

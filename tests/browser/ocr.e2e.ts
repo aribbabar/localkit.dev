@@ -90,11 +90,14 @@ test("local batch, recognition quality, word selection, edits and exports", asyn
   await expect(page.locator(":fullscreen")).toHaveCount(0);
   await page.getByText(/Show all words/).click();
   await page.getByRole("button", { name: "browser", exact: true }).click();
-  expect(
-    await editor.evaluate((el: HTMLTextAreaElement) =>
-      el.value.slice(el.selectionStart, el.selectionEnd),
-    ),
-  ).toBe("browser");
+  // The editor applies the word selection on the next animation frame.
+  await expect
+    .poll(() =>
+      editor.evaluate((el: HTMLTextAreaElement) =>
+        el.value.slice(el.selectionStart, el.selectionEnd),
+      ),
+    )
+    .toBe("browser");
   await editor.fill("Corrected");
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.getByRole("button", { name: "Copy", exact: true }).click();

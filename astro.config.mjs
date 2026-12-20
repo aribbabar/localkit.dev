@@ -112,12 +112,43 @@ const vtracerBrowser = () => ({
   },
 });
 
+// Potrace embeds its WASM, but its ESM entry also contains Node startup
+// code and a CommonJS export. Remove both before Vite resolves imports.
+/** @returns {import("vite").Plugin} */
+const potraceBrowser = () => ({
+  name: "localkit:potrace-browser",
+  enforce: "pre",
+  transform(code, id) {
+    if (!id.replaceAll("\\", "/").endsWith("/esm-potrace-wasm/dist/index.js"))
+      return;
+    const nodeStart = code.indexOf('if(t){var b=require("node:fs")');
+    const browserStart = code.indexOf("if(r||v)", nodeStart);
+    const commonJS = code.lastIndexOf('if("undefined"!=typeof module)');
+    const esm = code.lastIndexOf("export{");
+    if (
+      nodeStart < 0 ||
+      browserStart <= nodeStart ||
+      commonJS <= browserStart ||
+      esm <= commonJS
+    )
+      throw new Error("Unexpected Potrace bindings");
+    return (
+      code.slice(0, nodeStart) +
+      code.slice(browserStart, commonJS) +
+      code.slice(esm)
+    );
+  },
+});
+
 // https://astro.build/config
 export default defineConfig({
   site: "https://localkit.dev",
   trailingSlash: "always",
 
   vite: {
+    // The lazy Flow parser is 1.82 MB. tools.e2e.ts enforces lower limits
+    // for other chunks and separate gzip budgets for initial page loads.
+    build: { chunkSizeWarningLimit: 1900 },
     resolve: {
       alias: {
         // Remark's browser decoder uses document. Its default export works in workers too.
@@ -126,14 +157,24 @@ export default defineConfig({
         ),
       },
     },
-    plugins: [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
+    plugins: [
+      vtracerBrowser(),
+      potraceBrowser(),
+      mupdfBrowserNodeShim(),
+      wasm(),
+    ],
     worker: {
       format: "es",
       // Match Astro's client asset URLs so workers share identical WASM binaries.
       rolldownOptions: {
         output: { assetFileNames: "_astro/[name].[hash][extname]" },
       },
-      plugins: () => [vtracerBrowser(), mupdfBrowserNodeShim(), wasm()],
+      plugins: () => [
+        vtracerBrowser(),
+        potraceBrowser(),
+        mupdfBrowserNodeShim(),
+        wasm(),
+      ],
     },
     optimizeDeps: {
       include: [

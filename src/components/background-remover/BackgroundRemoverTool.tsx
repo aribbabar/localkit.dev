@@ -92,18 +92,12 @@ export default function BackgroundRemoverTool() {
       />
       {errorNotice}
       {!file ? (
-        <>
-          <ImageDropZone
-            dragging={drop.isDragging}
-            subject="an image"
-            formats="JPG, PNG, WebP or AVIF · Paste from clipboard"
-            onBrowse={() => picker.current?.click()}
-          />
-          <p>
-            Photos stay on your device. The first use downloads a 44 MB AI model
-            and its browser runtime.
-          </p>
-        </>
+        <ImageDropZone
+          dragging={drop.isDragging}
+          subject="an image"
+          formats="JPG, PNG, WebP or AVIF · Paste from clipboard"
+          onBrowse={() => picker.current?.click()}
+        />
       ) : (
         <>
           <div className={styles.bar}>

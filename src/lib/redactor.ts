@@ -191,7 +191,9 @@ async function detectWithTransformers(
   entityTypes: EntityType[],
 ): Promise<DetectedEntity[]> {
   const { pipeline, env } = await import("@huggingface/transformers");
-  if (typeof window !== "undefined" || typeof self !== "undefined") {
+  const inBrowser =
+    typeof window !== "undefined" || typeof self !== "undefined";
+  if (inBrowser) {
     // Use the matching factory and hashed binary bundled by Vite.
     env.allowLocalModels = false;
     if (!nerPipeline) {
@@ -204,7 +206,7 @@ async function detectWithTransformers(
     nerPipeline = await pipeline(
       "token-classification",
       "Xenova/bert-base-NER",
-      { device: "wasm", dtype: "q8" },
+      { device: inBrowser ? "wasm" : "cpu", dtype: "q8" },
     );
   }
 
