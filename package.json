@@ -2,6 +2,7 @@
   "name": "",
   "type": "module",
   "version": "0.0.1",
+  "license": "MIT",
   "scripts": {
     "predev": "node scripts/whisper.mjs",
     "prebuild": "node scripts/whisper.mjs",

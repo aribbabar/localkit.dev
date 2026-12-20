@@ -87,6 +87,8 @@ Run `npm run test:model` before the browser tests to include the optional BERT i
 
 ## License
 
-This project is licensed under the GNU Affero General Public License v3.0 (AGPL-3.0).
+LocalKit's code and documentation are available under the [MIT License](LICENSE).
+You can use, modify, share, and sell the software, including in commercial projects.
+Keep the copyright and permission notices in all copies or substantial portions of the software.
 
-See the LICENSE file for details.
+Third-party dependencies retain their own licenses. See [TRADEMARK.md](TRADEMARK.md) for rules on using the LocalKit name and logo.

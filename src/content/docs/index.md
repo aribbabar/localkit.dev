@@ -59,4 +59,4 @@ Use a recent version of Chrome, Edge, Firefox or Safari with WebAssembly enabled
 
 ### Is LocalKit open source?
 
-Yes. The source code is available on GitHub under the AGPL-3.0 license.
+Yes. The source code is available on GitHub under the MIT License.
