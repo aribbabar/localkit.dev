@@ -1,0 +1,57 @@
+.tool {
+  --tint: color-mix(in oklab, var(--color-accent-purple) 15%, transparent);
+  --line: var(--color-accent-purple);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+.tool p {
+  text-align: center;
+}
+.tool button {
+  cursor: pointer;
+}
+.bar,
+.compare {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.preview {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+}
+.preview img {
+  display: block;
+  max-height: 58vh;
+  max-width: 100%;
+  width: auto;
+  height: auto;
+}
+.preview img + img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.divider {
+  position: absolute;
+  inset-block: 0;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 4px black;
+}
+.compare input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--color-accent-purple);
+  cursor: ew-resize;
+}

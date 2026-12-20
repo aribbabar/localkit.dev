@@ -6,7 +6,12 @@ import { join } from "node:path";
 export async function splitAssets(directory) {
   const chunkSize = 20 * 1024 * 1024;
   for await (const file of glob(
-    ["whisper/**/*.onnx", "_astro/*asyncify*.wasm", "_astro/ffmpeg-core*.wasm"],
+    [
+      "whisper/**/*.onnx",
+      "models/**/*.onnx",
+      "_astro/*asyncify*.wasm",
+      "_astro/ffmpeg-core*.wasm",
+    ],
     { cwd: directory },
   )) {
     const path = join(directory, file);

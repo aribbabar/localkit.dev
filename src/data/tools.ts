@@ -39,6 +39,15 @@ const catalog: Tool[] = [
     slug: "image-converter",
   },
   {
+    title: "Background Remover",
+    description:
+      "Remove photo backgrounds with AI in your browser and save a transparent PNG.",
+    icon: "Sparkle",
+    accentColor: "purple",
+    category: "image",
+    slug: "background-remover",
+  },
+  {
     title: "Image Compressor",
     description:
       "Compress JPEG, PNG and WebP images by quality or file size in your browser.",

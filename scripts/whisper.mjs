@@ -18,7 +18,16 @@ const files = [
 ];
 for (const [size, revision] of Object.entries(revisions)) {
   const model = "whisper-" + size;
-  const root = "public/whisper/" + model;
+  await download("public/whisper/" + model, model, revision, files);
+}
+await download(
+  "public/models/ormbg",
+  "ormbg-ONNX",
+  "034e2d884afbab897e10e78fc5bb566b29533fd6",
+  ["config.json", "preprocessor_config.json", "onnx/model_quantized.onnx"],
+);
+
+async function download(root, model, revision, files) {
   await mkdir(root + "/onnx", { recursive: true });
   for (const file of files) {
     const target = root + "/" + file;

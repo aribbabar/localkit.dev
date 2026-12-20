@@ -34,3 +34,4 @@ pnpm-debug.log*
 /public/ocr/
 /public/vision/
 /public/whisper/
+/public/models/

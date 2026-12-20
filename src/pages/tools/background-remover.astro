@@ -1,0 +1,63 @@
+---
+import { ArrowLeftIcon } from "@phosphor-icons/react/dist/ssr/ArrowLeft";
+import styles from "../../layouts/ToolPage.module.css";
+import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
+import shared from "../../components/ui/Shared.module.css";
+import Layout from "../../layouts/Layout.astro";
+import Navbar from "../../components/Navbar.astro";
+import Footer from "../../components/Footer.astro";
+import BackgroundRemoverTool from "../../components/background-remover/BackgroundRemoverTool";
+
+const pageTitle = "AI Background Remover – Transparent PNG | LocalKit";
+const pageDescription =
+  "Remove photo backgrounds locally in your browser. Compare the cutout with your original and download a transparent PNG.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: "Background Remover",
+  url: "https://localkit.dev/tools/background-remover/",
+  description: pageDescription,
+  applicationCategory: "MultimediaApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  browserRequirements: "Requires WebAssembly support",
+  isPartOf: {
+    "@type": "WebSite",
+    name: "LocalKit",
+    url: "https://localkit.dev",
+  },
+};
+---
+
+<Layout
+  title={pageTitle}
+  description={pageDescription}
+  ogImage="https://localkit.dev/og/background-remover.png"
+>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <Navbar />
+
+  <main class={styles.compactPage}>
+    <div class={shared.container}>
+      <div class={shared.fieldGroup}>
+        <a href="/" class={styles.compactBackLink}>
+          <ArrowLeftIcon aria-hidden="true" className={shared.actionIcon} />
+          Back to tools
+        </a>
+        <div class={shared.row}>
+          <div class={shared.imageBadge}>
+            <SparkleIcon aria-hidden="true" className={shared.imageIcon} />
+          </div>
+          <h1 class={shared.pageTitle}>Background Remover</h1>
+        </div>
+      </div>
+
+      <BackgroundRemoverTool client:load />
+    </div>
+  </main>
+
+  <Footer />
+</Layout>
