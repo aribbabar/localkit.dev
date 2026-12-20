@@ -3,6 +3,8 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
+    "predev": "node scripts/whisper.mjs",
+    "prebuild": "node scripts/whisper.mjs",
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",

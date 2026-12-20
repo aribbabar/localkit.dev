@@ -194,14 +194,17 @@ async function detectWithTransformers(
   if (typeof window !== "undefined" || typeof self !== "undefined") {
     // Use the matching factory and hashed binary bundled by Vite.
     env.allowLocalModels = false;
-    if (env.backends.onnx?.wasm) env.backends.onnx.wasm.wasmPaths = undefined;
+    if (!nerPipeline) {
+      const { configureRuntime } = await import("./model-assets");
+      await configureRuntime(env);
+    }
   }
 
   if (!nerPipeline) {
     nerPipeline = await pipeline(
       "token-classification",
       "Xenova/bert-base-NER",
-      { dtype: "q8" },
+      { device: "wasm", dtype: "q8" },
     );
   }
 

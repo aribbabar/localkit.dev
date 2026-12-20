@@ -33,3 +33,4 @@ pnpm-debug.log*
 /review/
 /public/ocr/
 /public/vision/
+/public/whisper/

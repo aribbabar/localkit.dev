@@ -15,6 +15,7 @@ localkit.dev is a collection of essential tools built with Astro and React. What
 
 ## Available Tools
 
+- **Audio to Text** transcribes recordings with Whisper and exports edited text, JSON or timed subtitles.
 - **Code Formatter**: Format your code quickly and securely using Prettier and Clang-Format (via WASM).
 - **Image Converter**: Convert between various image formats utilizing ImageMagick WASM.
 - **Info Redactor**: Redact sensitive information from text and documents using in-browser NLP and Transformers.js.
@@ -57,6 +58,8 @@ localkit.dev is a collection of essential tools built with Astro and React. What
    ```
 
 ### Running Locally
+
+The first `npm run dev` or `npm run build` downloads three pinned Whisper models from Hugging Face (about 380 MB total) into the ignored `public/whisper/` folder. Subsequent runs reuse those files. Browsers only fetch the selected model from LocalKit. The production build splits large binaries for static hosting, so deploy the complete `dist/` directory.
 
 Start the Astro development server:
 

@@ -48,6 +48,15 @@ const catalog: Tool[] = [
     slug: "image-compressor",
   },
   {
+    title: "Audio to Text",
+    description:
+      "Transcribe speech from audio and video, edit the transcript and download subtitles.",
+    icon: "Waveform",
+    accentColor: "blue",
+    category: "video",
+    slug: "audio-to-text",
+  },
+  {
     title: "Video Converter",
     description:
       "Batch convert videos between MP4, WebM, AVI, MKV, MOV, and more using FFmpeg.",

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { copyFileSync, mkdirSync } from "node:fs";
 import { defineConfig } from "astro/config";
 
+import { splitAssets } from "./scripts/split-assets.mjs";
 import wasm from "vite-plugin-wasm";
 
 import react from "@astrojs/react";
@@ -117,10 +118,8 @@ export default defineConfig({
   trailingSlash: "always",
 
   vite: {
-    // Redaction runs on CPU inside its own worker. Skip the larger WebGPU runtime.
     resolve: {
       alias: {
-        "onnxruntime-web/webgpu": "onnxruntime-web/wasm",
         // Remark's browser decoder uses document. Its default export works in workers too.
         "decode-named-character-reference": fileURLToPath(
           import.meta.resolve("decode-named-character-reference"),
@@ -156,5 +155,14 @@ export default defineConfig({
     },
   },
 
-  integrations: [react(), sitemap()],
+  integrations: [
+    react(),
+    sitemap(),
+    {
+      name: "static-model-assets",
+      hooks: {
+        "astro:build:done": ({ dir }) => splitAssets(fileURLToPath(dir)),
+      },
+    },
+  ],
 });

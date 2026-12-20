@@ -21,6 +21,7 @@ import { ShieldCheckIcon } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { SparkleIcon } from "@phosphor-icons/react/dist/ssr/Sparkle";
 import { SquaresFourIcon } from "@phosphor-icons/react/dist/ssr/SquaresFour";
 import { TextTIcon } from "@phosphor-icons/react/dist/ssr/TextT";
+import { WaveformIcon } from "@phosphor-icons/react/dist/ssr/Waveform";
 import { VideoCameraIcon } from "@phosphor-icons/react/dist/ssr/VideoCamera";
 import { TableIcon } from "@phosphor-icons/react/dist/ssr/Table";
 import { BroomIcon } from "@phosphor-icons/react/dist/ssr/Broom";
@@ -67,6 +68,7 @@ const iconMap = {
   SquaresFour: SquaresFourIcon,
   TextT: TextTIcon,
   VideoCamera: VideoCameraIcon,
+  Waveform: WaveformIcon,
 } as const;
 const Icon = Object.hasOwn(iconMap, name)
   ? iconMap[name as keyof typeof iconMap]
