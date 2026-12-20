@@ -569,3 +569,12 @@
 .tools select {
   min-width: 0;
 }
+@media (min-width: 74.01rem) {
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .nav a {
+    padding-block: var(--space-2);
+  }
+}

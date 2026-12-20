@@ -106,7 +106,9 @@ export function Save({ name, get }: { name: string; get: () => string }) {
           new Blob([get()], {
             type: name.endsWith("json")
               ? "application/json"
-              : "text/csv;charset=utf-8",
+              : name.endsWith(".sql")
+                ? "text/plain;charset=utf-8"
+                : "text/csv;charset=utf-8",
           }),
           name,
         )
@@ -131,6 +133,7 @@ export function Grid({
   edit,
   status = false,
   footer,
+  summary,
   pagination,
 }: {
   headers: string[];
@@ -139,6 +142,7 @@ export function Grid({
   edit?: (i: number) => ReactNode;
   status?: boolean;
   footer?: ReactNode;
+  summary?: string;
   pagination?: [number, (n: number) => void];
 }) {
   const local = useState(0);
@@ -174,7 +178,8 @@ export function Grid({
       </div>
       <div className={s.foot}>
         <span>
-          {count.toLocaleString()} rows · {headers.length} columns
+          {summary ??
+            count.toLocaleString() + " rows · " + headers.length + " columns"}
         </span>
         {footer}
         <PageControls count={count} page={current} move={setPage} />

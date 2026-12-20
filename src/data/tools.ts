@@ -326,6 +326,33 @@ const catalog: Tool[] = [
     category: "data",
     accentColor: "teal",
   },
+  {
+    title: "CSV Anonymizer",
+    slug: "csv-anonymizer",
+    icon: "ShieldCheck",
+    description:
+      "Tokenize, redact or remove sensitive columns and preview the masked CSV.",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "CSV to SQL",
+    slug: "csv-to-sql",
+    icon: "Code",
+    description:
+      "Generate CREATE TABLE and INSERT statements for PostgreSQL, MySQL or SQLite.",
+    category: "data",
+    accentColor: "teal",
+  },
+  {
+    title: "Data Profiler",
+    slug: "data-profiler",
+    icon: "ChartBar",
+    description:
+      "Explore missing values, duplicates, column types and distributions in a CSV.",
+    category: "data",
+    accentColor: "teal",
+  },
 ];
 
 export const tools = catalog.map((tool) => ({

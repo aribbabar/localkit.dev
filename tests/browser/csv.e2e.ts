@@ -4,7 +4,9 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 
 async function open(page: Page, tool: string) {
-  await page.goto("/tools/csv-" + tool + "/");
+  await page.goto(
+    tool === "profiler" ? "/tools/data-profiler/" : "/tools/csv-" + tool + "/",
+  );
   await page.waitForFunction(
     () => !document.querySelector("astro-island[ssr]"),
   );
@@ -14,11 +16,11 @@ async function download(page: Page) {
   await page.getByRole("button", { name: /Download/ }).click();
   return readFile(await (await pending).path(), "utf8");
 }
-test("data filter lists the eight spreadsheet tools", async ({ page }) => {
+test("data filter lists the eleven spreadsheet tools", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Data & Spreadsheets" }).click();
   await expect(page.locator("#tools-grid [data-category]:visible")).toHaveCount(
-    8,
+    11,
   );
 });
 test("cleaner previews and exports uploaded TSV", async ({ page }) => {
@@ -216,4 +218,43 @@ test("validator preserves malformed fields, filters results and exports full rep
   const text = await download(page);
   expect(text).toContain("Expected 2 fields, found 1");
   expect(text).toContain("Duplicate of record 2");
+});
+test("anonymizer exports transformed values even when viewing originals", async ({
+  page,
+}) => {
+  await open(page, "anonymizer");
+  await page.getByText("Try sample data").click();
+  await expect(page.getByText("Ava Chen")).toHaveCount(0);
+  await page
+    .getByRole("combobox", { name: "City", exact: true })
+    .selectOption("Remove");
+  await page
+    .getByRole("combobox", { name: "Name", exact: true })
+    .selectOption("Redact");
+  await page.getByRole("button", { name: "Original" }).click();
+  await expect(page.getByText("Ava Chen")).toBeVisible();
+  const text = await download(page);
+  expect(text).toContain("C1-001,[redacted],Design,Pro,12");
+  expect(text).not.toMatch(/Ava|Toronto|City/);
+});
+test("SQL export follows dialect and table options", async ({ page }) => {
+  await open(page, "to-sql");
+  await page.getByText("Try sample data").click();
+  await page.getByRole("button", { name: "MySQL" }).click();
+  await page.getByLabel("Table name").fill("teams");
+  await page.getByLabel("Include CREATE TABLE").uncheck();
+  const text = await download(page);
+  expect(text.startsWith("INSERT INTO `teams`")).toBeTruthy();
+  expect(text).toContain("'001', 'Ava Chen'");
+});
+test("profiler shows frequencies and exports column summaries", async ({
+  page,
+}) => {
+  await open(page, "profiler");
+  await page.getByText("Try sample data").click();
+  await page.getByLabel("Explore column").selectOption({ label: "Plan" });
+  await expect(
+    page.locator("aside").getByText("Pro", { exact: true }),
+  ).toBeVisible();
+  expect(await download(page)).toContain("City,Text,8,1,7");
 });

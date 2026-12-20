@@ -1,3 +1,6 @@
+import Anonymizer from "./Anonymizer";
+import Sql from "./Sql";
+import Profiler from "./Profiler";
 import Merger from "./Merger";
 import Splitter from "./Splitter";
 import Validator from "./Validator";
@@ -42,6 +45,9 @@ export default function CsvApp({ mode }: { mode: string }) {
   return <SingleTool mode={mode} />;
 }
 function SingleTool({ mode }: { mode: string }) {
+  const anonymizer = mode === "csv-anonymizer",
+    sql = mode === "csv-to-sql",
+    profiler = mode === "data-profiler";
   const validator = mode === "csv-validator",
     splitter = mode === "csv-splitter";
   const diff = mode === "csv-diff",
@@ -71,17 +77,23 @@ function SingleTool({ mode }: { mode: string }) {
     const first = {
       ...initial,
       name: json ? "teams.json" : "teams.csv",
-      text: json
-        ? toJson(parseSheet(sample))
-        : validator
-          ? sample
-              .replace("Pro,12", "Pro,twelve")
-              .replace("Product,Austin", "Product,")
-              .replace("Tokyo,Team,32", "Tokyo,Team") +
-            "\n005,Sofia Ruiz,Design,Madrid,Team,16"
-          : mode === "csv-cleaner"
-            ? messy
-            : sample,
+      text: profiler
+        ? sample
+            .replace("Austin", "")
+            .replace("Pro,8", "Pro,12")
+            .replace("Pro,10", "Pro,12") +
+          "\n003,Maya Shah,Engineering,London,Team,24"
+        : json
+          ? toJson(parseSheet(sample))
+          : validator
+            ? sample
+                .replace("Pro,12", "Pro,twelve")
+                .replace("Product,Austin", "Product,")
+                .replace("Tokyo,Team,32", "Tokyo,Team") +
+              "\n005,Sofia Ruiz,Design,Madrid,Team,16"
+            : mode === "csv-cleaner"
+              ? messy
+              : sample,
     };
     const second = { ...initial, name: "teams-updated.csv", text: revised };
     setA(first);
@@ -115,7 +127,13 @@ function SingleTool({ mode }: { mode: string }) {
                       ? "Split by row count, file size or column"
                       : validator
                         ? "Check structure, missing values and duplicates"
-                        : "Spreadsheet"
+                        : anonymizer
+                          ? "Choose which columns to mask or remove"
+                          : sql
+                            ? "Generate SQL for PostgreSQL, MySQL or SQLite"
+                            : profiler
+                              ? "Explore column types, missing values and duplicates"
+                              : "Spreadsheet"
               }
               source={a}
               update={setA}
@@ -146,7 +164,13 @@ function SingleTool({ mode }: { mode: string }) {
                       ? "Convert"
                       : mode === "csv-cleaner"
                         ? "Preview cleanup"
-                        : "Open spreadsheet"}
+                        : anonymizer
+                          ? "Review masking rules"
+                          : sql
+                            ? "Generate SQL"
+                            : profiler
+                              ? "Profile data"
+                              : "Open spreadsheet"}
             </button>
           </div>
         </div>
@@ -178,7 +202,13 @@ function SingleTool({ mode }: { mode: string }) {
               Back to input
             </button>
           </div>
-          {validator ? (
+          {anonymizer ? (
+            <Anonymizer sheet={data[0]} header={a.header} />
+          ) : sql ? (
+            <Sql sheet={data[0]} header={a.header} />
+          ) : profiler ? (
+            <Profiler sheet={data[0]} />
+          ) : validator ? (
             <Validator source={a} update={setA} />
           ) : splitter ? (
             <Splitter sheet={data[0]} header={a.header} />
