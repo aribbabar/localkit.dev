@@ -86,7 +86,7 @@ const jsonLd = [
   <main class={shared.page}>
     <!-- Background effects -->
     <div
-      class={shared.backdrop}
+      class={shared.effects}
       style={`--accent:var(--color-accent-${entry.data.accent}, var(--color-accent-indigo))`}
     >
       <div class={styles.upperGlow}></div>
@@ -125,6 +125,7 @@ const jsonLd = [
               <span class={shared.caption}>
                 Last updated:{" "}
                 {entry.data.lastUpdated.toLocaleDateString("en-US", {
+                  timeZone: "UTC",
                   year: "numeric",
                   month: "long",
                   day: "numeric",

@@ -7,41 +7,56 @@ import styles from "./ToolPage.module.css";
 import Layout from "./Layout.astro";
 import Navbar from "../components/Navbar.astro";
 import Footer from "../components/Footer.astro";
-const { imagesOnly = false } = Astro.props;
+interface Props {
+  imagesOnly?: boolean;
+  operation?: {
+    name: string;
+    title: string;
+    description: string;
+    features: string[];
+  };
+}
+const { imagesOnly = false, operation } = Astro.props;
 
-const pageTitle = imagesOnly
-  ? "Images to PDF – Convert JPG, PNG, WebP and BMP | LocalKit"
-  : "PDF Tools – Merge, Split, Compress & Convert PDF to Word | LocalKit";
-const pageDescription = imagesOnly
-  ? "Combine images into a PDF in your browser. Reorder and rotate pages, choose margins and preview the result before downloading."
-  : "Create PDFs from images, combine PDFs, extract page ranges or split a document into separate files. Convert pages to Word, images or text and compress PDFs in your browser.";
+const pageTitle = operation
+  ? operation.title
+  : imagesOnly
+    ? "Images to PDF – Convert JPG, PNG, WebP and BMP | LocalKit"
+    : "PDF Tools – Merge, Split, Compress & Convert PDF to Word | LocalKit";
+const pageDescription = operation
+  ? operation.description
+  : imagesOnly
+    ? "Combine images into a PDF in your browser. Reorder and rotate pages, choose margins and preview the result before downloading."
+    : "Create PDFs from images, combine PDFs, extract page ranges or split a document into separate files. Convert pages to Word, images or text and compress PDFs in your browser.";
 
 const jsonLd = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: imagesOnly ? "Images to PDF" : "PDF Tools",
+  name: operation ? operation.name : imagesOnly ? "Images to PDF" : "PDF Tools",
   url: new URL(Astro.url.pathname, "https://localkit.dev").href,
   description: pageDescription,
   applicationCategory: "BusinessApplication",
   operatingSystem: "Any (browser-based)",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
   browserRequirements: "Requires WebAssembly support",
-  featureList: imagesOnly
-    ? [
-        "Combine images into a PDF",
-        "Rotate and reorder images",
-        "Preview page size, margins and cropping",
-      ]
-    : [
-        "Convert images to PDF",
-        "Merge multiple PDF files",
-        "Split PDF into individual pages",
-        "Extract specific pages from PDF",
-        "Convert PDF pages to PNG or JPEG images",
-        "Extract text or HTML from PDF",
-        "Convert PDF to Word document (.docx)",
-        "Compress and optimize PDF file size",
-      ],
+  featureList: operation
+    ? operation.features
+    : imagesOnly
+      ? [
+          "Combine images into a PDF",
+          "Rotate and reorder images",
+          "Preview page size, margins and cropping",
+        ]
+      : [
+          "Convert images to PDF",
+          "Merge multiple PDF files",
+          "Split PDF into individual pages",
+          "Extract specific pages from PDF",
+          "Convert PDF pages to PNG or JPEG images",
+          "Extract text or HTML from PDF",
+          "Convert PDF to Word document (.docx)",
+          "Compress and optimize PDF file size",
+        ],
   isPartOf: {
     "@type": "WebSite",
     name: "LocalKit",
@@ -52,6 +67,7 @@ const jsonLd = {
 
 <Layout
   title={pageTitle}
+  breadcrumbName={jsonLd.name}
   description={pageDescription}
   ogImage="https://localkit.dev/og/pdf-tools.png"
 >

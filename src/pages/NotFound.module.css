@@ -1,0 +1,27 @@
+.content {
+  min-height: 70vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-24) var(--space-4);
+  text-align: center;
+}
+.code {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+}
+.content h1 {
+  font: var(--font-weight-bold) var(--text-4xl)/1.1 var(--font-display);
+  letter-spacing: var(--tracking-tight);
+}
+.content a {
+  padding: var(--space-3) var(--space-6);
+  background: var(--color-accent-green);
+  color: #06060e;
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-lg);
+}
+.content a:hover {
+  background: var(--color-accent-green-hover);
+}

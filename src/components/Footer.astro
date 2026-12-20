@@ -1,5 +1,6 @@
 ---
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
+import { documentationHref } from "../lib/documentation";
 import styles from "./Footer.module.css";
 import shared from "./ui/Shared.module.css";
 const currentYear = new Date().getFullYear();
@@ -11,7 +12,10 @@ const footerSections = [
     title: "Product",
     links: [
       { label: "Tools", href: "/#tools" },
-      { label: "Documentation", href: "/docs/" },
+      {
+        label: "Documentation",
+        href: await documentationHref(Astro.url.pathname),
+      },
     ],
   },
   {

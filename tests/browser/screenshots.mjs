@@ -19,7 +19,10 @@ const browser = await chromium.launch({
 try {
   fs.mkdirSync(output, { recursive: true });
   const rows = routes.map((route) => {
-    const name = route.slice(1, -1).replaceAll("/", "-") || "home";
+    const name =
+      route === "/404.html"
+        ? "404"
+        : route.slice(1, -1).replaceAll("/", "-") || "home";
     return { route, name };
   });
   const jobs = rows.flatMap((row) =>
@@ -37,7 +40,11 @@ try {
         });
         try {
           const response = await page.goto("http://127.0.0.1:4392" + route);
-          if (!response.ok()) throw Error(route);
+          if (
+            !response.ok() &&
+            !(route === "/404.html" && response.status() === 404)
+          )
+            throw Error(route);
           await page.waitForFunction(
             () => !document.querySelector("astro-island[ssr]"),
           );

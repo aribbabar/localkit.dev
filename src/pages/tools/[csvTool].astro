@@ -20,8 +20,9 @@ const { tool } = Astro.props;
 ---
 
 <Layout
-  title={tool.title + " | LocalKit"}
-  description={tool.description}
+  title={`${tool.searchTitle ?? tool.title} | LocalKit`}
+  description={`${tool.description} Process files locally in your browser without uploading them.`}
+  applicationName={tool.title}
   ogImage={"https://localkit.dev/og/" + tool.slug + ".png"}
 >
   <Navbar />

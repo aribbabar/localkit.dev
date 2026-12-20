@@ -83,8 +83,8 @@ const SINGLE_TOOLS = {
 };
 type SingleTool = keyof typeof SINGLE_TOOLS;
 
-export default function PdfToolsApp() {
-  const [activeTool, setActiveTool] = useState<ToolId>("merge");
+export default function PdfToolsApp({ operation }: { operation?: SingleTool }) {
+  const [activeTool, setActiveTool] = useState<ToolId>(operation ?? "merge");
   const [files, setFiles] = useState<File[]>([]);
   const [selected, setSelected] = useState(0);
 
@@ -94,25 +94,27 @@ export default function PdfToolsApp() {
   }
   return (
     <div className={styles.layout}>
-      <nav className={styles.navigation} aria-label="PDF tools">
-        {TOOLS.map((tool) => (
-          <button
-            key={tool.id}
-            type="button"
-            className={styles.tab}
-            aria-pressed={activeTool === tool.id}
-            title={tool.description}
-            onClick={() => {
-              if (activeTool === tool.id) return;
-              cancel();
-              setActiveTool(tool.id);
-            }}
-          >
-            {tool.icon}
-            {tool.label}
-          </button>
-        ))}
-      </nav>
+      {!operation && (
+        <nav className={styles.navigation} aria-label="PDF tools">
+          {TOOLS.map((tool) => (
+            <button
+              key={tool.id}
+              type="button"
+              className={styles.tab}
+              aria-pressed={activeTool === tool.id}
+              title={tool.description}
+              onClick={() => {
+                if (activeTool === tool.id) return;
+                cancel();
+                setActiveTool(tool.id);
+              }}
+            >
+              {tool.icon}
+              {tool.label}
+            </button>
+          ))}
+        </nav>
+      )}
       {activeTool === "from-images" ? (
         <ImagesToPdf />
       ) : activeTool === "merge" ? (

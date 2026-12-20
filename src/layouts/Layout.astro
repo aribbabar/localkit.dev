@@ -1,4 +1,6 @@
 ---
+import { tools } from "../data/tools";
+import bodyFont from "@fontsource-variable/dm-sans/files/dm-sans-latin-standard-normal.woff2?url";
 import styles from "./Layout.module.css";
 import "../styles/global.css";
 
@@ -9,18 +11,22 @@ interface Props {
   ogImage?: string;
   ogType?: string;
   noindex?: boolean;
+  applicationName?: string;
+  breadcrumbName?: string;
 }
 
 const siteName = "LocalKit";
 const siteUrl = "https://localkit.dev";
 
 const {
-  title = "LocalKit | Open-source tools that run in your browser",
-  description = "Fast, private, and powerful tools for images, video, documents, and more. All processing happens on your machine.",
+  title = "LocalKit | Free, Private Browser Tools for Images, PDFs & More",
+  description = "Convert images, merge PDFs, edit CSV files and format code with free, open-source tools that run in your browser. Your files stay on your device.",
   canonical = new URL(Astro.url.pathname, siteUrl).href,
   ogImage = `${siteUrl}/og/localkit.png`,
   ogType = "website",
   noindex = false,
+  applicationName,
+  breadcrumbName,
 } = Astro.props;
 
 function withTrailingSlash(url: string) {
@@ -35,11 +41,41 @@ function withTrailingSlash(url: string) {
 }
 
 const canonicalUrl = withTrailingSlash(canonical);
+const toolName =
+  breadcrumbName ??
+  tools.find((tool) => tool.href === Astro.url.pathname)?.title ??
+  applicationName;
+const breadcrumb = toolName && {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    { "@type": "ListItem", position: 1, name: siteName, item: siteUrl + "/" },
+    { "@type": "ListItem", position: 2, name: toolName, item: canonicalUrl },
+  ],
+};
+const application = applicationName && {
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  name: applicationName,
+  url: canonicalUrl,
+  description,
+  applicationCategory: "UtilitiesApplication",
+  operatingSystem: "Any (browser-based)",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+};
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
+    <meta charset="UTF-8" />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      href={bodyFont}
+      crossorigin="anonymous"
+    />
     <meta name="color-scheme" content="light dark" />
     <!-- Theme: prevent flash of wrong theme -->
     <script is:inline>
@@ -58,7 +94,6 @@ const canonicalUrl = withTrailingSlash(canonical);
         document.querySelector('meta[name="color-scheme"]').content = theme;
       })();
     </script>
-    <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
@@ -87,6 +122,18 @@ const canonicalUrl = withTrailingSlash(canonical);
     <meta name="twitter:image:alt" content={title} />
 
     <!-- Structured data slot -->
+    {breadcrumb && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(breadcrumb)}
+      />
+    )}
+    {application && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(application)}
+      />
+    )}
     <slot name="head" />
   </head>
   <body class={styles.body}>

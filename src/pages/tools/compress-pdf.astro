@@ -1,0 +1,15 @@
+---
+import PdfToolPage from "../../layouts/PdfToolPage.astro";
+import PdfToolsApp from "../../components/pdf-tools/PdfToolsApp";
+const operation = {
+  name: "Compress PDF",
+  title: "Compress PDF – Reduce PDF File Size Locally | LocalKit",
+  description:
+    "Optimize PDF files in your browser without uploading them. Compare the original and compressed file sizes before saving a copy.",
+  features: ["Compress PDF streams", "Compare file sizes"],
+};
+---
+
+<PdfToolPage operation={operation}>
+  <PdfToolsApp operation="compress" client:load />
+</PdfToolPage>

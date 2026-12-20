@@ -7,6 +7,7 @@ interface Tool {
   accentColor: string;
   socialDescription?: string;
   socialTitle?: string;
+  searchTitle?: string;
   socialCategory?: string;
   socialAccent?: string;
 }
@@ -276,6 +277,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Cleaner",
     slug: "csv-cleaner",
+    searchTitle: "CSV Cleaner – Remove Duplicates and Empty Rows",
     description:
       "Trim whitespace, remove duplicates and clean up empty rows and columns.",
     icon: "Broom",
@@ -285,6 +287,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Diff",
     slug: "csv-diff",
+    searchTitle: "CSV Diff – Compare Two Files by Key or Row",
     description:
       "Compare two spreadsheets by key or row and highlight changed cells.",
     icon: "GitDiff",
@@ -294,6 +297,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Viewer & Editor",
     slug: "csv-viewer",
+    searchTitle: "CSV Viewer & Editor – Search, Sort and Edit Cells",
     description: "Search, sort and edit spreadsheet cells, rows and headers.",
     icon: "Table",
     category: "data",
@@ -302,6 +306,7 @@ const catalog: Tool[] = [
   {
     title: "CSV to JSON",
     slug: "csv-to-json",
+    searchTitle: "CSV to JSON Converter – Convert JSON Back to CSV",
     description:
       "Convert CSV or TSV to JSON and turn JSON records back into CSV.",
     icon: "BracketsCurly",
@@ -311,6 +316,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Merger",
     slug: "csv-merger",
+    searchTitle: "CSV Merger – Stack Files or Join by Column",
     icon: "ArrowsMerge",
     description:
       "Stack CSV files by header or join spreadsheets on a shared key.",
@@ -320,6 +326,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Splitter",
     slug: "csv-splitter",
+    searchTitle: "CSV Splitter – Split by Rows, Size or Column",
     icon: "ArrowsSplit",
     description:
       "Split spreadsheets by row count, file size or column value and export a ZIP.",
@@ -329,6 +336,7 @@ const catalog: Tool[] = [
   {
     title: "Excel to CSV",
     slug: "excel-to-csv",
+    searchTitle: "Excel to CSV – Export One Sheet or a Workbook",
     icon: "FileXls",
     description:
       "Preview and export individual Excel worksheets or a whole workbook as CSV.",
@@ -338,6 +346,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Validator",
     slug: "csv-validator",
+    searchTitle: "CSV Validator – Find Missing Values and Duplicate Keys",
     icon: "ListChecks",
     description:
       "Find malformed records, duplicate keys, missing values and inconsistent data types.",
@@ -347,6 +356,7 @@ const catalog: Tool[] = [
   {
     title: "CSV Anonymizer",
     slug: "csv-anonymizer",
+    searchTitle: "CSV Anonymizer – Mask or Remove Sensitive Columns",
     icon: "ShieldCheck",
     description:
       "Tokenize, redact or remove sensitive columns and preview the masked CSV.",
@@ -356,6 +366,7 @@ const catalog: Tool[] = [
   {
     title: "CSV to SQL",
     slug: "csv-to-sql",
+    searchTitle: "CSV to SQL – Generate CREATE TABLE and INSERT Statements",
     icon: "Code",
     description:
       "Generate CREATE TABLE and INSERT statements for PostgreSQL, MySQL or SQLite.",
@@ -365,6 +376,7 @@ const catalog: Tool[] = [
   {
     title: "Data Profiler",
     slug: "data-profiler",
+    searchTitle: "CSV Data Profiler – Check Types and Missing Values",
     icon: "ChartBar",
     description:
       "Explore missing values, duplicates, column types and distributions in a CSV.",

@@ -4,7 +4,7 @@ description: "Merge, split or compress PDFs, extract pages and export to images,
 tool: "pdf-tools"
 accent: "red"
 icon: "FilePdf"
-lastUpdated: 2026-03-12
+lastUpdated: 2026-12-20
 order: 5
 ---
 
@@ -34,6 +34,16 @@ Open [Images to PDF](/tools/images-to-pdf/) or choose it in PDF Tools. Add JPG, 
 **Original** sizes each page at 96 pixels per inch and adds the selected margins. Choose **A4** or **US Letter** for printing. Automatic orientation follows each rotated image. Small, medium and large margins are ¼, ½ and 1 inch.
 
 **Fit** shows the whole image. **Fill** crops from the center to cover the printable area. Transparent areas appear white. Check the previews, enter a filename, select **Create PDF**, then download the result.
+
+## Compress a PDF
+
+Open [Compress PDF](/tools/compress-pdf/), choose your document and select **Compress PDF**. Compare the result with the original before saving. A PDF that already contains compressed scans may shrink very little or even grow.
+
+## Convert PDF to Word
+
+Open [PDF to Word](/tools/pdf-to-word/) and choose a file. Leave the page range empty for the full document, or enter `2-4, 7` to export four pages. Check the downloaded DOCX for changes in spacing and line breaks.
+
+If you cannot select text in a scanned PDF, try [Image to Text](/tools/image-to-text/) to recognize the words on the page.
 
 ## How it works
 

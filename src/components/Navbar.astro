@@ -2,8 +2,10 @@
 import { GithubLogoIcon } from "@phosphor-icons/react/dist/ssr/GithubLogo";
 import { MoonIcon } from "@phosphor-icons/react/dist/ssr/Moon";
 import { SunIcon } from "@phosphor-icons/react/dist/ssr/Sun";
+import { documentationHref } from "../lib/documentation";
 import styles from "./Navbar.module.css";
 import shared from "./ui/Shared.module.css";
+const documentation = await documentationHref(Astro.url.pathname);
 ---
 
 <nav class={styles.navbar}>
@@ -18,11 +20,11 @@ import shared from "./ui/Shared.module.css";
 
     <!-- Right Links -->
     <div class={styles.links}>
-      <a href="/docs/" class={styles.link}>
+      <a href={documentation} class={styles.link}>
         Documentation
       </a>
       <a
-        href="https://github.com"
+        href="https://github.com/aribbabar/localkit.dev"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="GitHub"
