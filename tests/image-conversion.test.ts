@@ -85,6 +85,8 @@ describe("Image Conversion Tests", () => {
       for (const target of SUPPORTED_FORMATS) {
         it.skipIf(target.ext === "heic" || target.ext === "heif")(
           `should convert ${filename} to ${target.ext.toUpperCase()}`,
+          // Full-resolution WASM encodes of the 14 MP JPEG can exceed 5s on CI.
+          { timeout: 30_000 },
           async () => {
             // ICO requires dimensions to be <= 256
             const options = target.ext === "ico" ? { resize: "256x256>" } : {};
